@@ -1,20 +1,33 @@
-# Muse — a visual feed with a contract
+# Muse — a five-minute visual feed
 
-A Pinterest-class visual discovery interface built around a different question: not *what will keep someone scrolling*, but *what deserves to appear on this page*.
+Most social apps are designed to hold you. Muse is designed to give you back.
 
-Muse ranks by the colour, light, and composition you gravitate toward, then applies a set of invariants that scores cannot override. The grid is image-first: no captions, chips, or hover walls. Every pin can explain itself on demand. Every page reports whether its contract passed. The controls change the mix; they cannot tune away the rules.
+Open it, see things you actually like, save a couple, close it. No autoplay, no countdowns, no feed engineered to turn five minutes into fifty. Just a short, high-signal page ranked by the colour, light, and composition you gravitate toward — with rules that keep it varied, repeat-free, and yours. The grid is image-first: no captions, chips, or hover walls. Every pin can explain itself on demand. Every page reports whether its contract passed. The controls change the mix; they cannot tune away the rules.
 
 ![Muse desktop feed](docs/screenshots/desktop-feed.png)
 
+## The point
+
+The feed is not the product. The five minutes are.
+
+Most discovery products measure success by session length, so they get very good at extending sessions. That metric rewards the wrong things: repetition, outrage, cliffhangers, and a page that never quite feels finished. Muse is built around a different promise: **a small number of things worth your attention, then permission to leave.**
+
+- **Less distracting by design.** No autoplay, no motion that chases the scroll, no red badges, no streak counters. Images, a few honest controls, and an end.
+- **It knows what you like, not what keeps you here.** Ranking is driven by the visual taste you actually expressed — calibration picks, saves, and deliberate dwell — not by what held your attention longest.
+- **Finite, not endless.** The corpus is finite, the feed ends with an explicit end card, and the interface tells you when you have seen the shape of your taste. A good visit ends.
+- **It shows its work, quietly.** Every pin can state why it is on the page, but the explanation stays behind a menu instead of sitting on the art.
+- **The rules are visible.** A live contract reports following, freshness, exploration, repeats, and caps. You can inspect the page, not just consume it.
+
 ## Why this exists
 
-Most recommendation feeds are optimized for time-on-app. That objective works, and it is exactly the thing a better discovery product has to refuse. Muse flips the order:
+Most recommendation feeds are optimized for time-on-app. Muse optimizes for a good five minutes, then gets out of the way. That flips the design order:
 
 1. **Constraints before scores.** Dedupe, creator caps, topic caps, freshness and following floors decide what is allowed on a page. The ranker only decides order.
 2. **Taste is visual and inspectable.** A 96-d signature of palette, luminance, and composition drives similarity. Saves, dwell, and a 12-image calibration build the taste vector.
 3. **Every item can explain itself.** Reason codes are a first-class output, surfaced behind the pin menu rather than printed over the art.
 4. **Negative signals are first-class.** Hides, "less like this," and seen markers act as filters, not tie-breakers.
 5. **The user sets the mix.** Taste match, following, freshness, surprise, and variety are sliders. The contract survives all of them.
+6. **The visit has an end.** Seen pins rest for two hours, pages finish, and the end card says so. There is no engagement objective asking the ranker to prevent closure.
 
 The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthrough is in [docs/how-the-feed-works.md](docs/how-the-feed-works.md).
 
@@ -25,9 +38,14 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 - **Feed contract v1**: creator cap (2), topic cap (30%), following/fresh/exploration floors, duplicate families, seen suppression, reason coverage, and per-page pass/adjusted reporting.
 - **Visual cold start**: a 12-image calibration grid. Pick at least three; Muse builds a taste vector and auto-follows the creators you chose.
 - **Tunable feed**: five score multipliers plus an include-seen switch, debounced and reflected in the page without violating invariants.
-- **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, follow/unfollow, impressions, opens, and dwell, persisted to a JSON store and an append-only event log.
+- **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, follow/unfollow, impressions, opens, and dwell, persisted to a JSON store and an append-only event log. Hiding a pin also suppresses its visual family; hides expire after 30 days; "less like this" demotes the surrounding cluster.
 - **Scoped views**: search, topic filters, and Following mode. Floors become best-effort and are labelled as scoped; caps, dedupe, and reasons still hold.
+- **A real ending**: seen pins rest for two hours, each page reports its contract, and an end card closes the visit instead of manufacturing another loop.
 - **Visible contract**: a live ledger in the hero, a page strip above the grid, and a full metrics card in the tuning drawer.
+
+## How it works, in one breath
+
+Every pin becomes a 96-number fingerprint of colour, light, and composition. Muse averages the fingerprints you respond to, filters out what the contract forbids, scores the rest on taste, following, freshness, quality, and novelty, then assembles a page under fixed quotas and caps before spreading similar images apart. It is a curator with a written rulebook, not a slot machine. The long version is in [docs/how-the-feed-works.md](docs/how-the-feed-works.md).
 
 | Tuning | Pin detail | Mobile |
 |---|---|---|
@@ -86,17 +104,26 @@ lib/feed/            types, data loading, 96-d embeddings, store, ranker, contra
 data/                pins, creators, calibration set (runtime user state gitignored)
 public/pins/         responsive WebP derivatives + LQIP data
 scripts/             fetch-images, contact-sheet, seed, fetch-fonts
-docs/                screenshots and architecture notes
+docs/                screenshots, algorithm walkthrough, architecture notes
 SPEC.md              feed contract v1 (source of truth)
 ```
+
+## What Muse is not
+
+- Not a watch-time maximizer. There is no objective that rewards keeping you past the point of usefulness.
+- Not a notification machine or a daily-habit loop. The product earns a short visit, not a compulsion.
+- Not an infinite identity feed. It is a visual brief you can finish.
+- Not a black box. The visual signal is inspectable, the scoring terms are named, and every pin can state its provenance.
 
 ## Roadmap
 
 The deterministic ranker and contract tests stay the moat. Next, in order:
 
-1. **Offline replay and evaluation harness** over logged events. Gate changes on contract pass rate, hide rate, repeat rate, calibration convergence, and human relevance — not a single AUC.
+1. **Offline replay and evaluation harness** over logged events. Gate changes on contract pass rate, hide rate, repeat rate, calibration convergence, and whether the visit ended well — not time-on-app or a single AUC.
 2. **CLIP semantic channel** behind the existing embedding interface, so style (our 96-d vector) and content (objects/materials) can be blended without rewriting ranking.
 3. **Bot swarm as an invariant fuzzer** once the API stabilizes: synthetic sessions that assert caps, dedupe, floors, and reason coverage never break under load.
 4. **Kafka/Qdrant/microservices only when demand is real** — event volume or learned-model complexity, not architecture envy.
 
 Reference-system notes are in [docs/architecture-notes.md](docs/architecture-notes.md).
+
+If Muse works, you leave with a few things you genuinely like — and no urge to check again ten minutes later.
