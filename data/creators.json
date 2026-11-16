@@ -1,0 +1,132 @@
+{
+  "creators": [
+    {
+      "id": "c1",
+      "name": "Elin Marlow",
+      "handle": "elinmarlow",
+      "hue": 26,
+      "bio": "Interiors, slow living, northern light.",
+      "followers": 30857
+    },
+    {
+      "id": "c2",
+      "name": "Studio Kiva",
+      "handle": "studiokiva",
+      "hue": 18,
+      "bio": "Small-batch ceramics and vessel studies.",
+      "followers": 2000
+    },
+    {
+      "id": "c3",
+      "name": "Noor Haddad",
+      "handle": "noorhaddad",
+      "hue": 34,
+      "bio": "Spatial designer. Rooms that breathe.",
+      "followers": 27619
+    },
+    {
+      "id": "c4",
+      "name": "Field Notes",
+      "handle": "fieldnotes",
+      "hue": 96,
+      "bio": "Botanical studies, one stem at a time.",
+      "followers": 11714
+    },
+    {
+      "id": "c5",
+      "name": "Atlas & Oak",
+      "handle": "atlasandoak",
+      "hue": 210,
+      "bio": "An architecture journal in pictures.",
+      "followers": 37333
+    },
+    {
+      "id": "c6",
+      "name": "Mira Sol",
+      "handle": "mirasol",
+      "hue": 330,
+      "bio": "Stylist and editor. Colour, cut, confidence.",
+      "followers": 8476
+    },
+    {
+      "id": "c7",
+      "name": "The Table",
+      "handle": "thetable",
+      "hue": 12,
+      "bio": "Food, gathering, and good light.",
+      "followers": 34095
+    },
+    {
+      "id": "c8",
+      "name": "Roam Journal",
+      "handle": "roamjournal",
+      "hue": 200,
+      "bio": "Landscape photography for slow travel.",
+      "followers": 18190
+    },
+    {
+      "id": "c9",
+      "name": "Colour Index",
+      "handle": "colourindex",
+      "hue": 280,
+      "bio": "Colour studies and abstraction.",
+      "followers": 43809
+    },
+    {
+      "id": "c10",
+      "name": "Sana Rui",
+      "handle": "sanarui",
+      "hue": 40,
+      "bio": "Notes on slow rituals and everyday objects.",
+      "followers": 10107
+    },
+    {
+      "id": "c11",
+      "name": "Bergström & Co",
+      "handle": "bergstromco",
+      "hue": 30,
+      "bio": "Interiors from Stockholm. Pale, warm, precise.",
+      "followers": 32488
+    },
+    {
+      "id": "c12",
+      "name": "Clay Season",
+      "handle": "clayseason",
+      "hue": 22,
+      "bio": "Hand-built ceramics, glazed in earth tones.",
+      "followers": 13345
+    },
+    {
+      "id": "c13",
+      "name": "Found Form",
+      "handle": "foundform",
+      "hue": 190,
+      "bio": "Architecture, objects, and the space between.",
+      "followers": 35726
+    },
+    {
+      "id": "c14",
+      "name": "Édition Basse",
+      "handle": "editionbasse",
+      "hue": 300,
+      "bio": "Art books, prints, and painted surfaces.",
+      "followers": 16583
+    },
+    {
+      "id": "c15",
+      "name": "Amara Fields",
+      "handle": "amarafields",
+      "hue": 340,
+      "bio": "Wardrobe editorials and street casting.",
+      "followers": 38964
+    },
+    {
+      "id": "c16",
+      "name": "Sunday Studio",
+      "handle": "sundaystudio",
+      "hue": 46,
+      "bio": "Coffee, plants, and light through the window.",
+      "followers": 19821
+    }
+  ]
+}
