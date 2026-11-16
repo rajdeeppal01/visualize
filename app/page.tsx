@@ -44,10 +44,16 @@ function randomId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}${suffix}`;
 }
 
-function storageId(storage: Storage, key: string, prefix: string): string {
+function storageId(storage: Storage, key: string, prefix: string, legacyKey?: string): string {
   try {
     const existing = storage.getItem(key);
     if (existing) return existing;
+    // Carry a profile across the Muse → Visualize rename instead of resetting it.
+    const legacy = legacyKey ? storage.getItem(legacyKey) : null;
+    if (legacy) {
+      storage.setItem(key, legacy);
+      return legacy;
+    }
     const next = randomId(prefix);
     storage.setItem(key, next);
     return next;
@@ -144,8 +150,8 @@ export default function Home() {
 
   // Boot: stable anonymous identity, then hydrate taste state.
   useEffect(() => {
-    uidRef.current = storageId(window.localStorage, 'muse.uid', 'u');
-    sidRef.current = storageId(window.sessionStorage, 'muse.sid', 's');
+    uidRef.current = storageId(window.localStorage, 'visualize.uid', 'u', 'muse.uid');
+    sidRef.current = storageId(window.sessionStorage, 'visualize.sid', 's', 'muse.sid');
     let cancelled = false;
     refreshMe()
       .then(() => undefined)
@@ -549,7 +555,7 @@ export default function Home() {
       ? 'The topic cap and dedupe rules can leave a narrow view thin. Clear the topic to let the full contract rebalance the page.'
       : tab === 'following'
         ? 'You follow makers, but the pins that remain are already seen, hidden, or filtered by the contract. Discover still has room.'
-        : 'Seen pins rest for the session, so a full refresh is how Muse learns to show you something new. Reload for a new page.';
+        : 'Seen pins rest for the session, so a full refresh is how Visualize learns to show you something new. Reload for a new page.';
 
   const endTitle = scoped
     ? debouncedQuery
@@ -602,7 +608,7 @@ export default function Home() {
               Beautiful things, <em>on purpose.</em>
             </h1>
             <p className="hero-sub">
-              Muse ranks by the colour, light and composition you gravitate toward — then applies the rules that keep a
+              Visualize ranks by the colour, light and composition you gravitate toward — then applies the rules that keep a
               page varied, repeat-free and visibly yours. The grid stays quiet; every pin explains itself when you ask.
             </p>
             <div className="hero-actions">
@@ -768,7 +774,7 @@ export default function Home() {
         <footer className="site-footer">
           <div className="footer-brand">
             <span className="brand">
-              muse<span className="brand-dot">.</span>
+              visualize<span className="brand-dot">.</span>
             </span>
             <p>The order is personal. The rules are not.</p>
           </div>

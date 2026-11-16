@@ -8,7 +8,7 @@ A TikTok-shaped recommendation monorepo: two-tower retrieval, multi-stage rankin
 
 **What we borrow**
 
-- The retrieval → ranking → reranking shape. Muse implements the same stages deterministically.
+- The retrieval → ranking → reranking shape. Visualize implements the same stages deterministically.
 - Content embeddings as first-class item data. Production should carry one shared vector store for training and serving.
 - Event taxonomy and append-only logging. Impressions and dwell are the samples that cannot be backfilled.
 - Offline quality gates and A/B discipline. The gate must include contract metrics and human relevance, not only AUC.
@@ -16,7 +16,7 @@ A TikTok-shaped recommendation monorepo: two-tower retrieval, multi-stage rankin
 
 **What we reject**
 
-- A single watch/skip objective. It is the engagement machine Muse exists to counter.
+- A single watch/skip objective. It is the engagement machine Visualize exists to counter.
 - Synthetic behaviour as relevance ground truth. Bots prove the plumbing, not the taste.
 - Microservices and Kafka before event volume or model complexity demands them. JSON snapshots and one Next.js process are enough while the feed contract is being locked.
 

@@ -176,7 +176,7 @@ export default function TunePanel({
           </section>
 
           <section className="tune-section">
-            <h3 className="tune-heading">What Muse believes about your taste</h3>
+            <h3 className="tune-heading">What Visualize believes about your taste</h3>
             {profile ? (
               <>
                 <div className="readiness">

@@ -1,4 +1,4 @@
-// Generates the Muse prototype dataset: derivative images, visual embeddings,
+// Generates the Visualize prototype dataset: derivative images, visual embeddings,
 // perceptual hashes, LQIPs, creators, and a visually diverse calibration set.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';

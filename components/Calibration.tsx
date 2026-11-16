@@ -100,7 +100,7 @@ export default function Calibration({ open, uid, onClose, onComplete }: Calibrat
       <div className="calibration-inner">
         <div className="calibration-top">
           <span className="brand calibration-brand">
-            muse<span className="brand-dot">.</span>
+            visualize<span className="brand-dot">.</span>
           </span>
           <button ref={closeRef} type="button" className="calibration-skip" onClick={skip}>
             Skip for now <CloseIcon size={14} />
@@ -115,7 +115,7 @@ export default function Calibration({ open, uid, onClose, onComplete }: Calibrat
             What feels like <em>you?</em>
           </h1>
           <p className="calibration-sub">
-            Pick at least three. Muse reads colour, light and composition from your choices — never your contacts or
+            Pick at least three. Visualize reads colour, light and composition from your choices — never your contacts or
             browsing history. Your feed contract is built on top.
           </p>
         </div>

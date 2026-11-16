@@ -35,8 +35,8 @@ export default function Header({ tab, onTab, query, onQuery, onTune, profile, on
   return (
     <header className="site-header">
       <div className="header-inner">
-        <button type="button" className="brand" onClick={onHome} aria-label="Muse home">
-          muse<span className="brand-dot">.</span>
+        <button type="button" className="brand" onClick={onHome} aria-label="Visualize home">
+          visualize<span className="brand-dot">.</span>
         </button>
 
         <nav className="main-tabs" aria-label="Feed views">

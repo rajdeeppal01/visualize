@@ -1,4 +1,4 @@
-# Muse — Feed Contract v1
+# Visualize — Feed Contract v1
 
 A visual discovery feed for a Pinterest-class product, defined as a set of invariants a ranking system must uphold, not just a model that predicts clicks. This document is the source of truth for the prototype in this repository and the contract any future ranking service must satisfy.
 

@@ -2,7 +2,7 @@
 
 This is the plain-language version. The precise rules live in [SPEC.md](../SPEC.md); the code is [lib/feed/rank.ts](../lib/feed/rank.ts).
 
-Muse does not ask "what will keep this person scrolling?" It asks a narrower, checkable question: **what belongs on this page for this person, right now, under the rules we promised?**
+Visualize does not ask "what will keep this person scrolling?" It asks a narrower, checkable question: **what belongs on this page for this person, right now, under the rules we promised?**
 
 That splits into four jobs:
 
@@ -17,7 +17,7 @@ Then, separately, explain each pin when asked.
 
 ## 1. Learning your taste
 
-Muse never reads a caption to decide whether you like an image. It reads the image itself.
+Visualize never reads a caption to decide whether you like an image. It reads the image itself.
 
 Every pin is converted once, at build time, into a **96-number visual fingerprint**: a coarse map of colour, brightness, contrast, and where the edges and detail sit. Two images that feel alike get fingerprints that point in a similar direction. You can think of it as a colour-and-light signature, not a description of the object.
 
@@ -34,7 +34,7 @@ Older saves fade on a 21-day half-life: after three weeks, a save counts half as
 
 The result is one taste vector plus a small **topic affinity table** — how much of your signal has landed in Interiors, Ceramics, Architecture, and so on.
 
-**Cold start.** A new user has no vector. Muse shows 12 calibration images, asks for at least three picks, builds the vector from them, and auto-follows those makers. Skip it and the page runs honestly unpersonalized: freshness, editor picks, and exploration, with the UI saying taste is still uncalibrated. It does not pretend a skipped calibration means anything.
+**Cold start.** A new user has no vector. Visualize shows 12 calibration images, asks for at least three picks, builds the vector from them, and auto-follows those makers. Skip it and the page runs honestly unpersonalized: freshness, editor picks, and exploration, with the UI saying taste is still uncalibrated. It does not pretend a skipped calibration means anything.
 
 ## 2. Finding candidates
 
@@ -75,7 +75,7 @@ The sliders change these multipliers. They cannot change the rules in the next s
 
 ## 4. Assembling the page contract
 
-Sorting by score alone produces a page that is repetitive, over-concentrated, and easy to game. So Muse assembles the page in passes:
+Sorting by score alone produces a page that is repetitive, over-concentrated, and easy to game. So Visualize assembles the page in passes:
 
 1. **Following floor.** If you follow at least three makers, at least 15% of the page comes from them (3 of 20).
 2. **Fresh floor.** At least 10% of the page is from the last 72 hours (2 of 20).
@@ -132,7 +132,7 @@ Every action also writes an append-only event with the reason code that was show
 
 Suppose you calibrated on quiet ceramics and saved two low-light interiors.
 
-1. Muse builds a taste vector that leans toward muted palettes, soft contrast, and centred objects.
+1. Visualize builds a taste vector that leans toward muted palettes, soft contrast, and centred objects.
 2. Candidate pool: 146 pins, minus hidden pins, minus duplicates of the 20 you already saw, minus pins seen in the last two hours.
 3. A new ceramic still life scores highly on visual similarity and freshness. A loud neon poster scores low on similarity but gets a small novelty bonus, so it can still surface as one of the two exploration slots.
 4. Assembly takes the top three followed-maker pins, two fresh pins, two exploration pins, then fills by score — rejecting a third pin from the same creator and a seventh Interiors pin.

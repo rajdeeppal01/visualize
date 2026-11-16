@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Muse — a feed that shows its taste',
+  title: 'Visualize — a feed that shows its taste',
   description:
     'Visual discovery with a feed contract: taste-matched retrieval, hard diversity floors, and reasons you can read.'
 };

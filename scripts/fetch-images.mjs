@@ -1,4 +1,4 @@
-// Downloads a curated Unsplash corpus for the Muse prototype.
+// Downloads a curated Unsplash corpus for the Visualize prototype.
 // Images are used under the Unsplash License. Each URL is validated with sharp
 // and failures are skipped, so this is safe to re-run.
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -99,7 +99,7 @@ async function worker() {
       const url = `https://images.unsplash.com/photo-${job.id}?w=1000&q=82&fm=jpg&fit=max`;
       const res = await fetch(url, {
         signal: AbortSignal.timeout(30000),
-        headers: { 'user-agent': 'MuseSeed/0.1 (prototype)' }
+        headers: { 'user-agent': 'VisualizeSeed/0.1 (prototype)' }
       });
       if (!res.ok) throw new Error(`http ${res.status}`);
       const buf = Buffer.from(await res.arrayBuffer());
