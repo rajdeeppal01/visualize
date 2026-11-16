@@ -9,7 +9,7 @@ A visual discovery feed for a Pinterest-class product, defined as a set of invar
 1. **The feed is the product.** The masonry grid is a rendering of a ranking decision. Treat layout, latency, and ranking as one system.
 2. **Constraints before scores.** Engagement scores decide *order*; invariants decide *what is allowed to appear*. A high-scoring item that violates the contract is dropped, not smoothed over.
 3. **Taste is visual and explicit.** Personalization is driven by image-embedding similarity, not only by topic labels or click history. The user's taste vector must be inspectable.
-4. **Every item explains itself.** Each card carries a reason code that can be rendered in the UI ("Because you saved *Quiet Corner*"). No unexplained ranking.
+4. **Every item explains itself.** Each pin carries a reason code ("Because you saved *Quiet Corner*"). The grid stays image-first; the reason is shown on demand behind the pin menu, never printed over the art. No unexplained ranking.
 5. **Negative signals are first-class.** Hides, fast skips, and seen markers are logged and act as hard filters, not tie-breakers.
 6. **Freshness and fairness are quotas, not hopes.** Follow, fresh, creator, and topic floors are enforced at assembly time.
 7. **Prototype fidelity over scale.** The demo runs on one machine with real visual embeddings and a real two-stage ranker; storage and transport are swappable for production infrastructure.
@@ -29,8 +29,8 @@ Evaluated per rendered page of **20 cards** in the prototype (scaled proportiona
 | C5 | Topic cap | ≤ 30% (≤ 6/20) per topic per page | Hard cap during selection |
 | C6 | Exploration floor | ≥ 8% (≥ 2/20) outside the user's top-3 interest clusters | Quota repair |
 | C7 | Seen suppression | Discover suppresses pins seen in the last 2h by default; pins seen in the last 24h score ×0.15; `includeSeen=true` lifts suppression. Explicitly scoped views (search, topic, Following) may resurface seen pins, still downranked | Score penalty + filter |
-| C8 | Negative feedback | Hiding a pin, creator, or topic suppresses it immediately and for 30 days | Hard filter |
-| C9 | Reason codes | 100% of items carry a reason code; ≥ 60% of a page carries a semantic reason (save/follow/topic), not just "popular" | Assembly gate |
+| C8 | Negative feedback | Hiding a pin suppresses the pin **and its visual family**; hiding a creator or topic suppresses every matching pin. Suppression lasts 30 days from the action | Hard filter |
+| C9 | Reason codes | 100% of items carry a reason code; ≥ 60% of a page carries a semantic reason (save/follow/topic), not just "popular". Reasons are exposed on demand behind the pin menu; the grid stays image-first | Assembly gate |
 | C10 | Ad density (future) | ≤ 1 promotional card per 12 cards, clearly labeled, excluded from quotas | Assembly gate |
 
 C1–C8 are non-negotiable. C9 may degrade to fallback reasons only if the page would otherwise be under-filled. C10 applies when ads exist.
@@ -76,6 +76,8 @@ type Profile = {
   saves: { pinId: string; ts: number }[];
   dwell: { pinId: string; ms: number; ts: number }[];
   hiddenPins: string[]; hiddenCreators: string[]; hiddenTopics: string[];
+  hiddenFamilies?: string[];    // visual family suppression from a pin hide
+  hiddenAt?: Record<string, number>; // "pin:id" | "creator:id" | "topic:id" | "family:id" -> 30-day TTL
   seen: Record<string, number>; // pinId -> last impression ts
   sessionId: string;
 };

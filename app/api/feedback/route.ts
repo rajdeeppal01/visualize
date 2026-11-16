@@ -35,12 +35,23 @@ export async function POST(request: NextRequest) {
 
   const { user } = await mutateUser(uid, (user) => {
     const now = Date.now();
+    const markHidden = (key: string) => {
+      user.hiddenAt = { ...(user.hiddenAt ?? {}), [key]: now };
+    };
     switch (action) {
       case 'save':
         if (body.pinId && !user.saves.some((s) => s.pinId === body.pinId)) {
           user.saves.push({ pinId: body.pinId, ts: now });
         }
-        if (body.pinId) user.hiddenPins = user.hiddenPins.filter((id) => id !== body.pinId);
+        if (body.pinId) {
+          user.hiddenPins = user.hiddenPins.filter((id) => id !== body.pinId);
+          if (user.hiddenAt) delete user.hiddenAt[`pin:${body.pinId}`];
+          const saved = pins.get(body.pinId);
+          if (saved?.image.family) {
+            user.hiddenFamilies = (user.hiddenFamilies ?? []).filter((family) => family !== saved.image.family);
+            if (user.hiddenAt) delete user.hiddenAt[`family:${saved.image.family}`];
+          }
+        }
         break;
       case 'unsave':
         if (body.pinId) user.saves = user.saves.filter((s) => s.pinId !== body.pinId);
@@ -57,17 +68,30 @@ export async function POST(request: NextRequest) {
       case 'less':
         if (body.pinId) {
           user.hiddenPins = Array.from(new Set([...user.hiddenPins, body.pinId]));
+          markHidden(`pin:${body.pinId}`);
           user.saves = user.saves.filter((s) => s.pinId !== body.pinId);
         }
         break;
       case 'hide':
         if (pin) {
-          if (body.scope === 'creator') user.hiddenCreators = Array.from(new Set([...user.hiddenCreators, pin.creatorId]));
-          else if (body.scope === 'topic') user.hiddenTopics = Array.from(new Set([...user.hiddenTopics, pin.topic as TopicId]));
-          else user.hiddenPins = Array.from(new Set([...user.hiddenPins, pin.id]));
+          if (body.scope === 'creator') {
+            user.hiddenCreators = Array.from(new Set([...user.hiddenCreators, pin.creatorId]));
+            markHidden(`creator:${pin.creatorId}`);
+          } else if (body.scope === 'topic') {
+            user.hiddenTopics = Array.from(new Set([...user.hiddenTopics, pin.topic as TopicId]));
+            markHidden(`topic:${pin.topic}`);
+          } else {
+            user.hiddenPins = Array.from(new Set([...user.hiddenPins, pin.id]));
+            markHidden(`pin:${pin.id}`);
+            if (pin.image.family) {
+              user.hiddenFamilies = Array.from(new Set([...(user.hiddenFamilies ?? []), pin.image.family]));
+              markHidden(`family:${pin.image.family}`);
+            }
+          }
         }
         if (body.scope === 'creator' && body.creatorId) {
           user.hiddenCreators = Array.from(new Set([...user.hiddenCreators, body.creatorId]));
+          markHidden(`creator:${body.creatorId}`);
         }
         break;
       case 'follow':

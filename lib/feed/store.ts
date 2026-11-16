@@ -28,6 +28,10 @@ export interface UserRecord {
   hiddenPins: string[];
   hiddenCreators: string[];
   hiddenTopics: TopicId[];
+  hiddenFamilies?: string[];
+  // Timestamps let hides expire after 30 days. Legacy records without an
+  // entry stay hidden; the ranker treats them as active.
+  hiddenAt?: Record<string, number>;
   seen: Record<string, number>;
   feedback: FeedbackRecord[];
 }
@@ -96,6 +100,8 @@ export function newUser(uid: string): UserRecord {
     hiddenPins: [],
     hiddenCreators: [],
     hiddenTopics: [],
+    hiddenFamilies: [],
+    hiddenAt: {},
     seen: {},
     feedback: []
   };

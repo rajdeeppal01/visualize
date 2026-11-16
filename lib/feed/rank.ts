@@ -22,6 +22,7 @@ const DAY = 86400000;
 const HALF_LIFE = 21 * DAY;
 const FRESH_WINDOW = 72 * HOUR;
 const SESSION_WINDOW = 2 * HOUR;
+const HIDE_TTL = 30 * DAY;
 
 interface TasteModel {
   vector: number[] | null;
@@ -272,9 +273,16 @@ export function rankFeed(options: RankOptions): FeedResponse {
   const calibration = new Set(getCalibrationIds());
   const followed = new Set(user.follows);
   const scopedIntent = Boolean(q || topic || mode === 'following');
-  const hiddenPins = new Set(user.hiddenPins);
-  const hiddenCreators = new Set(user.hiddenCreators);
-  const hiddenTopics = new Set<string>(user.hiddenTopics);
+  const hideActive = (key: string) => {
+    const ts = user.hiddenAt?.[key];
+    return ts === undefined || now - ts < HIDE_TTL;
+  };
+  const hiddenPins = new Set(user.hiddenPins.filter((id) => hideActive(`pin:${id}`)));
+  const hiddenCreators = new Set(user.hiddenCreators.filter((id) => hideActive(`creator:${id}`)));
+  const hiddenTopics = new Set<string>(user.hiddenTopics.filter((id) => hideActive(`topic:${id}`)));
+  // Hiding a pin takes its visual family with it: the point is to stop that
+  // image, not just one row in the database. "Less like this" only hides the pin.
+  const hiddenFamilies = new Set((user.hiddenFamilies ?? []).filter((family) => hideActive(`family:${family}`)));
   const excluded = new Set(exclude);
   const excludedPins = allPins.filter((pin) => excluded.has(pin.id));
   const excludedFamilies = new Set(
@@ -283,6 +291,7 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
   const inScope = allPins.filter((pin) => {
     if (hiddenPins.has(pin.id) || hiddenCreators.has(pin.creatorId) || hiddenTopics.has(pin.topic)) return false;
+    if (pin.image.family && hiddenFamilies.has(pin.image.family)) return false;
     if (excluded.has(pin.id)) return false;
     if (pin.image.family && excludedFamilies.has(pin.image.family)) return false;
     if (excludedPins.some((seenPin) => isDuplicate(seenPin, pin))) return false;
@@ -315,6 +324,13 @@ export function rankFeed(options: RankOptions): FeedResponse {
   const sortedTaste = [...tasteSims.values()].sort((a, b) => a - b);
   const interestCutoff = sortedTaste.length ? sortedTaste[Math.floor(sortedTaste.length * 0.45)] : 0;
 
+  // "Less like this" demotes the cluster, not just the one pin.
+  const lessSignals = user.feedback
+    .filter((entry) => entry.action === 'less')
+    .slice(-50)
+    .map((entry) => pinsById.get(entry.pinId))
+    .filter((pin): pin is StoredPin => Boolean(pin));
+
   const rows: Scored[] = [];
   for (const pin of inScope) {
     const creator = creatorById.get(pin.creatorId);
@@ -346,6 +362,13 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
     if (seen24 && !tune.includeSeen) score *= 0.15;
     if (pin.image.family && oldestByFamily.get(pin.image.family) !== pin.id) score -= 0.06;
+    if (lessSignals.length) {
+      const closest = lessSignals.reduce(
+        (max, signal) => Math.max(max, cosine(signal.image.embedding, pin.image.embedding)),
+        0
+      );
+      score -= 0.18 * closest;
+    }
     score = clamp(score, 0, 1);
 
     let source: SourceId;
@@ -542,11 +565,24 @@ export function similarPins(pinId: string, limit: number, user: UserRecord): { p
   const allPins = getPins();
   const base = allPins.find((pin) => pin.id === pinId);
   if (!base) return null;
-  const hiddenPins = new Set(user.hiddenPins);
-  const hiddenCreators = new Set(user.hiddenCreators);
-  const hiddenTopics = new Set<string>(user.hiddenTopics);
+  const now = Date.now();
+  const hideActive = (key: string) => {
+    const ts = user.hiddenAt?.[key];
+    return ts === undefined || now - ts < HIDE_TTL;
+  };
+  const hiddenPins = new Set(user.hiddenPins.filter((id) => hideActive(`pin:${id}`)));
+  const hiddenCreators = new Set(user.hiddenCreators.filter((id) => hideActive(`creator:${id}`)));
+  const hiddenTopics = new Set<string>(user.hiddenTopics.filter((id) => hideActive(`topic:${id}`)));
+  const hiddenFamilies = new Set((user.hiddenFamilies ?? []).filter((family) => hideActive(`family:${family}`)));
   const similar = allPins
-    .filter((pin) => pin.id !== base.id && !hiddenPins.has(pin.id) && !hiddenCreators.has(pin.creatorId) && !hiddenTopics.has(pin.topic))
+    .filter(
+      (pin) =>
+        pin.id !== base.id &&
+        !hiddenPins.has(pin.id) &&
+        !hiddenCreators.has(pin.creatorId) &&
+        !hiddenTopics.has(pin.topic) &&
+        !(pin.image.family && hiddenFamilies.has(pin.image.family))
+    )
     .map((pin) => ({ pin, sim: cosine(base.image.embedding, pin.image.embedding) }))
     .sort((a, b) => b.sim - a.sim)
     .filter(({ pin }) => !isDuplicate(base, pin))

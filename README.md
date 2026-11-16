@@ -2,7 +2,7 @@
 
 A Pinterest-class visual discovery interface built around a different question: not *what will keep someone scrolling*, but *what deserves to appear on this page*.
 
-Muse ranks by the colour, light, and composition you gravitate toward, then applies a set of invariants that scores cannot override. Every card explains itself. Every page reports whether its contract passed. The controls change the mix; they cannot tune away the rules.
+Muse ranks by the colour, light, and composition you gravitate toward, then applies a set of invariants that scores cannot override. The grid is image-first: no captions, chips, or hover walls. Every pin can explain itself on demand. Every page reports whether its contract passed. The controls change the mix; they cannot tune away the rules.
 
 ![Muse desktop feed](docs/screenshots/desktop-feed.png)
 
@@ -12,15 +12,15 @@ Most recommendation feeds are optimized for time-on-app. That objective works, a
 
 1. **Constraints before scores.** Dedupe, creator caps, topic caps, freshness and following floors decide what is allowed on a page. The ranker only decides order.
 2. **Taste is visual and inspectable.** A 96-d signature of palette, luminance, and composition drives similarity. Saves, dwell, and a 12-image calibration build the taste vector.
-3. **Every item explains itself.** Reason codes are a first-class output, not a debug field.
+3. **Every item can explain itself.** Reason codes are a first-class output, surfaced behind the pin menu rather than printed over the art.
 4. **Negative signals are first-class.** Hides, "less like this," and seen markers act as filters, not tie-breakers.
 5. **The user sets the mix.** Taste match, following, freshness, surprise, and variety are sliders. The contract survives all of them.
 
-The full contract is in [SPEC.md](SPEC.md).
+The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthrough is in [docs/how-the-feed-works.md](docs/how-the-feed-works.md).
 
 ## What is implemented
 
-- **Masonry discovery feed** with shortest-column layout, cursor pagination, LQIP placeholders, responsive image sets, hover actions, and a full-screen pin overlay with nearest-neighbour suggestions.
+- **Masonry discovery feed** with shortest-column layout, cursor pagination, LQIP placeholders, responsive image sets, and a clean image-first grid. Reasons and actions live behind the pin menu (a bottom sheet on mobile), not on top of the art. A full-screen pin overlay adds nearest-neighbour suggestions.
 - **Two-stage ranker**: candidate scoring over the in-scope corpus, then quota-aware assembly, duplicate suppression, and MMR reordering with a creator-spread penalty.
 - **Feed contract v1**: creator cap (2), topic cap (30%), following/fresh/exploration floors, duplicate families, seen suppression, reason coverage, and per-page pass/adjusted reporting.
 - **Visual cold start**: a 12-image calibration grid. Pick at least three; Muse builds a taste vector and auto-follows the creators you chose.
@@ -32,6 +32,12 @@ The full contract is in [SPEC.md](SPEC.md).
 | Tuning | Pin detail | Mobile |
 |---|---|---|
 | ![Tuning drawer](docs/screenshots/desktop-tune.png) | ![Pin modal](docs/screenshots/desktop-modal.png) | ![Mobile feed](docs/screenshots/mobile-feed.png) |
+
+Reasons and controls are on demand. The desktop menu and the mobile bottom sheet show the same four actions: more like this, hide pin, hide creator, hide topic.
+
+| Pin menu | Mobile sheet |
+|---|---|
+| ![Pin menu](docs/screenshots/desktop-menu.png) | ![Mobile pin menu](docs/screenshots/mobile-menu.png) |
 
 ## Run it
 
