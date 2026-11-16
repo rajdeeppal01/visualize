@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+public/pins/raw
+data/users.json
+data/events.jsonl
+scripts/.tmp
+*.log
+.DS_Store
