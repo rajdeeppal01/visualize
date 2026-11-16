@@ -280,6 +280,7 @@ export default function Home() {
       if (!meta?.nextCursor) setExhausted(true);
       return;
     }
+    const requestId = requestRef.current;
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
@@ -297,6 +298,9 @@ export default function Home() {
       const response = await fetch(`/api/feed?${params.toString()}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('more');
       const data = (await response.json()) as FeedResponse;
+      // A tab, topic, query or tune change starts a new first page. Drop any
+      // page that was already in flight so the old scope cannot leak in.
+      if (requestId !== requestRef.current) return;
       const known = new Set(loadedIdsRef.current);
       const next = data.items.filter((item) => !known.has(item.pin.id));
       if (next.length === 0) {
@@ -309,7 +313,7 @@ export default function Home() {
         if (!data.meta.nextCursor) setExhausted(true);
       }
     } catch {
-      setExhausted(true);
+      if (requestId === requestRef.current) setExhausted(true);
     } finally {
       loadingMoreRef.current = false;
       setLoadingMore(false);
@@ -415,7 +419,7 @@ export default function Home() {
         scope === 'creator'
           ? `Hiding ${item.creator.name} from this feed`
           : scope === 'topic'
-            ? `Fewer ${TOPIC_LABEL[item.pin.topic]} pins, starting now`
+            ? `Hiding ${TOPIC_LABEL[item.pin.topic]} for 30 days`
             : 'Noted — this pin and its visual family are out'
       );
       void feedback({
@@ -599,7 +603,7 @@ export default function Home() {
             </h1>
             <p className="hero-sub">
               Muse ranks by the colour, light and composition you gravitate toward — then applies the rules that keep a
-              page varied, repeat-free and visibly yours. Every card tells you why it is here.
+              page varied, repeat-free and visibly yours. The grid stays quiet; every pin explains itself when you ask.
             </p>
             <div className="hero-actions">
               <button type="button" className="btn btn-secondary" onClick={() => setTuneOpen(true)}>
@@ -608,7 +612,7 @@ export default function Home() {
               </button>
               <span className="hero-proof">
                 <SparkIcon size={13} />
-                Reason codes on 100% of pins
+                Every pin’s reason is one tap away
               </span>
             </div>
           </div>

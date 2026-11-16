@@ -69,7 +69,11 @@ export default function PinCard({
   return (
     <article
       ref={ref}
-      className={`pin-card${loaded ? ' is-loaded' : ''}${item.seen ? ' is-seen' : ''}`}
+      data-pin-id={item.pin.id}
+      data-creator-id={item.creator.id}
+      className={`pin-card${loaded ? ' is-loaded' : ''}${item.seen ? ' is-seen' : ''}${
+        menuOpen ? ' is-menu-open' : ''
+      }`}
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="pin-frame" style={{ aspectRatio: `${image.aspect}` }}>
@@ -95,15 +99,11 @@ export default function PinCard({
         </button>
 
         <div className="pin-top">
-          <span className="reason-chip" title={`Why this pin: ${item.reason.label}`}>
-            <SparkIcon size={12} />
-            <span>{item.reason.label}</span>
-          </span>
           <div className="pin-actions">
             <button
               type="button"
               className="icon-btn glass"
-              aria-label="Pin actions"
+              aria-label={`Pin options. ${item.reason.label}`}
               aria-expanded={menuOpen}
               onClick={(event) => {
                 event.stopPropagation();
@@ -127,28 +127,21 @@ export default function PinCard({
             </button>
           </div>
         </div>
-
-        <div className="pin-hover" aria-hidden="true">
-          <div className="pin-hover-title">{item.pin.title}</div>
-          <div className="pin-hover-creator">
-            <span
-              className="avatar avatar-xs"
-              style={{ background: `linear-gradient(135deg, hsl(${item.creator.hue} 38% 46%), hsl(${item.creator.hue + 24} 30% 30%))` }}
-            >
-              {item.creator.name.charAt(0)}
-            </span>
-            {item.creator.name}
-            {item.seen && (
-              <span className="seen-tag">
-                <EyeIcon size={11} /> Seen
-              </span>
-            )}
-          </div>
-        </div>
       </div>
 
       {menuOpen && (
-        <div className="pin-menu" ref={menuRef} role="menu">
+        <div className="pin-menu" ref={menuRef} role="menu" aria-label="Pin options">
+          <div className="pin-why">
+            <span className="pin-why-kicker">
+              <SparkIcon size={11} /> Why this pin
+            </span>
+            <p className="pin-why-text">{item.reason.label}</p>
+            {item.seen && (
+              <span className="pin-why-seen">
+                <EyeIcon size={11} /> Seen before
+              </span>
+            )}
+          </div>
           <button
             type="button"
             role="menuitem"
@@ -191,7 +184,7 @@ export default function PinCard({
             }}
           >
             <span className="menu-title">Hide this topic</span>
-            <span className="menu-sub">Fewer pins like {item.pin.topic}</span>
+            <span className="menu-sub">Hides {item.pin.topic} for 30 days</span>
           </button>
         </div>
       )}
