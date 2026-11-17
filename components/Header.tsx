@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { ProfileSummary } from '@/lib/feed/types';
 import { CloseIcon, CompassIcon, SearchIcon, SlidersIcon, UsersIcon } from './icons';
+import KineticText from './KineticText';
 
 interface HeaderProps {
   tab: 'discover' | 'following';
@@ -36,7 +37,10 @@ export default function Header({ tab, onTab, query, onQuery, onTune, profile, on
     <header className="site-header">
       <div className="header-inner">
         <button type="button" className="brand" onClick={onHome} aria-label="Visualize home">
-          visualize<span className="brand-dot">.</span>
+          <KineticText text="visualize" className="brand-word" />
+          <span className="brand-dot" aria-hidden="true">
+            .
+          </span>
         </button>
 
         <nav className="main-tabs" aria-label="Feed views">

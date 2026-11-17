@@ -222,6 +222,12 @@ img {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  /* Reserve the wordmark's hover width so the nav never shifts. */
+  width: 4.56em;
+  margin-right: -0.6em;
   font-family: var(--serif);
   font-size: 27px;
   font-weight: 600;
@@ -233,6 +239,52 @@ img {
 
 .brand-dot {
   color: var(--accent);
+}
+
+.brand-word {
+  --kinetic-rest: 600;
+  --kinetic-far: 650;
+  --kinetic-near: 700;
+  --kinetic-hover: 700;
+  /* Keep the nav anchored: the wordmark waves through weight, not width. */
+  --kinetic-push: 0em;
+}
+
+.kinetic-text {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  font-weight: var(--kinetic-rest, 300);
+  --kinetic-push: calc(1em / 12);
+  --kinetic-stroke: calc(1em * 125 / 6000);
+}
+
+.kinetic-letter {
+  will-change: font-weight, -webkit-text-stroke-width, padding;
+  -webkit-text-stroke-color: transparent;
+  -webkit-text-stroke-width: var(--kinetic-stroke);
+  transition:
+    font-weight 0.4s ease,
+    -webkit-text-stroke-color 0.4s ease,
+    -webkit-text-stroke-width 0.4s ease,
+    padding 0.4s ease;
+}
+
+.kinetic-letter:hover {
+  padding-inline: var(--kinetic-push);
+  font-weight: var(--kinetic-hover, 900);
+  -webkit-text-stroke-color: currentColor;
+  -webkit-text-stroke-width: calc(var(--kinetic-stroke) * 2);
+}
+
+.kinetic-letter:has(+ .kinetic-letter:hover),
+.kinetic-letter:hover + .kinetic-letter {
+  padding-inline: var(--kinetic-push);
+  font-weight: var(--kinetic-near, 600);
+}
+
+.kinetic-letter:has(+ .kinetic-letter + .kinetic-letter:hover),
+.kinetic-letter:hover + .kinetic-letter + .kinetic-letter {
+  font-weight: var(--kinetic-far, 400);
 }
 
 .main-tabs {
