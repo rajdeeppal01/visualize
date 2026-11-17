@@ -31,18 +31,6 @@ interface MeResponse {
   followingCreators?: ProfileCreator[];
 }
 
-const SOURCE_LABELS: Record<string, string> = {
-  interest: 'Taste match',
-  visual: 'Visual match',
-  following: 'Following',
-  fresh: 'Fresh',
-  trending: 'Saving fast',
-  editorial: 'Editors',
-  exploration: 'Exploration',
-  calibration: 'Calibration',
-  search: 'Search'
-};
-
 function randomId(prefix: string): string {
   const suffix =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -606,14 +594,6 @@ export default function Home() {
     [calibrationOpen, dotMuted, dotOpen, modal]
   );
 
-  const sourceMix = useMemo(() => {
-    if (!meta) return [];
-    return Object.entries(meta.sourceMix)
-      .filter(([, value]) => value > 0)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
-  }, [meta]);
-
   const contract = meta?.contract ?? null;
   const readinessPct = profile ? Math.round(profile.readiness * 100) : null;
   const scoped = contract?.scoped ?? false;
@@ -646,14 +626,8 @@ export default function Home() {
           : 'That’s this page.'
     : 'You’ve seen the shape of your taste.';
   const endBody = scoped
-    ? 'Floors are best-effort in a scoped view. Creator caps, the 30% topic cap, duplicate suppression and reason codes still hold.'
-    : contract
-      ? `This page ran ${Math.round(contract.followPct * 100)}% following, ${Math.round(
-          contract.freshPct * 100
-        )}% fresh and ${Math.round(contract.explorationPct * 100)}% outside your usual — with ${
-          contract.duplicatesOnPage
-        } repeats.`
-      : 'Reload for a new page ranked against what you have saved and lingered on.';
+    ? 'That’s the end of this cut. Clear the filter to step back into your full mix.'
+    : 'Seen pins rest for a while, so a reload is a fresh look at what you have saved and lingered on.';
 
   return (
     <div className="app-shell">
@@ -815,29 +789,9 @@ export default function Home() {
         <div ref={sentinelRef} className="feed-sentinel" aria-hidden="true" />
 
         <footer className="site-footer">
-          <div className="footer-brand">
-            <span className="brand">
-              visualize<span className="brand-dot">.</span>
-            </span>
-            <p>The order is personal. The rules are not.</p>
-          </div>
-          {sourceMix.length > 0 && (
-            <div className="source-mix" aria-label="Where this page's pins came from">
-              <span className="source-mix-title">This page came from</span>
-              <div className="source-mix-items">
-                {sourceMix.map(([source, value]) => (
-                  <span className="source-mix-item" key={source}>
-                    <span className="source-mix-label">{SOURCE_LABELS[source] ?? source}</span>
-                    <span className="source-mix-value">{Math.round(value * 100)}%</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-          <p className="footer-note">
-            Feed contract v1 · duplicate families suppressed · creator cap 2 · topic cap 30% · seen this session rests,
-            seen today ranks lower. Sliders change scores; the contract survives them.
-          </p>
+          <span className="brand">
+            visualize<span className="brand-dot">.</span>
+          </span>
         </footer>
       </main>
 
