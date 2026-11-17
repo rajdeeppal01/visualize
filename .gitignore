@@ -8,3 +8,6 @@ data/events.jsonl
 scripts/.tmp
 *.log
 .DS_Store
+
+.vercel
+.env*

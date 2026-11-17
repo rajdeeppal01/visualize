@@ -86,7 +86,7 @@ npm run seed           # embeddings, hashes, LQIP, calibration set
 
 The expanded corpus is CC0 or public-domain photography sourced from Wikimedia Commons; per-image credits are in [scripts/corpus/CREDITS.md](scripts/corpus/CREDITS.md).
 
-Runtime state lives in `data/users.json` and `data/events.jsonl`; both are gitignored and safe to delete. The in-app **Reset demo user** rebuilds the profile through calibration.
+Local runtime state lives in `data/users.json` and `data/events.jsonl`; both are gitignored and safe to delete. Hosted deployments cannot write to the serverless disk, so when `BLOB_READ_WRITE_TOKEN` is present each visitor's profile becomes one private Vercel Blob at `users/<uid>.json` and the event log is skipped. The in-app **Reset demo user** rebuilds the profile through calibration either way.
 
 ## Verify
 

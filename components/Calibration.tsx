@@ -77,8 +77,12 @@ export default function Calibration({ open, uid, onClose, onComplete }: Calibrat
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ uid, pinIds: [...selected] })
       });
-      const data = (await response.json()) as { profile?: ProfileSummary; error?: string };
-      if (!response.ok || !data.profile) throw new Error(data.error ?? 'Could not build your feed');
+      // A failed write can come back with no body, so never let response.json()
+      // decide what the visitor reads.
+      const data = response.ok ? ((await response.json().catch(() => null)) as { profile?: ProfileSummary; error?: string } | null) : null;
+      if (!response.ok || !data?.profile) {
+        throw new Error(data?.error ?? 'Could not save your picks. Try again.');
+      }
       onComplete(data.profile);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
