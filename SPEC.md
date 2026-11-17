@@ -105,7 +105,7 @@ Impression and dwell events are mandatory. They produce the negative samples (sh
 
 ### 4.1 Retrieval — candidate sources with explicit budgets
 
-The prototype scores the full in-scope pool (146 pins, brute-force cosine) and assigns provenance for reasons and quota repair. The budget table below is the production target once the pool outgrows one machine:
+The prototype scores the full in-scope pool (631 pins, brute-force cosine) and assigns provenance for reasons and quota repair. The budget table below is the production target once the pool outgrows one machine:
 
 | Source | Share of pool (target) | Candidates |
 |--------|------------------------|------------|
@@ -176,7 +176,7 @@ Cursor is an opaque offset into the ranked list for the current query parameters
 
 - Pin embedding: 96-d signature — LAB color means over a 4×4 grid (48), saturation-weighted hue histogram (16), luminance histogram (16), gradient-energy grid (16), normalized per block then globally. Swappable for CLIP/DINOv2 (768-d) in production without changing the contract.
 - Taste vector: recency-decayed weighted mean of saved (1.0), dwelled ≥1.2s (up to 1.6), and calibration (1.3) pin embeddings. Half-life 21 days. L2-normalized; zero vector means "no taste yet."
-- Cold start: visual calibration — 12 images, pick ≥3. Calibration choices enter the taste vector at weight 1.3 and auto-follow the creators of the chosen pins (so C2 is meaningful from the first page). Skipping leaves the user uncalibrated: there is no taste vector, so the page leans on editorial, fresh, trending, and exploration sources while readiness stays low.
+- Cold start: visual calibration — 18 images, pick ≥3. Calibration choices enter the taste vector at weight 1.3 and auto-follow the creators of the chosen pins (so C2 is meaningful from the first page). Skipping leaves the user uncalibrated: there is no taste vector, so the page leans on editorial, fresh, trending, and exploration sources while readiness stays low.
 - Every response returns `profile.readiness` (0–1) and `profile.topTopics` so the UI can show what the feed believes.
 
 ---
@@ -215,7 +215,7 @@ Query: `uid`, `sid`, `cursor=0`, `limit=24`, `mode=discover|following`, `topic` 
 The visible label for search matches is ``Matches “{q}”``; other labels follow §4.4.
 
 ### Other endpoints
-- `GET /api/calibration` → 12 visually diverse pins for onboarding.
+- `GET /api/calibration` → 18 visually diverse pins for onboarding.
 - `GET /api/similar?pinId=…&limit=8` → nearest neighbors by embedding, contract-safe.
 - `GET /api/me?uid=…` → profile summary plus `calibrationSkipped`, `follows`, and `savedPinIds` for client state hydration.
 - `POST /api/event` → append an event; updates seen/dwell/save state.
@@ -242,7 +242,7 @@ Ship nothing that lifts saves while failing two guardrails. That trade is the th
 | Area | Implemented here | Production swap |
 |------|------------------|-----------------|
 | Embeddings | Real 96-d visual signature computed with sharp | CLIP/DINOv2 via batch worker |
-| Retrieval | Brute-force cosine over ~100 pins | HNSW index (pgvector/Qdrant), sharded |
+| Retrieval | Brute-force cosine over ~600 pins | HNSW index (pgvector/Qdrant), sharded |
 | Ranking | Two-stage, weighted blend, MMR, hard invariants | Trained multi-head ranker + constrained optimizer |
 | Storage | JSON snapshot + append-only event log | Postgres + Kafka (or Kinesis) + feature store |
 | Identity | Anonymous `uid` in localStorage | Accounts + OAuth |
@@ -258,6 +258,7 @@ npm run dev            # http://localhost:3010
 The dataset (`data/pins.json`, `data/creators.json`, `data/calibration.json`) and image derivatives (`public/pins/*.webp`) are checked in, so the app runs without network access. Rebuild the corpus only when changing it:
 ```bash
 npm run fetch-images   # curated Unsplash corpus, validated locally
+npm run fetch-more     # CC0 photography from Wikimedia Commons (Unsplash imports)
 npm run sheet          # optional: contact sheets for corpus review
 npm run seed           # embeddings, hashes, LQIP, dataset + calibration
 ```

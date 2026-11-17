@@ -310,7 +310,7 @@ export default function Home() {
         limit: MORE_SIZE
       });
       params.set('cursor', '0');
-      params.set('exclude', loadedIdsRef.current.slice(-220).join(','));
+      params.set('exclude', loadedIdsRef.current.join(','));
       const response = await fetch(`/api/feed?${params.toString()}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('more');
       const data = (await response.json()) as FeedResponse;

@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
   const mode = params.get('mode') === 'following' ? 'following' : 'discover';
   const q = (params.get('q') ?? '').slice(0, 80);
   const topic = params.get('topic');
-  const exclude = (params.get('exclude') ?? '').split(',').filter(Boolean).slice(0, 220);
+  const exclude = (params.get('exclude') ?? '').split(',').filter(Boolean).slice(0, 1200);
 
   const user = await getUser(uid);
   user.sessionId = params.get('sid') ?? user.sessionId;

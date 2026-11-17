@@ -133,7 +133,7 @@ Every action also writes an append-only event with the reason code that was show
 Suppose you calibrated on quiet ceramics and saved two low-light interiors.
 
 1. Visualize builds a taste vector that leans toward muted palettes, soft contrast, and centred objects.
-2. Candidate pool: 146 pins, minus hidden pins, minus duplicates of the 20 you already saw, minus pins seen in the last two hours.
+2. Candidate pool: 631 pins, minus hidden pins, minus duplicates of the 20 you already saw, minus pins seen in the last two hours.
 3. A new ceramic still life scores highly on visual similarity and freshness. A loud neon poster scores low on similarity but gets a small novelty bonus, so it can still surface as one of the two exploration slots.
 4. Assembly takes the top three followed-maker pins, two fresh pins, two exploration pins, then fills by score — rejecting a third pin from the same creator and a seventh Interiors pin.
 5. MMR pushes two near-identical cream vases apart so they are not adjacent.

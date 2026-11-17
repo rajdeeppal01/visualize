@@ -120,6 +120,72 @@ const DESCRIPTIONS = {
     'Warm light, an everyday object, a pause.',
     'The aesthetics of slowing down.',
     'Saved for the Sunday board: coffee, stretch, candlelight.'
+  ],
+  objects: [
+    'A useful thing, kept because it is well made.',
+    'Still life with honest materials and one clean shadow.',
+    'A small object study: proportion, weight, surface.',
+    'Saved for the design board: everyday things, looked at closely.'
+  ],
+  portraits: [
+    'A face in natural light, no performance.',
+    'Portrait study: presence before pose.',
+    'Warm skin tones, quiet background, direct gaze.',
+    'Saved for the portrait board: people, honestly framed.'
+  ],
+  travel: [
+    'A road that goes somewhere you have not been.',
+    'Arrival light, unfamiliar streets.',
+    'A travel reference: distance, weather, and a bag by the door.',
+    'Saved for the elsewhere board: horizons and departures.'
+  ],
+  water: [
+    'Salt air, moving water, no horizon line.',
+    'A coast study in foam and light.',
+    'Open water and the sound of it.',
+    'Saved for the blue board: tide, surf, and long shallows.'
+  ],
+  desert: [
+    'Heat held in stone long after the sun drops.',
+    'Dunes drawn by wind, not by hand.',
+    'A desert study in scale and silence.',
+    'Saved for the dry board: sand, strata, and shadow.'
+  ],
+  night: [
+    'The city after midnight, still awake.',
+    'Neon, wet asphalt, and moving light.',
+    'A night study: what the dark keeps.',
+    'Saved for the late board: streets and skies after dark.'
+  ],
+  street: [
+    'City life at eye level, unposed.',
+    'A corner, a crossing, a moment that lasted a second.',
+    'Street study: light and strangers.',
+    'Saved for the downtown board: real streets, real weather.'
+  ],
+  wildlife: [
+    'An animal in its own frame, undisturbed.',
+    'Wildlife study: patience and distance.',
+    'Feather, fur, and the light that found them.',
+    'Saved for the field board: creatures, closely watched.'
+  ],
+  workspace: [
+    'A desk that shows its work.',
+    'Tools arranged by use, not by colour.',
+    'A making space, mid-project.',
+    'Saved for the studio board: surfaces and instruments.'
+  ],
+  autos: [
+    'Chrome, paint, and a little motion blur.',
+    'A machine worth looking at closely.',
+    'Auto study: line, detail, stance.',
+    'Saved for the garage board: cars and the road.'
+  ],
+  music: [
+    'Sound made visible for one frame.',
+    'Vinyl, worn sleeves, and low light.',
+    'A stage before the room fills up.',
+    'Saved for the listening board: instruments and volume.'
   ]
 };
 
@@ -132,7 +198,18 @@ const TOPIC_TAGS = {
   food: ['seasonal', 'rustic', 'natural-light'],
   landscapes: ['vast', 'cinematic', 'calm'],
   art: ['abstract', 'chromatic', 'gestural'],
-  ritual: ['slow', 'warm', 'domestic']
+  ritual: ['slow', 'warm', 'domestic'],
+  objects: ['considered', 'tactile', 'minimal'],
+  portraits: ['human', 'natural-light', 'editorial'],
+  travel: ['distant', 'wandering', 'cinematic'],
+  water: ['coastal', 'fluid', 'cool'],
+  desert: ['arid', 'warm', 'vast'],
+  night: ['low-light', 'electric', 'moody'],
+  street: ['candid', 'urban', 'gritty'],
+  wildlife: ['wild', 'patient', 'natural'],
+  workspace: ['functional', 'tactile', 'lived-in'],
+  autos: ['mechanical', 'chrome', 'motion'],
+  music: ['sonic', 'low-light', 'expressive']
 };
 
 const CREATORS = [
@@ -151,7 +228,30 @@ const CREATORS = [
   { id: 'c13', name: 'Found Form', handle: 'foundform', hue: 190, bio: 'Architecture, objects, and the space between.' },
   { id: 'c14', name: 'Édition Basse', handle: 'editionbasse', hue: 300, bio: 'Art books, prints, and painted surfaces.' },
   { id: 'c15', name: 'Amara Fields', handle: 'amarafields', hue: 340, bio: 'Wardrobe editorials and street casting.' },
-  { id: 'c16', name: 'Sunday Studio', handle: 'sundaystudio', hue: 46, bio: 'Coffee, plants, and light through the window.' }
+  { id: 'c16', name: 'Sunday Studio', handle: 'sundaystudio', hue: 46, bio: 'Coffee, plants, and light through the window.' },
+  { id: 'c17', name: 'Form & Function', handle: 'formandfunction', hue: 52, bio: 'Useful things, photographed slowly.' },
+  { id: 'c18', name: 'Quiet Inventory', handle: 'quietinventory', hue: 44, bio: 'Still life, small objects, pale surfaces.' },
+  { id: 'c19', name: 'Aperture Room', handle: 'apertureroom', hue: 12, bio: 'Faces in natural light. No studio tricks.' },
+  { id: 'c20', name: 'Nadia Voss', handle: 'nadiavoss', hue: 356, bio: 'Portraits, presence, honest colour.' },
+  { id: 'c21', name: 'Elsewhere Journal', handle: 'elsewherejournal', hue: 198, bio: 'Roads, arrivals, and the light in between.' },
+  { id: 'c22', name: 'Northbound', handle: 'northbound', hue: 208, bio: 'Cold-weather travel and quiet places.' },
+  { id: 'c23', name: 'Tidal', handle: 'tidal', hue: 192, bio: 'Coastlines and open water.' },
+  { id: 'c24', name: 'Salt & Stone', handle: 'saltandstone', hue: 186, bio: 'Beaches, cliffs, tide lines.' },
+  { id: 'c25', name: 'Dust & Dune', handle: 'dustanddune', hue: 30, bio: 'Arid landscapes, warm silence.' },
+  { id: 'c26', name: 'Canyon Lines', handle: 'canyonlines', hue: 24, bio: 'Stone, strata, and long shadows.' },
+  { id: 'c27', name: 'After Hours', handle: 'afterhours', hue: 250, bio: 'Neon, rain, and the city at 2am.' },
+  { id: 'c28', name: 'Nocturne', handle: 'nocturne', hue: 262, bio: 'Night skies and low light.' },
+  { id: 'c29', name: 'Sidewalk Study', handle: 'sidewalkstudy', hue: 210, bio: 'Street photography, unposed.' },
+  { id: 'c30', name: 'Downtown Frames', handle: 'downtownframes', hue: 220, bio: 'City corners and passing light.' },
+  { id: 'c31', name: 'Field Guide', handle: 'fieldguide', hue: 100, bio: 'Animals, patience, long lenses.' },
+  { id: 'c32', name: 'Wild Frame', handle: 'wildframe', hue: 84, bio: 'Birds, beasts, and open country.' },
+  { id: 'c33', name: 'Desk Notes', handle: 'desknotes', hue: 36, bio: 'Work surfaces and the tools on them.' },
+  { id: 'c34', name: 'Studio Bench', handle: 'studiobench', hue: 28, bio: 'Makers at work.' },
+  { id: 'c35', name: 'Chrome & Asphalt', handle: 'chromeandasphalt', hue: 0, bio: 'Cars, detail, motion.' },
+  { id: 'c36', name: 'Night Drive', handle: 'nightdrive', hue: 240, bio: 'Machines after dark.' },
+  { id: 'c37', name: 'Pressed Vinyl', handle: 'pressedvinyl', hue: 300, bio: 'Records, sleeves, and sound.' },
+  { id: 'c38', name: 'Stage Light', handle: 'stagelight', hue: 276, bio: 'Concerts and instruments.' },
+  { id: 'c39', name: 'High Country', handle: 'highcountry', hue: 160, bio: 'Ridgelines and weather.' }
 ];
 
 const CREATOR_BY_TOPIC = {
@@ -161,9 +261,20 @@ const CREATOR_BY_TOPIC = {
   architecture: ['c5', 'c13'],
   fashion: ['c6', 'c15'],
   food: ['c7', 'c16'],
-  landscapes: ['c8'],
+  landscapes: ['c8', 'c39'],
   art: ['c9', 'c14'],
-  ritual: ['c10', 'c16']
+  ritual: ['c10', 'c16'],
+  objects: ['c17', 'c18'],
+  portraits: ['c19', 'c20'],
+  travel: ['c21', 'c22'],
+  water: ['c23', 'c24'],
+  desert: ['c25', 'c26'],
+  night: ['c27', 'c28'],
+  street: ['c29', 'c30'],
+  wildlife: ['c31', 'c32'],
+  workspace: ['c33', 'c34'],
+  autos: ['c35', 'c36'],
+  music: ['c37', 'c38']
 };
 
 const EDITORIAL = new Set([10, 15, 29, 48, 63, 83, 88, 95, 104, 111, 116, 127, 141]);
@@ -396,9 +507,76 @@ for (const dup of DUPLICATES) {
   pins.push(pin);
 }
 
+const moreReport = JSON.parse(await readFile(path.join(ROOT, 'scripts', 'corpus', 'more.json'), 'utf8'));
+const extraPins = [];
+const extraTopicCount = {};
+let extraIdx = 142;
+for (const entry of moreReport) {
+  const file = path.join(RAW, 'more', entry.file);
+  const visual = await computeVisual(file);
+  const topic = entry.topic;
+  const topicCount = perTopicCount[topic] ?? 0;
+  perTopicCount[topic] = topicCount + 1;
+  const pool = CREATOR_BY_TOPIC[topic];
+  if (!pool) throw new Error(`no creators for topic ${topic}`);
+  const creatorId = pool[topicCount % pool.length];
+  const creator = CREATORS.find((c) => c.id === creatorId);
+
+  const id = 'p-' + String(extraIdx++).padStart(3, '0');
+  const rng = mulberry32(hashSeed('more' + entry.file));
+  const width = 960;
+  const height = Math.round((visual.meta.height / visual.meta.width) * width);
+
+  await sharp(file).resize({ width: 480 }).webp({ quality: 74 }).toFile(path.join(OUT, `${id}-480.webp`));
+  await sharp(file).resize({ width: 960 }).webp({ quality: 78 }).toFile(path.join(OUT, `${id}-960.webp`));
+
+  const views = Math.round(700 + rng() * 22000);
+  const saves = Math.round(views * (0.015 + rng() * 0.06));
+  const likes = Math.round(saves * (1.4 + rng() * 1.8));
+  const daysAgo = rng() < 0.2 ? rng() * 2.6 : 3.2 + rng() * 18;
+  const topicOrdinal = extraTopicCount[topic] ?? 0;
+  extraTopicCount[topic] = topicOrdinal + 1;
+  const description = DESCRIPTIONS[topic][topicOrdinal % DESCRIPTIONS[topic].length];
+  const title = entry.title?.trim() || `${topic.charAt(0).toUpperCase() + topic.slice(1)} Study`;
+  const tags = [...paletteTags(visual.avg), ...TOPIC_TAGS[topic]].slice(0, 4);
+
+  const pin = {
+    id,
+    title,
+    description,
+    topic,
+    styleTags: tags,
+    creatorId,
+    creatorName: creator.name,
+    creatorHandle: creator.handle,
+    image: {
+      base: `/pins/${id}-`,
+      widths: [480, 960],
+      width,
+      height,
+      aspect: width / height,
+      dominant: visual.dominant,
+      lqip: visual.lqip,
+      dhash: visual.dhash,
+      embedding: visual.embedding,
+      family: null
+    },
+    createdAt: Date.now() - Math.round(daysAgo * 86400000),
+    editorial: hashSeed(entry.file) % 13 === 0,
+    stats: { views, saves, likes }
+  };
+  pins.push(pin);
+  extraPins.push(pin);
+  if (extraPins.length % 60 === 0) process.stdout.write('.');
+}
+
 pins.sort((a, b) => b.createdAt - a.createdAt);
 
-const calibration = CALIBRATION_INDICES.map((idx) => pinsByIdx[idx].id);
+const EXTRA_CALIBRATION_TOPICS = ['portraits', 'travel', 'wildlife', 'night', 'desert', 'water'];
+const calibration = [
+  ...CALIBRATION_INDICES.map((idx) => pinsByIdx[idx].id),
+  ...EXTRA_CALIBRATION_TOPICS.map((topic) => extraPins.find((pin) => pin.topic === topic)?.id).filter(Boolean)
+];
 const creators = CREATORS.map((c) => ({
   ...c,
   followers: 1200 + (hashSeed(c.id) % 48000)

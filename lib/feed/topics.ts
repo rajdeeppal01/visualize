@@ -2,14 +2,25 @@ import type { TopicId } from './types';
 
 export const TOPICS: { id: TopicId; label: string; blurb: string }[] = [
   { id: 'interiors', label: 'Interiors', blurb: 'Rooms, light, materials' },
-  { id: 'ceramics', label: 'Ceramics', blurb: 'Clay, glaze, vessels' },
-  { id: 'botanicals', label: 'Botanical', blurb: 'Leaves, stems, pots' },
   { id: 'architecture', label: 'Architecture', blurb: 'Facades, geometry, cities' },
-  { id: 'fashion', label: 'Style', blurb: 'Silhouette and texture' },
-  { id: 'food', label: 'Food & Table', blurb: 'Seasonal, generous, lit well' },
-  { id: 'landscapes', label: 'Landscape', blurb: 'Horizon, weather, silence' },
+  { id: 'ceramics', label: 'Ceramics', blurb: 'Clay, glaze, vessels' },
+  { id: 'objects', label: 'Objects', blurb: 'Still life and small design' },
+  { id: 'botanicals', label: 'Botanical', blurb: 'Leaves, stems, pots' },
   { id: 'art', label: 'Art & Texture', blurb: 'Colour, gesture, surface' },
-  { id: 'ritual', label: 'Ritual', blurb: 'Slow mornings and small pauses' }
+  { id: 'fashion', label: 'Style', blurb: 'Silhouette and texture' },
+  { id: 'portraits', label: 'Portraits', blurb: 'Faces, light, presence' },
+  { id: 'food', label: 'Food & Table', blurb: 'Seasonal, generous, lit well' },
+  { id: 'ritual', label: 'Ritual', blurb: 'Slow mornings and small pauses' },
+  { id: 'travel', label: 'Travel', blurb: 'Roads, arrivals, elsewhere' },
+  { id: 'landscapes', label: 'Landscape', blurb: 'Horizon, weather, silence' },
+  { id: 'water', label: 'Water', blurb: 'Coast, tide, open sea' },
+  { id: 'desert', label: 'Desert', blurb: 'Sand, stone, heat' },
+  { id: 'night', label: 'Night', blurb: 'After dark, electric and still' },
+  { id: 'street', label: 'Street', blurb: 'City life at eye level' },
+  { id: 'wildlife', label: 'Wildlife', blurb: 'Animals in their own frame' },
+  { id: 'workspace', label: 'Workspace', blurb: 'Desks, studios, making' },
+  { id: 'autos', label: 'Autos', blurb: 'Machines, chrome, motion' },
+  { id: 'music', label: 'Music', blurb: 'Vinyl, stages, sound' }
 ];
 
 export const TOPIC_LABEL = Object.fromEntries(
@@ -18,14 +29,25 @@ export const TOPIC_LABEL = Object.fromEntries(
 
 export const TOPIC_ALIASES: Record<TopicId, string[]> = {
   interiors: ['interior', 'interiors', 'room', 'rooms', 'home', 'homes', 'decor', 'furniture', 'living room', 'kitchen', 'bedroom'],
-  ceramics: ['ceramic', 'ceramics', 'clay', 'pottery', 'vessel', 'vessels', 'glaze', 'vase', 'vases', 'stoneware', 'tableware'],
-  botanicals: ['botanical', 'botanicals', 'plant', 'plants', 'flower', 'flowers', 'leaf', 'leaves', 'stem', 'stems', 'greenery', 'garden'],
   architecture: ['architecture', 'architectural', 'building', 'buildings', 'facade', 'facades', 'city', 'cities', 'urban', 'brutalist', 'concrete'],
+  ceramics: ['ceramic', 'ceramics', 'clay', 'pottery', 'vessel', 'vessels', 'glaze', 'vase', 'vases', 'stoneware', 'tableware'],
+  objects: ['object', 'objects', 'still life', 'product', 'still-life', 'design object', 'everyday objects', 'minimal object'],
+  botanicals: ['botanical', 'botanicals', 'plant', 'plants', 'flower', 'flowers', 'leaf', 'leaves', 'stem', 'stems', 'greenery', 'garden'],
+  art: ['art', 'texture', 'color', 'colour', 'painting', 'paint', 'gesture', 'surface', 'abstract', 'canvas', 'sculpture', 'sculptural'],
   fashion: ['fashion', 'style', 'clothes', 'clothing', 'apparel', 'outfit', 'outfits', 'wardrobe', 'wear', 'garment', 'garments', 'dress', 'dresses', 'shirt', 'jacket', 'denim'],
-  food: ['food', 'table', 'dining', 'meal', 'meals', 'cooking', 'recipe', 'produce', 'harvest', 'seasonal', 'bread', 'coffee'],
-  landscapes: ['landscape', 'landscapes', 'nature', 'horizon', 'weather', 'sky', 'mountain', 'mountains', 'field', 'fields', 'sea', 'coast', 'forest'],
-  art: ['art', 'texture', 'color', 'colour', 'painting', 'paint', 'gesture', 'surface', 'abstract', 'canvas', 'sculpture'],
-  ritual: ['ritual', 'morning', 'mornings', 'pause', 'slow', 'tea', 'reading', 'quiet', 'calm', 'bath']
+  portraits: ['portrait', 'portraits', 'face', 'faces', 'people', 'person', 'model', 'studio portrait', 'headshot'],
+  food: ['food', 'table', 'dining', 'meal', 'meals', 'cooking', 'recipe', 'produce', 'harvest', 'seasonal', 'bread', 'breakfast', 'dinner'],
+  ritual: ['ritual', 'morning', 'mornings', 'pause', 'slow', 'tea', 'reading', 'quiet', 'calm', 'bath', 'meditation', 'yoga', 'journal'],
+  travel: ['travel', 'journey', 'trip', 'wander', 'abroad', 'road trip', 'adventure', 'destination', 'passport', 'backpack'],
+  landscapes: ['landscape', 'landscapes', 'nature', 'horizon', 'weather', 'sky', 'mountain', 'mountains', 'field', 'fields', 'forest', 'valley'],
+  water: ['water', 'ocean', 'sea', 'coast', 'coastline', 'beach', 'waves', 'wave', 'surf', 'tide', 'shoreline', 'lake'],
+  desert: ['desert', 'deserts', 'sand', 'dune', 'dunes', 'canyon', 'arid', 'sahara', 'badlands'],
+  night: ['night', 'nights', 'dark', 'after dark', 'neon', 'midnight', 'stars', 'starry', 'city lights', 'nocturnal', 'moonlight'],
+  street: ['street', 'streets', 'street photography', 'alley', 'crosswalk', 'subway', 'sidewalk', 'downtown', 'city life'],
+  wildlife: ['wildlife', 'animal', 'animals', 'bird', 'birds', 'fox', 'deer', 'bear', 'elephant', 'wild'],
+  workspace: ['workspace', 'desk', 'office', 'studio', 'work', 'workstation', 'home office', 'atelier', 'laptop', 'notebook'],
+  autos: ['auto', 'autos', 'car', 'cars', 'automobile', 'automotive', 'classic car', 'motor', 'roadster', 'dashboard'],
+  music: ['music', 'concert', 'vinyl', 'record', 'records', 'guitar', 'stage', 'dj', 'sound', 'instrument', 'piano']
 };
 
 export const TOPIC_IDS = TOPICS.map((t) => t.id);

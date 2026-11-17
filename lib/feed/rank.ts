@@ -190,7 +190,16 @@ function reasonFor(args: {
 
 function computeContract(
   page: Scored[],
-  opts: { limit: number; follows: number; mode: string; q: string; topic: string | null; freshAvailable: number; exploreAvailable: number }
+  opts: {
+    limit: number;
+    follows: number;
+    mode: string;
+    q: string;
+    topic: string | null;
+    freshAvailable: number;
+    exploreAvailable: number;
+    shortPage: boolean;
+  }
 ): ContractStats {
   const n = Math.max(1, page.length);
   const followCount = page.filter((item) => item.follow).length;
@@ -231,6 +240,7 @@ function computeContract(
     }
     if (semanticRatio < 0.6) notes.push(`Semantic reasons ${Math.round(semanticRatio * 100)}%`);
   }
+  if (opts.shortPage) notes.push('Short tail: floors are best-effort');
   if (scoped) notes.push('Scoped view: floors are best-effort');
 
   const capped = maxPerCreator <= 2 && maxTopicPct <= 0.3 + 1e-9;
@@ -249,7 +259,7 @@ function computeContract(
     semanticPct: semanticCount / n,
     duplicatesOnPage,
     scoped,
-    pass: duplicatesOnPage === 0 && capped && (scoped || floorsOk),
+    pass: duplicatesOnPage === 0 && capped && (scoped || opts.shortPage || floorsOk),
     notes
   };
 }
@@ -505,7 +515,8 @@ export function rankFeed(options: RankOptions): FeedResponse {
     q,
     topic,
     freshAvailable,
-    exploreAvailable
+    exploreAvailable,
+    shortPage: page.length < limit
   });
 
   const sourceMix: Record<string, number> = {};
@@ -522,7 +533,15 @@ export function rankFeed(options: RankOptions): FeedResponse {
   }));
 
   const total = rows.length;
-  const nextCursor = offset + page.length < rows.length ? String(offset + page.length) : null;
+  // Quota floors and creator/topic caps make the page scan past `offset + limit`,
+  // so the cursor must resume after the furthest row used or pages overlap.
+  const rowPosition = new Map(rows.map((row, index) => [row.pin.id, index]));
+  let consumed = offset;
+  for (const row of page) {
+    const index = rowPosition.get(row.pin.id);
+    if (index !== undefined) consumed = Math.max(consumed, index + 1);
+  }
+  const nextCursor = consumed < rows.length ? String(consumed) : null;
 
   const profile = buildProfile(user, taste);
   const meta: FeedMeta = { nextCursor, total, sourceMix, contract };

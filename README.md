@@ -23,7 +23,7 @@ Most discovery products measure success by session length, so they get very good
 Most recommendation feeds are optimized for time-on-app. Visualize optimizes for a good five minutes, then gets out of the way. That flips the design order:
 
 1. **Constraints before scores.** Dedupe, creator caps, topic caps, freshness and following floors decide what is allowed on a page. The ranker only decides order.
-2. **Taste is visual and inspectable.** A 96-d signature of palette, luminance, and composition drives similarity. Saves, dwell, and a 12-image calibration build the taste vector.
+2. **Taste is visual and inspectable.** A 96-d signature of palette, luminance, and composition drives similarity. Saves, dwell, and an 18-image calibration build the taste vector.
 3. **Every item can explain itself.** Reason codes are a first-class output, surfaced behind the pin menu rather than printed over the art.
 4. **Negative signals are first-class.** Hides, "less like this," and seen markers act as filters, not tie-breakers.
 5. **The user sets the mix.** Taste match, following, freshness, surprise, and variety are sliders. The contract survives all of them.
@@ -36,7 +36,7 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 - **Masonry discovery feed** with shortest-column layout, cursor pagination, LQIP placeholders, responsive image sets, and a clean image-first grid. Reasons and actions live behind the pin menu (a bottom sheet on mobile), not on top of the art. A full-screen pin overlay adds nearest-neighbour suggestions.
 - **Two-stage ranker**: candidate scoring over the in-scope corpus, then quota-aware assembly, duplicate suppression, and MMR reordering with a creator-spread penalty.
 - **Feed contract v1**: creator cap (2), topic cap (30%), following/fresh/exploration floors, duplicate families, seen suppression, reason coverage, and per-page pass/adjusted reporting.
-- **Visual cold start**: a 12-image calibration grid. Pick at least three; Visualize builds a taste vector and auto-follows the creators you chose.
+- **Visual cold start**: an 18-image calibration grid. Pick at least three; Visualize builds a taste vector and auto-follows the creators you chose.
 - **Tunable feed**: five score multipliers plus an include-seen switch, debounced and reflected in the page without violating invariants.
 - **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, follow/unfollow, impressions, opens, and dwell, persisted to a JSON store and an append-only event log. Hiding a pin also suppresses its visual family; hides expire after 30 days; "less like this" demotes the surrounding cluster.
 - **Scoped views**: search, topic filters, and Following mode. Floors become best-effort and are labelled as scoped; caps, dedupe, and reasons still hold.
@@ -70,15 +70,18 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3010>. The dataset and image derivatives are checked in, so no network or seeding step is needed.
+Open <http://localhost:3010>. The dataset and image derivatives are checked in, so no network or seeding step is needed. The library is 631 pins across 20 visual categories.
 
 To rebuild the corpus:
 
 ```bash
 npm run fetch-images   # curated image corpus
+npm run fetch-more     # CC0 photography from Wikimedia Commons (Unsplash imports)
 npm run sheet          # optional contact sheets
 npm run seed           # embeddings, hashes, LQIP, calibration set
 ```
+
+The expanded corpus is CC0 or public-domain photography sourced from Wikimedia Commons; per-image credits are in [scripts/corpus/CREDITS.md](scripts/corpus/CREDITS.md).
 
 Runtime state lives in `data/users.json` and `data/events.jsonl`; both are gitignored and safe to delete. The in-app **Reset demo user** rebuilds the profile through calibration.
 
@@ -89,7 +92,7 @@ npx tsc --noEmit
 npm run build
 ```
 
-The verified prototype currently returns, for a calibrated demo user on Discover: **35% following · 50% fresh · 0 repeated families · 80%+ semantic reasons · contract passing**, with 20 cards on the first page and every loaded card visually unique through infinite scroll.
+The verified prototype currently returns, for a freshly calibrated demo user on Discover: **35% following · 100% fresh · 0 repeated families · 85% semantic reasons · contract passing**, with 20 cards on the first page and every loaded card visually unique through infinite scroll.
 
 API checks:
 
@@ -107,7 +110,7 @@ components/          Header, masonry feed, pin card, modal, calibration, tune dr
 lib/feed/            types, data loading, 96-d embeddings, store, ranker, contract
 data/                pins, creators, calibration set (runtime user state gitignored)
 public/pins/         responsive WebP derivatives + LQIP data
-scripts/             fetch-images, contact-sheet, seed, fetch-fonts
+scripts/             fetch-images, fetch-more-images, contact-sheet, seed, fetch-fonts
 docs/                screenshots, algorithm walkthrough, architecture notes
 SPEC.md              feed contract v1 (source of truth)
 ```

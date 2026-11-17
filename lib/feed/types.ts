@@ -1,13 +1,24 @@
 export type TopicId =
   | 'interiors'
-  | 'ceramics'
-  | 'botanicals'
   | 'architecture'
-  | 'fashion'
-  | 'food'
-  | 'landscapes'
+  | 'ceramics'
+  | 'objects'
+  | 'botanicals'
   | 'art'
-  | 'ritual';
+  | 'fashion'
+  | 'portraits'
+  | 'food'
+  | 'ritual'
+  | 'travel'
+  | 'landscapes'
+  | 'water'
+  | 'desert'
+  | 'night'
+  | 'street'
+  | 'wildlife'
+  | 'workspace'
+  | 'autos'
+  | 'music';
 
 export type SourceId =
   | 'interest'
