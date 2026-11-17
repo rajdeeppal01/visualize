@@ -2153,6 +2153,99 @@ img {
 }
 
 /* ------------------------------------------------------------------ */
+/* Warp background                                                    */
+/* ------------------------------------------------------------------ */
+
+.warp-background {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.warp-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(0);
+  perspective: var(--warp-perspective, 100px);
+  transform-style: preserve-3d;
+  container-type: size;
+  pointer-events: none;
+}
+
+.warp-side {
+  position: absolute;
+  background-image:
+    linear-gradient(var(--warp-grid) 0 1px, transparent 1px var(--warp-beam-size)),
+    linear-gradient(90deg, var(--warp-grid) 0 1px, transparent 1px var(--warp-beam-size));
+  background-size: var(--warp-beam-size) var(--warp-beam-size);
+  background-position: 50% -0.5px, 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.warp-side-top {
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100cqi;
+  height: 100cqmax;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+.warp-side-bottom {
+  top: 100%;
+  left: 0;
+  width: 100cqi;
+  height: 100cqmax;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+.warp-side-left {
+  top: 0;
+  left: 0;
+  width: 100cqh;
+  height: 100cqmax;
+  transform-origin: 0 0;
+  transform: rotate(90deg) rotateX(-90deg);
+}
+
+.warp-side-right {
+  top: 0;
+  right: 0;
+  width: 100cqh;
+  height: 100cqmax;
+  transform-origin: 100% 0;
+  transform: rotate(-90deg) rotateX(-90deg);
+}
+
+.warp-beam {
+  position: absolute;
+  top: 0;
+  left: var(--beam-x);
+  width: var(--beam-width);
+  aspect-ratio: 1 / var(--beam-ratio);
+  background: linear-gradient(hsl(var(--beam-hue) 80% 60%), transparent);
+  animation: warp-rise var(--beam-duration) linear var(--beam-delay) infinite;
+  will-change: transform;
+}
+
+@keyframes warp-rise {
+  from {
+    transform: translate(-50%, var(--warp-depth));
+  }
+  to {
+    transform: translate(-50%, -100%);
+  }
+}
+
+.warp-content {
+  position: relative;
+  z-index: 3;
+}
+
+/* ------------------------------------------------------------------ */
 /* Toasts                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -2172,15 +2265,33 @@ img {
 }
 
 .toast {
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 13px 18px;
+  border: 1px solid rgba(243, 239, 231, 0.14);
+  border-radius: 16px;
+  background: #171410;
   color: var(--paper);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.005em;
+  line-height: 1.4;
   box-shadow: 0 10px 34px rgba(23, 20, 16, 0.28);
   animation: toast-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.toast-warp {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.58;
+}
+
+.toast-message {
+  position: relative;
+  z-index: 3;
+  display: block;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2580,6 +2691,10 @@ img {
     animation-duration: 0.001ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
+  }
+
+  .warp-beam {
+    animation: none !important;
   }
 
   html {
