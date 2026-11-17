@@ -1,0 +1,5 @@
+# Keep CLI deploys to what the app actually builds and serves.
+public/pins/raw
+scripts/.tmp
+.env.local
+.vercel
