@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { FeedCreator, FeedItem, Pin } from '@/lib/feed/types';
+import type { FeedCreator, FeedItem, Pin, ProfileSummary } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
 import { BookmarkIcon, CheckIcon, CloseIcon, LinkIcon, MoreIcon } from './icons';
+import PinAgent from './PinAgent';
 
 interface SimilarItem {
   pin: Pin;
@@ -12,6 +13,7 @@ interface SimilarItem {
 
 interface PinModalProps {
   item: FeedItem;
+  profile: ProfileSummary | null;
   saved: boolean;
   following: boolean;
   uid: string;
@@ -27,6 +29,7 @@ interface PinModalProps {
 
 export default function PinModal({
   item,
+  profile,
   saved,
   following,
   uid,
@@ -250,6 +253,8 @@ export default function PinModal({
               {following ? 'Following' : 'Follow'}
             </button>
           </div>
+
+          <PinAgent item={item} profile={profile} />
 
           <div className="similar">
             <div className="similar-grid">

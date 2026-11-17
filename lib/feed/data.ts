@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Creator, Pin, StoredPin } from './types';
+import { buildInsight } from './insight';
 
 interface PinsFile {
   generatedAt: number;
@@ -65,6 +66,7 @@ export function toPublicPin(pin: StoredPin): Pin {
       dominant: pin.image.dominant,
       lqip: pin.image.lqip
     },
+    insight: buildInsight(pin.image),
     stats: pin.stats
   };
 }

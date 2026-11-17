@@ -10,8 +10,10 @@ import AboutPanel from '@/components/AboutPanel';
 import ProfilePanel, { type ProfileCreator } from '@/components/ProfilePanel';
 import Calibration from '@/components/Calibration';
 import Landing from '@/components/Landing';
+import DotDock from '@/components/DotDock';
 import Toasts, { type ToastItem } from '@/components/Toasts';
 import { RefreshIcon, SparkIcon } from '@/components/icons';
+import { dotQuip } from '@/lib/agent/dot';
 import { DEFAULT_TUNE, type FeedItem, type FeedResponse, type ProfileSummary, type TuneState } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
 
@@ -103,6 +105,9 @@ export default function Home() {
   const toastIdRef = useRef(0);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const feedAnchorRef = useRef<HTMLDivElement | null>(null);
+  const peekTimerRef = useRef<number | null>(null);
+  const bubbleTimerRef = useRef<number | null>(null);
+  const lastQuipRef = useRef(0);
 
   const [booted, setBooted] = useState(false);
   const [profile, setProfile] = useState<ProfileSummary | null>(null);
@@ -134,6 +139,11 @@ export default function Home() {
   const [modal, setModal] = useState<FeedItem | null>(null);
   const [calibrationOpen, setCalibrationOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const [peek, setPeek] = useState<FeedItem | null>(null);
+  const [dotOpen, setDotOpen] = useState(false);
+  const [dotMuted, setDotMuted] = useState(false);
+  const [dotBubble, setDotBubble] = useState<string | null>(null);
 
   const pushToast = useCallback((message: string) => {
     const id = ++toastIdRef.current;
@@ -532,7 +542,10 @@ export default function Home() {
     pushToast('Demo user cleared. Let’s rebuild your taste');
   }, [pushToast]);
 
-  const openItem = useCallback((item: FeedItem) => setModal(item), []);
+  const openItem = useCallback((item: FeedItem) => {
+    setModal(item);
+    setPeek(item);
+  }, []);
 
   const enterFeed = useCallback(() => {
     const node = feedAnchorRef.current;
@@ -540,6 +553,58 @@ export default function Home() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }, []);
+
+  useEffect(() => {
+    try {
+      setDotMuted(window.localStorage.getItem('visualize.dot.muted') === '1');
+    } catch {
+      // A blocked storage just means Dot keeps talking for this visit.
+    }
+    return () => {
+      if (peekTimerRef.current !== null) window.clearTimeout(peekTimerRef.current);
+      if (bubbleTimerRef.current !== null) window.clearTimeout(bubbleTimerRef.current);
+    };
+  }, []);
+
+  const openDot = useCallback((open: boolean) => {
+    setDotOpen(open);
+    if (open) {
+      setDotBubble(null);
+      if (peekTimerRef.current !== null) window.clearTimeout(peekTimerRef.current);
+    }
+  }, []);
+
+  const toggleDotMute = useCallback(() => {
+    setDotMuted((current) => {
+      const next = !current;
+      try {
+        window.localStorage.setItem('visualize.dot.muted', next ? '1' : '0');
+      } catch {
+        // Preference stays for the session only.
+      }
+      if (next) setDotBubble(null);
+      return next;
+    });
+  }, []);
+
+  const onPeek = useCallback(
+    (item: FeedItem | null) => {
+      setPeek(item);
+      if (peekTimerRef.current !== null) {
+        window.clearTimeout(peekTimerRef.current);
+        peekTimerRef.current = null;
+      }
+      if (!item || dotMuted || dotOpen || modal || calibrationOpen) return;
+      peekTimerRef.current = window.setTimeout(() => {
+        if (Date.now() - lastQuipRef.current < 9000) return;
+        lastQuipRef.current = Date.now();
+        setDotBubble(dotQuip(item));
+        if (bubbleTimerRef.current !== null) window.clearTimeout(bubbleTimerRef.current);
+        bubbleTimerRef.current = window.setTimeout(() => setDotBubble(null), 5600);
+      }, 850);
+    },
+    [calibrationOpen, dotMuted, dotOpen, modal]
+  );
 
   const sourceMix = useMemo(() => {
     if (!meta) return [];
@@ -698,6 +763,7 @@ export default function Home() {
             onMoreLike={moreLike}
             onHide={hideItem}
             onImpression={onImpression}
+            onPeek={onPeek}
           />
         )}
 
@@ -779,6 +845,7 @@ export default function Home() {
         <PinModal
           key={modal.pin.id}
           item={modal}
+          profile={profile}
           saved={savedIds.has(modal.pin.id)}
           following={follows.has(modal.creator.id)}
           uid={uidRef.current}
@@ -843,6 +910,18 @@ export default function Home() {
         uid={uidRef.current}
         onClose={handleCalibrationClose}
         onComplete={handleCalibrationComplete}
+      />
+
+      <DotDock
+        open={dotOpen}
+        onOpenChange={openDot}
+        peek={peek}
+        profile={profile}
+        bubble={dotBubble}
+        muted={dotMuted}
+        onToggleMute={toggleDotMute}
+        busy={loading || loadingMore}
+        hidden={calibrationOpen || Boolean(modal)}
       />
 
       <Toasts toasts={toasts} />

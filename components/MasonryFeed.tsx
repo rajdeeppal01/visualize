@@ -13,6 +13,7 @@ interface MasonryFeedProps {
   onMoreLike: (item: FeedItem) => void;
   onHide: (item: FeedItem, scope: 'pin' | 'creator' | 'topic') => void;
   onImpression: (pinId: string) => void;
+  onPeek?: (item: FeedItem | null) => void;
 }
 
 const SKELETON_ASPECTS = [1.26, 0.76, 1.0, 0.68, 1.48, 0.82, 1.12, 0.72, 1.34, 0.92, 0.78, 1.2];
@@ -32,7 +33,8 @@ export default function MasonryFeed({
   onSave,
   onMoreLike,
   onHide,
-  onImpression
+  onImpression,
+  onPeek
 }: MasonryFeedProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [colCount, setColCount] = useState(4);
@@ -92,6 +94,7 @@ export default function MasonryFeed({
               onMoreLike={onMoreLike}
               onHide={onHide}
               onImpression={onImpression}
+              onPeek={onPeek}
             />
           ))}
           {skeletons

@@ -2790,6 +2790,482 @@ img {
 }
 
 /* ------------------------------------------------------------------ */
+/* Dot, the feed companion                                            */
+/* ------------------------------------------------------------------ */
+
+.dot-face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  --dot-eye-x: 0px;
+  --dot-eye-y: 0px;
+}
+
+.dot-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 8px rgba(90, 36, 14, 0.22));
+}
+
+.dot-body {
+  stroke: rgba(74, 30, 12, 0.16);
+  stroke-width: 0.7;
+}
+
+.dot-gloss {
+  fill: #fff4e8;
+  opacity: 0.24;
+}
+
+.dot-eyes {
+  transform: translate(var(--dot-eye-x), var(--dot-eye-y));
+  transition: transform 0.22s ease-out;
+}
+
+.dot-eye {
+  fill: #fff7ee;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-blink 5.8s infinite;
+  animation-delay: var(--blink-delay, 0s);
+}
+
+.dot-mouth {
+  fill: none;
+  stroke: #fff1e2;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.dot-face-asleep .dot-eye {
+  animation: none;
+  transform: scaleY(0.16);
+}
+
+.dot-face-asleep .dot-mouth {
+  opacity: 0.35;
+}
+
+.dot-face-thinking svg {
+  animation: dot-bob 1.9s ease-in-out infinite;
+}
+
+.dot-think {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  display: flex;
+  gap: 2px;
+}
+
+.dot-think i {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--accent-deep);
+  opacity: 0.4;
+  animation: dot-dotpulse 1.2s ease-in-out infinite;
+}
+
+.dot-think i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.dot-think i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.dot-dock {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 210;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.dot-pet {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: transparent;
+  transition: transform 0.18s ease;
+}
+
+.dot-pet .dot-face {
+  animation: dot-float 6.4s ease-in-out infinite;
+}
+
+.dot-pet:hover {
+  transform: translateY(-2px);
+}
+
+.dot-pet:hover .dot-face {
+  animation-play-state: paused;
+}
+
+.dot-pet:active {
+  transform: scale(0.94);
+}
+
+.dot-pet:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dot-bubble {
+  max-width: 254px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 5px 14px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: left;
+  cursor: pointer;
+  animation: dot-pop 0.22s ease both;
+}
+
+.dot-bubble:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.dot-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(352px, calc(100vw - 32px));
+  max-height: min(70vh, 570px);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-lg);
+  animation: dot-panel-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.dot-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot-panel-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dot-panel-copy strong {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.dot-panel-copy span {
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot-empty {
+  margin: 2px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.dot-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.dot-chat-panel {
+  flex: 1;
+}
+
+.dot-ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dot-ask:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(180, 82, 43, 0.12);
+}
+
+.dot-ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--ink);
+  outline: none;
+}
+
+.dot-ask input::placeholder {
+  color: var(--muted-soft);
+}
+
+.dot-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.dot-send svg {
+  transform: rotate(-90deg);
+}
+
+.dot-send:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.dot-send:disabled {
+  opacity: 0.32;
+}
+
+.dot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dot-chip {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--muted);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.dot-chip:hover {
+  border-color: var(--accent);
+  background: var(--paper-deep);
+  color: var(--accent-deep);
+}
+
+.dot-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 4px 2px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.dot-chat-panel .dot-thread {
+  flex: 1 1 auto;
+  max-height: min(38vh, 300px);
+}
+
+.dot-msg {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.dot-msg-you {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 7px 11px;
+  border-radius: 13px 13px 5px 13px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.dot-msg-dot {
+  color: var(--ink-soft);
+}
+
+.dot-msg.is-typing {
+  white-space: pre-wrap;
+}
+
+.dot-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 12px;
+  margin-left: 2px;
+  background: var(--accent);
+  vertical-align: -2px;
+  animation: dot-caret 1s steps(2) infinite;
+}
+
+.dot-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.dot-typing i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: dot-dotpulse 1.1s ease-in-out infinite;
+}
+
+.dot-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dot-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.dot-note {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.015em;
+  color: var(--muted-soft);
+}
+
+.dot-panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--muted-soft);
+}
+
+.dot-rest {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dot-rest:hover {
+  color: var(--accent-deep);
+}
+
+.pin-agent {
+  margin-top: 16px;
+}
+
+.pin-agent .dot-chat {
+  gap: 8px;
+}
+
+@keyframes dot-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes dot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes dot-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(3deg);
+  }
+}
+
+@keyframes dot-dotpulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes dot-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dot-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dot-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Responsive                                                         */
 /* ------------------------------------------------------------------ */
 
@@ -2996,6 +3472,34 @@ img {
 
   .modal-desc {
     padding-top: 5px;
+  }
+
+  .dot-dock {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .dot-pet {
+    width: 52px;
+    height: 52px;
+  }
+
+  .dot-bubble {
+    max-width: 216px;
+  }
+
+  .dot-panel {
+    width: calc(100vw - 24px);
+    max-height: min(64vh, 500px);
+    border-radius: 18px;
+  }
+
+  .dot-thread {
+    max-height: 30vh;
+  }
+
+  .dot-ask input {
+    font-size: 16px;
   }
 
   .site-footer {

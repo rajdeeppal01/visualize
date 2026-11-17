@@ -13,6 +13,7 @@ interface PinCardProps {
   onMoreLike: (item: FeedItem) => void;
   onHide: (item: FeedItem, scope: 'pin' | 'creator' | 'topic') => void;
   onImpression: (pinId: string) => void;
+  onPeek?: (item: FeedItem | null) => void;
 }
 
 export default function PinCard({
@@ -23,7 +24,8 @@ export default function PinCard({
   onSave,
   onMoreLike,
   onHide,
-  onImpression
+  onImpression,
+  onPeek
 }: PinCardProps) {
   const ref = useRef<HTMLElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -75,6 +77,8 @@ export default function PinCard({
         menuOpen ? ' is-menu-open' : ''
       }`}
       style={{ animationDelay: `${delay}ms` }}
+      onMouseEnter={() => onPeek?.(item)}
+      onMouseLeave={() => onPeek?.(null)}
     >
       <div className="pin-frame" style={{ aspectRatio: `${image.aspect}` }}>
         <div className="pin-lqip" style={{ backgroundImage: `url(${image.lqip})`, backgroundColor: image.dominant }} />

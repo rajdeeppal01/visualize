@@ -44,6 +44,7 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 - **A one-pin welcome**: the first screen is a single curated pin with the real hover controls — save it, open "Why this pin", or press "Start looking" and scroll into the ranked feed waiting below.
 - **Visuals first**: one scroll below the welcome pin is the grid, with the header and topic chips as the only chrome above the images. The page copy and live contract ledger wait behind a quiet info button, so nothing stands between you and the art until you ask for it.
 - **Light and dark, remembered**: a header toggle flips the whole interface in place. The first visit follows your system preference, the choice is kept locally, and the theme is applied before first paint so reloads do not flash.
+- **Dot, on-device**: a small period with opinions sits in the corner, quips about hovered pins while pages load, and takes questions about any pin — "why this?", "how was it shot?", "where is this?", "what works?" — from the same ask box inside every pin overlay. Answers are composed locally from embedding-derived visual facts and the ranker's stated reason; locations are offered as hunches, and one tap sends Dot to sleep.
 
 ## How it works, in one breath
 

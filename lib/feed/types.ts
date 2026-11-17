@@ -41,6 +41,18 @@ export interface PublicImage {
   lqip: string;
 }
 
+export interface PinInsight {
+  dominantName: string;
+  colorA: string;
+  colorB: string | null;
+  warmth: 'warm' | 'cool' | 'neutral';
+  light: 'low-key' | 'moody' | 'balanced' | 'airy' | 'high-key';
+  contrast: 'flat' | 'balanced' | 'punchy';
+  detail: 'centered' | 'spread';
+  focus: 'top' | 'upper' | 'lower' | 'bottom';
+  harmony: 'analogous' | 'near' | 'split' | 'opposite' | 'single';
+}
+
 export interface StoredImage extends PublicImage {
   dhash: string;
   embedding: number[];
@@ -63,6 +75,7 @@ export interface BasePin {
 
 export interface Pin extends BasePin {
   image: PublicImage;
+  insight: PinInsight;
 }
 
 export interface StoredPin extends BasePin {
