@@ -699,6 +699,15 @@ img {
   animation: landing-mark-in 0.9s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
 
+.landing-word {
+  --kinetic-rest: 600;
+  --kinetic-far: 650;
+  --kinetic-near: 700;
+  --kinetic-hover: 700;
+  /* Same anchored wave as the header wordmark: weight moves, width stays. */
+  --kinetic-push: 0em;
+}
+
 .landing-mark .brand-dot {
   color: var(--accent);
 }
