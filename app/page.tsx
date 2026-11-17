@@ -92,7 +92,6 @@ export default function Home() {
   const impressRef = useRef<Set<string>>(new Set());
   const toastIdRef = useRef(0);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const feedAnchorRef = useRef<HTMLDivElement | null>(null);
   const peekTimerRef = useRef<number | null>(null);
   const bubbleTimerRef = useRef<number | null>(null);
   const lastQuipRef = useRef(0);
@@ -535,13 +534,6 @@ export default function Home() {
     setPeek(item);
   }, []);
 
-  const enterFeed = useCallback(() => {
-    const node = feedAnchorRef.current;
-    if (!node) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }, []);
-
   useEffect(() => {
     try {
       setDotMuted(window.localStorage.getItem('visualize.dot.muted') === '1');
@@ -656,12 +648,10 @@ export default function Home() {
 
       <main className="app-main">
         {showLanding ? (
-          <Landing savedIds={savedIds} onSave={toggleSave} onEnter={enterFeed} />
+          <Landing />
         ) : (
           <h1 className="sr-only">Visualize — beautiful things, on purpose</h1>
         )}
-
-        <div ref={feedAnchorRef} className="feed-top" aria-hidden="true" />
 
         <TopicBar
           topic={topic}
