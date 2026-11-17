@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { ProfileSummary } from '@/lib/feed/types';
 import { CloseIcon, CompassIcon, SearchIcon, SlidersIcon, UsersIcon } from './icons';
 import KineticText from './KineticText';
+import ThemeToggle from './ThemeToggle';
 
 interface HeaderProps {
   tab: 'discover' | 'following';
@@ -91,6 +92,7 @@ export default function Header({ tab, onTab, query, onQuery, onTune, onProfile, 
             <SlidersIcon size={16} />
             <span>Tune feed</span>
           </button>
+          <ThemeToggle />
           <button
             type="button"
             className="avatar-ring"
