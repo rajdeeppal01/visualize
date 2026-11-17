@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FeedCreator, FeedItem, Pin } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
-import { formatCount, relativeTime } from '@/lib/feed/util';
-import { BookmarkIcon, CheckIcon, CloseIcon, MoreIcon, SparkIcon } from './icons';
+import { BookmarkIcon, CheckIcon, CloseIcon, MoreIcon } from './icons';
 
 interface SimilarItem {
   pin: Pin;
@@ -87,7 +86,7 @@ export default function PinModal({
   useEffect(() => {
     const controller = new AbortController();
     setSimilarLoading(true);
-    fetch(`/api/similar?uid=${encodeURIComponent(uid)}&pinId=${encodeURIComponent(item.pin.id)}&limit=6`, {
+    fetch(`/api/similar?uid=${encodeURIComponent(uid)}&pinId=${encodeURIComponent(item.pin.id)}&limit=12`, {
       signal: controller.signal
     })
       .then((response) => response.json())
@@ -142,9 +141,6 @@ export default function PinModal({
 
         <div className="modal-side">
           <div className="modal-topline">
-            <span className="modal-topic">
-              {TOPIC_LABEL[item.pin.topic]} <span aria-hidden="true">·</span> {relativeTime(item.pin.createdAt)}
-            </span>
             <div className="modal-top-actions">
               <button
                 type="button"
@@ -218,7 +214,6 @@ export default function PinModal({
             </div>
           </div>
 
-          <h2 className="modal-title">{item.pin.title}</h2>
           <p className="modal-desc">{item.pin.description}</p>
 
           <div className="modal-creator">
@@ -232,9 +227,7 @@ export default function PinModal({
             </span>
             <div className="modal-creator-text">
               <strong>{item.creator.name}</strong>
-              <span>
-                @{item.creator.handle} · {formatCount(item.creator.followers)} followers
-              </span>
+              <span>@{item.creator.handle}</span>
             </div>
             <button
               type="button"
@@ -245,47 +238,10 @@ export default function PinModal({
             </button>
           </div>
 
-          <div className="modal-tags">
-            {item.pin.styleTags.map((tag) => (
-              <span className="tag" key={tag}>
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <div className="why-card">
-            <div className="why-head">
-              <SparkIcon size={15} />
-              Why this pin
-            </div>
-            <p>{item.reason.label}</p>
-            <div className="why-meta">
-              Ranked from {item.source}
-              {item.score > 0 ? ` · match ${Math.round(item.score * 100)}%` : ''} · reason code:{' '}
-              <code>{item.reason.code}</code>
-            </div>
-          </div>
-
-          <div className="modal-stats">
-            <span>
-              <strong>{formatCount(item.pin.stats.saves)}</strong> saves
-            </span>
-            <span>
-              <strong>{formatCount(item.pin.stats.views)}</strong> views
-            </span>
-            <span>
-              <strong>{formatCount(item.pin.stats.likes)}</strong> likes
-            </span>
-          </div>
-
           <div className="similar">
-            <div className="similar-head">
-              <span>More like this</span>
-              <span className="similar-sub">nearest in visual space</span>
-            </div>
             <div className="similar-grid">
               {similarLoading &&
-                Array.from({ length: 6 }, (_, index) => <div className="similar-skeleton" key={index} />)}
+                Array.from({ length: 12 }, (_, index) => <div className="similar-skeleton" key={index} />)}
               {!similarLoading &&
                 similar.map(({ pin, creator }) => (
                   <button
@@ -301,16 +257,10 @@ export default function PinModal({
                       loading="lazy"
                       decoding="async"
                     />
-                    <span>{pin.title}</span>
                   </button>
                 ))}
             </div>
           </div>
-
-          <p className="modal-footnote">
-            Hidden pins suppress their whole visual family, not just one image. Every card carries a reason you can
-            read before you tap.
-          </p>
         </div>
       </div>
     </div>
