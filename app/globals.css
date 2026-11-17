@@ -1951,6 +1951,233 @@ img {
 }
 
 /* ------------------------------------------------------------------ */
+/* Profile drawer                                                     */
+/* ------------------------------------------------------------------ */
+
+.profile-panel {
+  width: min(460px, 100vw);
+}
+
+.profile-panel .tune-head h2 {
+  font-size: 34px;
+}
+
+.profile-panel .tune-head h2 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.profile-avatar {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  padding: 3px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.profile-avatar .avatar {
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--paper);
+  font-size: 24px;
+}
+
+.profile-identity-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-identity-copy strong {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.profile-identity-copy span {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.profile-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-stats strong {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.profile-stats span {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.profile-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-topic {
+  display: grid;
+  grid-template-columns: 84px 1fr 38px;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-topic-label {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-topic-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+
+.profile-topic-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--green), var(--accent));
+}
+
+.profile-topic-value {
+  font-size: 10.5px;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.profile-section-head .tune-heading {
+  margin: 0;
+}
+
+.profile-count {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.profile-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper-deep);
+  cursor: zoom-in;
+}
+
+.profile-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.profile-tile:hover img {
+  transform: scale(1.05);
+}
+
+.profile-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.profile-follows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-follow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-follow-avatar {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-follow-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.profile-follow-copy strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile-follow-copy em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ */
 /* Calibration                                                        */
 /* ------------------------------------------------------------------ */
 

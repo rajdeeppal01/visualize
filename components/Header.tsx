@@ -11,11 +11,12 @@ interface HeaderProps {
   query: string;
   onQuery: (query: string) => void;
   onTune: () => void;
+  onProfile: () => void;
   profile: ProfileSummary | null;
   onHome: () => void;
 }
 
-export default function Header({ tab, onTab, query, onQuery, onTune, profile, onHome }: HeaderProps) {
+export default function Header({ tab, onTab, query, onQuery, onTune, onProfile, profile, onHome }: HeaderProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -93,8 +94,9 @@ export default function Header({ tab, onTab, query, onQuery, onTune, profile, on
           <button
             type="button"
             className="avatar-ring"
-            onClick={onTune}
-            aria-label={`Your taste profile. ${Math.round(readiness * 100)} percent calibrated.`}
+            onClick={onProfile}
+            aria-label={`Open your profile. ${Math.round(readiness * 100)} percent calibrated.`}
+            title="Your profile"
             style={{
               background: `conic-gradient(var(--accent) ${Math.max(3, readiness * 360)}deg, var(--line) 0)`
             }}

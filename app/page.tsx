@@ -7,6 +7,7 @@ import MasonryFeed from '@/components/MasonryFeed';
 import PinModal from '@/components/PinModal';
 import TunePanel from '@/components/TunePanel';
 import AboutPanel from '@/components/AboutPanel';
+import ProfilePanel, { type ProfileCreator } from '@/components/ProfilePanel';
 import Calibration from '@/components/Calibration';
 import Toasts, { type ToastItem } from '@/components/Toasts';
 import { RefreshIcon, SparkIcon } from '@/components/icons';
@@ -23,6 +24,8 @@ interface MeResponse {
   calibrationSkipped?: boolean;
   follows?: string[];
   savedPinIds?: string[];
+  savedItems?: FeedItem[];
+  followingCreators?: ProfileCreator[];
 }
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -113,6 +116,9 @@ export default function Home() {
   const [appliedTune, setAppliedTune] = useState<TuneState>(DEFAULT_TUNE);
   const [tuneOpen, setTuneOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [savedItems, setSavedItems] = useState<FeedItem[]>([]);
+  const [followingCreators, setFollowingCreators] = useState<ProfileCreator[]>([]);
   const tuneLoggedRef = useRef(JSON.stringify(DEFAULT_TUNE));
 
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -145,6 +151,8 @@ export default function Home() {
       if (data.profile) setProfile(data.profile);
       if (data.follows) setFollows(new Set(data.follows));
       if (data.savedPinIds) setSavedIds(new Set(data.savedPinIds));
+      if (data.savedItems) setSavedItems(data.savedItems);
+      if (data.followingCreators) setFollowingCreators(data.followingCreators);
     } catch {
       // A failed hydration leaves the optimistic state in place.
     }
@@ -583,6 +591,10 @@ export default function Home() {
         query={query}
         onQuery={setQuery}
         onTune={() => setTuneOpen(true)}
+        onProfile={() => {
+          setProfileOpen(true);
+          void refreshMe();
+        }}
         profile={profile}
         onHome={() => {
           setTab('discover');
@@ -787,6 +799,26 @@ export default function Home() {
         }}
         contract={contract}
         readiness={readinessPct}
+      />
+
+      <ProfilePanel
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        profile={profile}
+        savedItems={savedItems}
+        followingCreators={followingCreators}
+        onOpenPin={(item) => {
+          setProfileOpen(false);
+          setModal(item);
+        }}
+        onTune={() => {
+          setProfileOpen(false);
+          setTuneOpen(true);
+        }}
+        onRecalibrate={() => {
+          setProfileOpen(false);
+          setCalibrationOpen(true);
+        }}
       />
 
       <Calibration
