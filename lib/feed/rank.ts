@@ -12,7 +12,7 @@ import type {
   TuneState
 } from './types';
 import { DEFAULT_TUNE } from './types';
-import { TOPIC_LABEL } from './topics';
+import { TOPIC_ALIASES, TOPIC_LABEL } from './topics';
 import { getPins, getCreators, getCalibrationIds, toPublicPin } from './data';
 import type { UserRecord } from './store';
 import { clamp, cosine, hashNoise, hammingHex, normalize } from './util';
@@ -108,7 +108,9 @@ function matchesQuery(pin: StoredPin, q: string): boolean {
   const haystack = [
     pin.title,
     pin.description,
+    pin.topic,
     TOPIC_LABEL[pin.topic],
+    ...TOPIC_ALIASES[pin.topic],
     pin.creatorName,
     pin.creatorHandle,
     ...pin.styleTags

@@ -16,4 +16,16 @@ export const TOPIC_LABEL = Object.fromEntries(
   TOPICS.map((t) => [t.id, t.label])
 ) as Record<TopicId, string>;
 
+export const TOPIC_ALIASES: Record<TopicId, string[]> = {
+  interiors: ['interior', 'interiors', 'room', 'rooms', 'home', 'homes', 'decor', 'furniture', 'living room', 'kitchen', 'bedroom'],
+  ceramics: ['ceramic', 'ceramics', 'clay', 'pottery', 'vessel', 'vessels', 'glaze', 'vase', 'vases', 'stoneware', 'tableware'],
+  botanicals: ['botanical', 'botanicals', 'plant', 'plants', 'flower', 'flowers', 'leaf', 'leaves', 'stem', 'stems', 'greenery', 'garden'],
+  architecture: ['architecture', 'architectural', 'building', 'buildings', 'facade', 'facades', 'city', 'cities', 'urban', 'brutalist', 'concrete'],
+  fashion: ['fashion', 'style', 'clothes', 'clothing', 'apparel', 'outfit', 'outfits', 'wardrobe', 'wear', 'garment', 'garments', 'dress', 'dresses', 'shirt', 'jacket', 'denim'],
+  food: ['food', 'table', 'dining', 'meal', 'meals', 'cooking', 'recipe', 'produce', 'harvest', 'seasonal', 'bread', 'coffee'],
+  landscapes: ['landscape', 'landscapes', 'nature', 'horizon', 'weather', 'sky', 'mountain', 'mountains', 'field', 'fields', 'sea', 'coast', 'forest'],
+  art: ['art', 'texture', 'color', 'colour', 'painting', 'paint', 'gesture', 'surface', 'abstract', 'canvas', 'sculpture'],
+  ritual: ['ritual', 'morning', 'mornings', 'pause', 'slow', 'tea', 'reading', 'quiet', 'calm', 'bath']
+};
+
 export const TOPIC_IDS = TOPICS.map((t) => t.id);
