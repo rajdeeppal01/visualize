@@ -773,6 +773,7 @@ export default function Home() {
           onHide={hideItem}
           onLessLike={lessLike}
           onOpenSimilar={openItem}
+          onCreator={(item) => pushToast(`${item.creator.name} on the net — maker pages are coming.`)}
         />
       )}
 

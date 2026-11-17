@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FeedCreator, FeedItem, Pin } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
-import { BookmarkIcon, CheckIcon, CloseIcon, MoreIcon } from './icons';
+import { BookmarkIcon, CheckIcon, CloseIcon, LinkIcon, MoreIcon } from './icons';
 
 interface SimilarItem {
   pin: Pin;
@@ -22,6 +22,7 @@ interface PinModalProps {
   onHide: (item: FeedItem, scope: 'pin' | 'creator' | 'topic') => void;
   onLessLike: (item: FeedItem) => void;
   onOpenSimilar: (item: FeedItem) => void;
+  onCreator: (item: FeedItem) => void;
 }
 
 export default function PinModal({
@@ -35,7 +36,8 @@ export default function PinModal({
   onFollow,
   onHide,
   onLessLike,
-  onOpenSimilar
+  onOpenSimilar,
+  onCreator
 }: PinModalProps) {
   const [similar, setSimilar] = useState<SimilarItem[]>([]);
   const [similarLoading, setSimilarLoading] = useState(true);
@@ -217,18 +219,30 @@ export default function PinModal({
           <p className="modal-desc">{item.pin.description}</p>
 
           <div className="modal-creator">
-            <span
-              className="avatar avatar-md"
-              style={{
-                background: `linear-gradient(135deg, hsl(${item.creator.hue} 38% 46%), hsl(${item.creator.hue + 24} 30% 30%))`
-              }}
+            <button
+              type="button"
+              className="modal-creator-link"
+              onClick={() => onCreator(item)}
+              aria-label={`${item.creator.name} on the net`}
             >
-              {item.creator.name.charAt(0)}
-            </span>
-            <div className="modal-creator-text">
-              <strong>{item.creator.name}</strong>
-              <span>@{item.creator.handle}</span>
-            </div>
+              <span
+                className="avatar avatar-md"
+                style={{
+                  background: `linear-gradient(135deg, hsl(${item.creator.hue} 38% 46%), hsl(${item.creator.hue + 24} 30% 30%))`
+                }}
+              >
+                {item.creator.name.charAt(0)}
+              </span>
+              <span className="modal-creator-text">
+                <strong>{item.creator.name}</strong>
+                <span>
+                  @{item.creator.handle}
+                  <em className="creator-net">
+                    <LinkIcon size={10} /> on the net
+                  </em>
+                </span>
+              </span>
+            </button>
             <button
               type="button"
               className={`follow-btn${following ? ' is-following' : ''}`}
