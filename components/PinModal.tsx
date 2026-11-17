@@ -142,7 +142,8 @@ export default function PinModal({
         </div>
 
         <div className="modal-side">
-          <div className="modal-topline">
+          <div className="modal-head">
+            <p className="modal-desc">{item.pin.description}</p>
             <div className="modal-top-actions">
               <button
                 type="button"
@@ -215,8 +216,6 @@ export default function PinModal({
               </div>
             </div>
           </div>
-
-          <p className="modal-desc">{item.pin.description}</p>
 
           <div className="modal-creator">
             <button

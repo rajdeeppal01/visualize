@@ -1499,7 +1499,7 @@ img {
 .modal-side {
   min-width: 0;
   overflow-y: auto;
-  padding: 34px 32px 26px;
+  padding: 30px 32px 26px;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -1515,16 +1515,17 @@ img {
   background: var(--line-strong);
 }
 
-.modal-topline {
+.modal-head {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-bottom: 18px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
 .modal-top-actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
 }
@@ -1556,7 +1557,10 @@ img {
 }
 
 .modal-desc {
-  margin: 0 0 20px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-top: 9px;
   font-size: 13px;
   line-height: 1.6;
   color: var(--muted);
@@ -2827,7 +2831,7 @@ img {
 
   .modal-side {
     overflow: visible;
-    padding-top: 26px;
+    padding-top: 22px;
   }
 
   .modal-close {
@@ -2983,6 +2987,15 @@ img {
 
   .modal-side {
     padding: 24px 18px 22px;
+  }
+
+  .modal-head {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .modal-desc {
+    padding-top: 5px;
   }
 
   .site-footer {
