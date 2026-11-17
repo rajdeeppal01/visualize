@@ -9,6 +9,7 @@ import TunePanel from '@/components/TunePanel';
 import AboutPanel from '@/components/AboutPanel';
 import ProfilePanel, { type ProfileCreator } from '@/components/ProfilePanel';
 import Calibration from '@/components/Calibration';
+import Landing from '@/components/Landing';
 import Toasts, { type ToastItem } from '@/components/Toasts';
 import { RefreshIcon, SparkIcon } from '@/components/icons';
 import { DEFAULT_TUNE, type FeedItem, type FeedResponse, type ProfileSummary, type TuneState } from '@/lib/feed/types';
@@ -101,6 +102,7 @@ export default function Home() {
   const impressRef = useRef<Set<string>>(new Set());
   const toastIdRef = useRef(0);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const feedAnchorRef = useRef<HTMLDivElement | null>(null);
 
   const [booted, setBooted] = useState(false);
   const [profile, setProfile] = useState<ProfileSummary | null>(null);
@@ -532,6 +534,13 @@ export default function Home() {
 
   const openItem = useCallback((item: FeedItem) => setModal(item), []);
 
+  const enterFeed = useCallback(() => {
+    const node = feedAnchorRef.current;
+    if (!node) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, []);
+
   const sourceMix = useMemo(() => {
     if (!meta) return [];
     return Object.entries(meta.sourceMix)
@@ -545,6 +554,7 @@ export default function Home() {
   const scoped = contract?.scoped ?? false;
 
   const followingEmpty = tab === 'following' && follows.size === 0;
+  const showLanding = !calibrationOpen && tab === 'discover' && !topic && !debouncedQuery;
   const isEmpty = !loading && !error && items.length === 0 && !followingEmpty;
   const emptyTitle = debouncedQuery
     ? `Nothing matches “${debouncedQuery}” yet.`
@@ -606,7 +616,13 @@ export default function Home() {
       />
 
       <main className="app-main">
-        <h1 className="sr-only">Visualize — beautiful things, on purpose</h1>
+        {showLanding ? (
+          <Landing savedIds={savedIds} onSave={toggleSave} onEnter={enterFeed} />
+        ) : (
+          <h1 className="sr-only">Visualize — beautiful things, on purpose</h1>
+        )}
+
+        <div ref={feedAnchorRef} className="feed-top" aria-hidden="true" />
 
         <TopicBar
           topic={topic}

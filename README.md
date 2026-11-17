@@ -41,7 +41,8 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 - **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, follow/unfollow, impressions, opens, and dwell, persisted to a JSON store and an append-only event log. Hiding a pin also suppresses its visual family; hides expire after 30 days; "less like this" demotes the surrounding cluster.
 - **Scoped views**: search, topic filters, and Following mode. Floors become best-effort and are labelled as scoped; caps, dedupe, and reasons still hold.
 - **A real ending**: seen pins rest for two hours, each page reports its contract, and an end card closes the visit instead of manufacturing another loop.
-- **Visuals first**: the header and topic chips are the only chrome above the images. The page copy and live contract ledger wait behind a quiet info button, so nothing stands between you and the grid until you ask for it.
+- **A one-pin welcome**: the first screen is a single curated pin with the real hover controls — save it, open "Why this pin", or press "Start looking" and scroll into the ranked feed waiting below.
+- **Visuals first**: one scroll below the welcome pin is the grid, with the header and topic chips as the only chrome above the images. The page copy and live contract ledger wait behind a quiet info button, so nothing stands between you and the art until you ask for it.
 - **Light and dark, remembered**: a header toggle flips the whole interface in place. The first visit follows your system preference, the choice is kept locally, and the theme is applied before first paint so reloads do not flash.
 
 ## How it works, in one breath

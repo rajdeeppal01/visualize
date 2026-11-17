@@ -50,6 +50,7 @@
   --wash: rgba(23, 20, 16, 0.06);
   --wash-strong: rgba(23, 20, 16, 0.14);
   --shimmer: #f7f3eb;
+  --landing-glow: rgba(180, 82, 43, 0.05);
   --scrim: rgba(23, 20, 16, 0.52);
   --scrim-soft: rgba(23, 20, 16, 0.35);
   --toast-bg: #171410;
@@ -92,6 +93,7 @@
   --wash: rgba(242, 237, 227, 0.07);
   --wash-strong: rgba(242, 237, 227, 0.16);
   --shimmer: #2a2622;
+  --landing-glow: rgba(232, 138, 95, 0.11);
   --scrim: rgba(0, 0, 0, 0.66);
   --scrim-soft: rgba(0, 0, 0, 0.5);
   --toast-bg: #26221e;
@@ -656,6 +658,162 @@ img {
   font-size: 10.5px;
   line-height: 1.5;
   color: var(--muted-soft);
+}
+
+/* ------------------------------------------------------------------ */
+/* Landing                                                            */
+/* ------------------------------------------------------------------ */
+
+.feed-top {
+  scroll-margin-top: calc(var(--header-h) + 6px);
+}
+
+.landing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100dvh - var(--header-h));
+  padding: clamp(28px, 5vh, 64px) 24px clamp(24px, 5vh, 56px);
+  text-align: center;
+  isolation: isolate;
+}
+
+.landing::before {
+  content: '';
+  position: absolute;
+  inset: 12% 0 auto;
+  height: 58%;
+  z-index: -1;
+  background: radial-gradient(ellipse 52% 46% at 50% 46%, var(--landing-glow) 0%, transparent 74%);
+  pointer-events: none;
+}
+
+.landing-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 clamp(10px, 1.6vh, 18px);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.landing-eyebrow svg {
+  color: var(--accent);
+}
+
+.landing-title {
+  margin: 0 0 clamp(18px, 3vh, 30px);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(32px, min(4.4vw, 6vh), 56px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.landing-title em {
+  font-style: italic;
+  color: var(--accent-deep);
+}
+
+.landing-stage {
+  display: grid;
+  place-items: center;
+  min-height: clamp(260px, 44dvh, 430px);
+}
+
+.landing-skeleton,
+.landing-card {
+  width: clamp(210px, min(25vw, 32dvh), 340px);
+  border-radius: 22px;
+}
+
+.landing-card .pin-frame {
+  border-radius: 22px;
+  box-shadow: var(--shadow-md);
+  transition: box-shadow 0.28s ease;
+}
+
+.landing-card:hover {
+  transform: translateY(-6px) rotate(-0.5deg);
+}
+
+.landing-card:hover .pin-frame {
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-why {
+  position: absolute;
+  top: 48px;
+  right: 10px;
+  z-index: 5;
+  width: min(240px, calc(100% - 20px));
+  padding: 11px 13px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md);
+  text-align: left;
+  animation: overlay-in 0.18s ease both;
+}
+
+.landing-why p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.landing-sub {
+  max-width: 430px;
+  margin: clamp(18px, 3vh, 28px) 0 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.landing-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.landing-cta svg {
+  transition: translate 0.18s ease;
+}
+
+.landing-cta:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.landing-cta:hover svg {
+  translate: 0 2px;
+}
+
+@media (hover: none) {
+  .landing-card .pin-actions {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -2726,6 +2884,38 @@ img {
   .masonry,
   .masonry-col {
     gap: 14px 12px;
+  }
+
+  .landing {
+    min-height: 0;
+    padding: 26px 18px 34px;
+  }
+
+  .landing::before {
+    inset: 12% 0 auto;
+    height: 54%;
+  }
+
+  .feed-top {
+    scroll-margin-top: 12px;
+  }
+
+  .landing-title {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+
+  .landing-stage {
+    min-height: 0;
+  }
+
+  .landing-skeleton,
+  .landing-card {
+    width: min(64vw, 264px);
+  }
+
+  .landing-sub {
+    margin: 20px 0 14px;
+    font-size: 12.5px;
   }
 
   .pin-card,
