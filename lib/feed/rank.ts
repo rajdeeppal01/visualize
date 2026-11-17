@@ -576,7 +576,7 @@ export function similarPins(pinId: string, limit: number, user: UserRecord): { p
   const hiddenCreators = new Set(user.hiddenCreators.filter((id) => hideActive(`creator:${id}`)));
   const hiddenTopics = new Set<string>(user.hiddenTopics.filter((id) => hideActive(`topic:${id}`)));
   const hiddenFamilies = new Set((user.hiddenFamilies ?? []).filter((family) => hideActive(`family:${family}`)));
-  const similar = allPins
+  const scored = allPins
     .filter(
       (pin) =>
         pin.id !== base.id &&
@@ -587,10 +587,20 @@ export function similarPins(pinId: string, limit: number, user: UserRecord): { p
     )
     .map((pin) => ({ pin, sim: cosine(base.image.embedding, pin.image.embedding) }))
     .sort((a, b) => b.sim - a.sim)
-    .filter(({ pin }) => !isDuplicate(base, pin))
-    .slice(0, limit)
-    .map(({ pin }) => pin);
-  return { pin: toPublicPin(base), like: similar };
+    .filter(({ pin }) => !isDuplicate(base, pin));
+
+  // Lead with the pin's own subject, then widen to visual neighbours from
+  // other categories. The first half stays close; the rest broadens.
+  const related = scored.filter(({ pin }) => pin.topic === base.topic);
+  const wider = scored.filter(({ pin }) => pin.topic !== base.topic);
+  const closeQuota = Math.ceil(limit / 2);
+  const picked = [
+    ...related.slice(0, closeQuota),
+    ...wider.slice(0, Math.max(0, limit - Math.min(closeQuota, related.length))),
+    ...related.slice(closeQuota)
+  ].slice(0, limit);
+
+  return { pin: toPublicPin(base), like: picked.map(({ pin }) => pin) };
 }
 
 export function calibrationPins(): { pin: Pin; creator: Creator }[] {
