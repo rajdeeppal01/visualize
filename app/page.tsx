@@ -623,6 +623,12 @@ export default function Home() {
 
   return (
     <div className="app-shell">
+      {showLanding ? (
+        <Landing />
+      ) : (
+        <h1 className="sr-only">Visualize — beautiful things, on purpose</h1>
+      )}
+
       <Header
         tab={tab}
         onTab={(next) => {
@@ -647,12 +653,6 @@ export default function Home() {
       />
 
       <main className="app-main">
-        {showLanding ? (
-          <Landing />
-        ) : (
-          <h1 className="sr-only">Visualize — beautiful things, on purpose</h1>
-        )}
-
         <TopicBar
           topic={topic}
           onTopic={(next) => {
