@@ -438,62 +438,10 @@ img {
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero                                                               */
+/* About ledger                                                       */
 /* ------------------------------------------------------------------ */
 
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.65fr);
-  gap: 48px;
-  align-items: end;
-  padding: 52px 0 32px;
-}
-
-.hero h1 {
-  margin: 0;
-  max-width: 15ch;
-  font-family: var(--serif);
-  font-size: clamp(38px, 4.6vw, 64px);
-  font-weight: 400;
-  line-height: 0.99;
-  letter-spacing: -0.032em;
-  text-wrap: balance;
-}
-
-.hero h1 em {
-  font-style: italic;
-  color: var(--accent);
-}
-
-.hero-sub {
-  margin: 20px 0 0;
-  max-width: 58ch;
-  font-size: 15px;
-  line-height: 1.62;
-  color: var(--muted);
-}
-
-.hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  margin-top: 24px;
-}
-
-.hero-proof {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.hero-proof svg {
-  color: var(--accent);
-}
-
-.hero-ledger {
+.about-ledger {
   padding: 18px 20px 16px;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -574,14 +522,19 @@ img {
   position: sticky;
   top: var(--header-h);
   z-index: 90;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   padding: 10px 0 14px;
   background: linear-gradient(var(--paper) 72%, rgba(243, 239, 231, 0));
 }
 
+.topic-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .topic-bar {
+  flex: 1;
+  min-width: 0;
   display: flex;
   gap: 7px;
   overflow-x: auto;
@@ -617,35 +570,33 @@ img {
   color: var(--paper);
 }
 
-.contract-strip {
-  align-self: flex-start;
+.about-btn {
+  position: relative;
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 5px 11px 5px 9px;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(251, 249, 245, 0.5);
-  font-size: 10.5px;
+  background: rgba(251, 249, 245, 0.72);
   color: var(--muted);
-  transition: background 0.18s ease, border-color 0.18s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-.contract-strip:hover {
+.about-btn:hover {
   background: var(--surface);
   border-color: var(--line-strong);
+  color: var(--ink);
 }
 
-.contract-strip-label {
-  font-size: 9.5px;
-  font-weight: 650;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.contract-strip-metrics {
-  color: var(--muted);
+.about-btn .status-dot {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1582,6 +1533,39 @@ img {
   color: var(--muted);
 }
 
+.about-panel {
+  width: min(440px, 100vw);
+}
+
+.about-panel .tune-head h2 {
+  max-width: 12ch;
+  font-size: 34px;
+  line-height: 1.02;
+}
+
+.about-panel .tune-head h2 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.about-copy {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.about-copy:last-child {
+  margin-bottom: 0;
+}
+
+.about-note {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted-soft);
+}
+
 .tune-scroll {
   flex: 1;
   overflow-y: auto;
@@ -2235,11 +2219,6 @@ img {
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 1180px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
-    gap: 34px;
-  }
-
   .tune-btn span {
     display: none;
   }
@@ -2252,17 +2231,6 @@ img {
 }
 
 @media (max-width: 1020px) {
-  .hero {
-    grid-template-columns: 1fr;
-    align-items: start;
-    gap: 26px;
-    padding-top: 40px;
-  }
-
-  .hero-ledger {
-    max-width: 620px;
-  }
-
   .calibration-grid {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -2337,30 +2305,9 @@ img {
     padding: 0 16px 40px;
   }
 
-  .hero {
-    padding: 30px 0 20px;
-    gap: 22px;
-  }
-
-  .hero h1 {
-    font-size: clamp(34px, 9vw, 46px);
-  }
-
-  .hero-sub {
-    font-size: 14px;
-  }
-
-  .hero-ledger {
-    display: none;
-  }
-
   .topic-wrap {
     top: 0;
     padding-top: 8px;
-  }
-
-  .contract-strip-metrics {
-    display: none;
   }
 
   .masonry,
@@ -2533,12 +2480,6 @@ img {
 
   .header-actions {
     gap: 6px;
-  }
-
-  .hero-actions {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
   }
 
   .ledger-stats {

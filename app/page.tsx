@@ -6,9 +6,10 @@ import TopicBar from '@/components/TopicBar';
 import MasonryFeed from '@/components/MasonryFeed';
 import PinModal from '@/components/PinModal';
 import TunePanel from '@/components/TunePanel';
+import AboutPanel from '@/components/AboutPanel';
 import Calibration from '@/components/Calibration';
 import Toasts, { type ToastItem } from '@/components/Toasts';
-import { ArrowRightIcon, RefreshIcon, SparkIcon } from '@/components/icons';
+import { RefreshIcon, SparkIcon } from '@/components/icons';
 import { DEFAULT_TUNE, type FeedItem, type FeedResponse, type ProfileSummary, type TuneState } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
 
@@ -111,6 +112,7 @@ export default function Home() {
   const [tune, setTune] = useState<TuneState>(DEFAULT_TUNE);
   const [appliedTune, setAppliedTune] = useState<TuneState>(DEFAULT_TUNE);
   const [tuneOpen, setTuneOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const tuneLoggedRef = useRef(JSON.stringify(DEFAULT_TUNE));
 
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -515,6 +517,7 @@ export default function Home() {
     setMeta(null);
     impressRef.current = new Set();
     setTuneOpen(false);
+    setAboutOpen(false);
     setCalibrationOpen(true);
     pushToast('Demo user cleared. Let’s rebuild your taste');
   }, [pushToast]);
@@ -532,13 +535,6 @@ export default function Home() {
   const contract = meta?.contract ?? null;
   const readinessPct = profile ? Math.round(profile.readiness * 100) : null;
   const scoped = contract?.scoped ?? false;
-
-  const heroStats = [
-    { label: 'Taste signal', value: readinessPct === null ? '—' : `${readinessPct}%`, fill: profile?.readiness ?? 0 },
-    { label: 'Following', value: contract ? `${Math.round(contract.followPct * 100)}%` : '—', fill: contract?.followPct ?? 0 },
-    { label: 'Fresh', value: contract ? `${Math.round(contract.freshPct * 100)}%` : '—', fill: contract?.freshPct ?? 0 },
-    { label: 'Surprise', value: contract ? `${Math.round(contract.explorationPct * 100)}%` : '—', fill: contract?.explorationPct ?? 0 }
-  ];
 
   const followingEmpty = tab === 'following' && follows.size === 0;
   const isEmpty = !loading && !error && items.length === 0 && !followingEmpty;
@@ -598,54 +594,7 @@ export default function Home() {
       />
 
       <main className="app-main">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              A feed contract, not a slot machine
-            </p>
-            <h1 id="hero-title">
-              Beautiful things, <em>on purpose.</em>
-            </h1>
-            <p className="hero-sub">
-              Visualize ranks by the colour, light and composition you gravitate toward — then applies the rules that keep a
-              page varied, repeat-free and visibly yours. The grid stays quiet; every pin explains itself when you ask.
-            </p>
-            <div className="hero-actions">
-              <button type="button" className="btn btn-secondary" onClick={() => setTuneOpen(true)}>
-                Inspect this page’s contract
-                <ArrowRightIcon size={16} />
-              </button>
-              <span className="hero-proof">
-                <SparkIcon size={13} />
-                Every pin’s reason is one tap away
-              </span>
-            </div>
-          </div>
-
-          <div className="hero-ledger" aria-label="This page's live contract">
-            <div className="ledger-head">
-              <span>This page</span>
-              <span className={`status-dot ${contract?.pass ? 'is-ok' : 'is-warn'}`} />
-            </div>
-            <div className="ledger-stats">
-              {heroStats.map((stat) => (
-                <div className="ledger-stat" key={stat.label}>
-                  <span className="ledger-label">{stat.label}</span>
-                  <strong>{stat.value}</strong>
-                  <span className="ledger-bar" aria-hidden="true">
-                    <span style={{ width: `${Math.max(2, Math.min(100, stat.fill * 100))}%` }} />
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="ledger-foot">
-              {contract
-                ? `${contract.duplicatesOnPage} repeated visual families · max ${contract.maxPerCreator} per creator · ${Math.round(contract.semanticPct * 100)}% semantic reasons`
-                : 'Ranking the first page…'}
-            </p>
-          </div>
-        </section>
+        <h1 className="sr-only">Visualize — beautiful things, on purpose</h1>
 
         <TopicBar
           topic={topic}
@@ -654,7 +603,7 @@ export default function Home() {
             setModal(null);
           }}
           contract={contract}
-          onOpenContract={() => setTuneOpen(true)}
+          onOpenAbout={() => setAboutOpen(true)}
         />
 
         {error && (
@@ -827,6 +776,17 @@ export default function Home() {
           setCalibrationOpen(true);
         }}
         onReset={resetDemo}
+      />
+
+      <AboutPanel
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        onTune={() => {
+          setAboutOpen(false);
+          setTuneOpen(true);
+        }}
+        contract={contract}
+        readiness={readinessPct}
       />
 
       <Calibration

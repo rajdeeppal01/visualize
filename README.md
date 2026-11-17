@@ -41,17 +41,21 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 - **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, follow/unfollow, impressions, opens, and dwell, persisted to a JSON store and an append-only event log. Hiding a pin also suppresses its visual family; hides expire after 30 days; "less like this" demotes the surrounding cluster.
 - **Scoped views**: search, topic filters, and Following mode. Floors become best-effort and are labelled as scoped; caps, dedupe, and reasons still hold.
 - **A real ending**: seen pins rest for two hours, each page reports its contract, and an end card closes the visit instead of manufacturing another loop.
-- **Visible contract**: a live ledger in the hero, a page strip above the grid, and a full metrics card in the tuning drawer.
+- **Visuals first**: the header and topic chips are the only chrome above the images. The page copy and live contract ledger wait behind a quiet info button, so nothing stands between you and the grid until you ask for it.
 
 ## How it works, in one breath
 
 Every pin becomes a 96-number fingerprint of colour, light, and composition. Visualize averages the fingerprints you respond to, filters out what the contract forbids, scores the rest on taste, following, freshness, quality, and novelty, then assembles a page under fixed quotas and caps before spreading similar images apart. It is a curator with a written rulebook, not a slot machine. The long version is in [docs/how-the-feed-works.md](docs/how-the-feed-works.md).
 
-| Tuning | Pin detail | Mobile |
-|---|---|---|
-| ![Tuning drawer](docs/screenshots/desktop-tune.png) | ![Pin modal](docs/screenshots/desktop-modal.png) | ![Mobile feed](docs/screenshots/mobile-feed.png) |
+| About this page | Tuning |
+|---|---|
+| ![About drawer](docs/screenshots/desktop-about.png) | ![Tuning drawer](docs/screenshots/desktop-tune.png) |
 
-Reasons and controls are on demand. The desktop menu and the mobile bottom sheet show the same four actions: more like this, hide pin, hide creator, hide topic.
+| Pin detail | Mobile |
+|---|---|
+| ![Pin modal](docs/screenshots/desktop-modal.png) | ![Mobile feed](docs/screenshots/mobile-feed.png) |
+
+Reasons, copy, and controls are on demand. The info button beside the topics opens the explanation and the live page ledger; the pin menu holds more like this, hide pin, hide creator, and hide topic (a bottom sheet on mobile).
 
 | Pin menu | Mobile sheet |
 |---|---|
