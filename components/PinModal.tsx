@@ -217,19 +217,16 @@ export default function PinModal({
         </div>
 
         <div className="modal-stage">
-          <div className="modal-media-wrap" style={{ backgroundColor: image.dominant }}>
-            <div className="modal-media-bg" aria-hidden="true" style={{ backgroundImage: `url(${hero})` }} />
-            <img
-              className="modal-media"
-              src={hero}
-              srcSet={image.widths.map((w) => `${image.base}${w}.webp ${w}w`).join(', ')}
-              sizes="100vw"
-              width={image.width}
-              height={image.height}
-              alt={item.pin.title}
-              decoding="async"
-            />
-          </div>
+          <img
+            className="modal-media"
+            src={hero}
+            srcSet={image.widths.map((w) => `${image.base}${w}.webp ${w}w`).join(', ')}
+            sizes="100vw"
+            width={image.width}
+            height={image.height}
+            alt={item.pin.title}
+            decoding="async"
+          />
           <div className="modal-scroll-hint" aria-hidden="true">
             <span>the story</span>
             <ArrowDownIcon size={14} />

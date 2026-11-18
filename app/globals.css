@@ -1273,7 +1273,6 @@ img {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  background: var(--paper);
   animation: overlay-in 0.2s ease both;
 }
 
@@ -1285,7 +1284,6 @@ img {
   position: relative;
   display: block;
   min-height: 100%;
-  background: var(--paper);
 }
 
 /* The controls float over whatever is at the top of the scroller. */
@@ -1332,10 +1330,15 @@ img {
 
 .modal-stage {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: var(--paper-deep);
+  background: var(--scrim);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
 }
 
 .modal-stage::before {
@@ -1348,25 +1351,6 @@ img {
   height: 140px;
   background: linear-gradient(180deg, rgba(15, 13, 10, 0.36), rgba(15, 13, 10, 0));
   pointer-events: none;
-}
-
-.modal-media-wrap {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.modal-media-bg {
-  position: absolute;
-  inset: -60px;
-  background-position: center;
-  background-size: cover;
-  filter: blur(48px) saturate(0.9);
-  opacity: 0.62;
-  transform: scale(1.08);
 }
 
 .modal-media {
@@ -1406,9 +1390,8 @@ img {
 }
 
 .modal-body {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 34px clamp(20px, 5vw, 56px) 76px;
+  padding: 34px max(20px, calc((100vw - 1120px) / 2)) 76px;
+  background: var(--paper);
 }
 
 .tune-scroll::-webkit-scrollbar {
