@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FeedCreator, FeedItem, Pin, ProfileSummary } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
-import { BookmarkIcon, CheckIcon, CloseIcon, LinkIcon, MoreIcon } from './icons';
+import { ArrowDownIcon, BookmarkIcon, CheckIcon, CloseIcon, LinkIcon, MoreIcon } from './icons';
 import PinAgent from './PinAgent';
 
 interface SimilarItem {
@@ -47,6 +47,7 @@ export default function PinModal({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -61,6 +62,20 @@ export default function PinModal({
       window.removeEventListener('keydown', onKey);
     };
   }, [onClose]);
+
+  // The overlay is the scroller now, so it must reset when a related pin replaces this one.
+  useEffect(() => {
+    overlayRef.current?.scrollTo(0, 0);
+  }, [item.pin.id]);
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    const onScroll = () => overlay.classList.toggle('is-scrolled', overlay.scrollTop > 40);
+    overlay.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => overlay.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -102,6 +117,7 @@ export default function PinModal({
   }, [item.pin.id, uid]);
 
   const image = item.pin.image;
+  const hero = `${image.base}${image.widths[image.widths.length - 1]}.webp`;
   const openingSimilar = (pin: Pin, creator: FeedCreator) => {
     onOpenSimilar({
       pin,
@@ -114,7 +130,7 @@ export default function PinModal({
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onMouseDown={onClose}>
+    <div className="modal-overlay" role="presentation" ref={overlayRef} onMouseDown={onClose}>
       <div
         className="pin-modal"
         role="dialog"
@@ -122,103 +138,106 @@ export default function PinModal({
         aria-label={`${item.pin.title} by ${item.pin.creatorName}`}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button ref={closeRef} type="button" className="modal-close" onClick={onClose} aria-label="Close pin">
-          <CloseIcon size={18} />
-        </button>
+        <div className="modal-chrome">
+          <button ref={closeRef} type="button" className="modal-close" onClick={onClose} aria-label="Close pin">
+            <CloseIcon size={18} />
+          </button>
 
-        <div className="modal-media-wrap" style={{ backgroundColor: image.dominant }}>
-          <div
-            className="modal-media-bg"
-            aria-hidden="true"
-            style={{ backgroundImage: `url(${image.base}${image.widths[image.widths.length - 1]}.webp)` }}
-          />
-          <img
-            className="modal-media"
-            src={`${image.base}${image.widths[image.widths.length - 1]}.webp`}
-            srcSet={image.widths.map((w) => `${image.base}${w}.webp ${w}w`).join(', ')}
-            sizes="(max-width: 900px) 92vw, 60vw"
-            width={image.width}
-            height={image.height}
-            alt={item.pin.title}
-            decoding="async"
-          />
-        </div>
-
-        <div className="modal-side">
-          <div className="modal-head">
-            <p className="modal-desc">{item.pin.description}</p>
-            <div className="modal-top-actions">
+          <div className="modal-top-actions">
+            <button
+              type="button"
+              className={`save-btn save-btn-lg${saved ? ' is-saved' : ''}`}
+              aria-label={saved ? `Remove ${item.pin.title} from saves` : `Save ${item.pin.title}`}
+              aria-pressed={saved}
+              onClick={() => onSave(item)}
+            >
+              {saved ? <CheckIcon size={15} /> : <BookmarkIcon size={15} />}
+              <span>{saved ? 'Saved' : 'Save'}</span>
+            </button>
+            <div className="modal-menu-wrap" ref={menuRef}>
               <button
                 type="button"
-                className={`save-btn save-btn-lg${saved ? ' is-saved' : ''}`}
-                aria-label={saved ? `Remove ${item.pin.title} from saves` : `Save ${item.pin.title}`}
-                aria-pressed={saved}
-                onClick={() => onSave(item)}
+                className="icon-btn bordered"
+                aria-label="More actions"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
               >
-                {saved ? <CheckIcon size={15} /> : <BookmarkIcon size={15} />}
-                <span>{saved ? 'Saved' : 'Save'}</span>
+                <MoreIcon size={18} />
               </button>
-              <div className="modal-menu-wrap" ref={menuRef}>
-                <button
-                  type="button"
-                  className="icon-btn bordered"
-                  aria-label="More actions"
-                  aria-expanded={menuOpen}
-                  onClick={() => setMenuOpen((open) => !open)}
-                >
-                  <MoreIcon size={18} />
-                </button>
-                {menuOpen && (
-                  <div className="modal-menu" role="menu">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onLessLike(item);
-                      }}
-                    >
-                      <span className="menu-title">Less like this</span>
-                      <span className="menu-sub">Weakens this visual cluster</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onHide(item, 'pin');
-                      }}
-                    >
-                      <span className="menu-title">Not for me</span>
-                      <span className="menu-sub">Hide this pin for 30 days</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onHide(item, 'creator');
-                      }}
-                    >
-                      <span className="menu-title">Hide this creator</span>
-                      <span className="menu-sub">No more pins from {item.creator.name}</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onHide(item, 'topic');
-                      }}
-                    >
-                      <span className="menu-title">Hide this topic</span>
-                      <span className="menu-sub">Fewer {TOPIC_LABEL[item.pin.topic]} pins</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              {menuOpen && (
+                <div className="modal-menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onLessLike(item);
+                    }}
+                  >
+                    <span className="menu-title">Less like this</span>
+                    <span className="menu-sub">Weakens this visual cluster</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onHide(item, 'pin');
+                    }}
+                  >
+                    <span className="menu-title">Not for me</span>
+                    <span className="menu-sub">Hide this pin for 30 days</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onHide(item, 'creator');
+                    }}
+                  >
+                    <span className="menu-title">Hide this creator</span>
+                    <span className="menu-sub">No more pins from {item.creator.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onHide(item, 'topic');
+                    }}
+                  >
+                    <span className="menu-title">Hide this topic</span>
+                    <span className="menu-sub">Fewer {TOPIC_LABEL[item.pin.topic]} pins</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
+        </div>
+
+        <div className="modal-stage">
+          <div className="modal-media-wrap" style={{ backgroundColor: image.dominant }}>
+            <div className="modal-media-bg" aria-hidden="true" style={{ backgroundImage: `url(${hero})` }} />
+            <img
+              className="modal-media"
+              src={hero}
+              srcSet={image.widths.map((w) => `${image.base}${w}.webp ${w}w`).join(', ')}
+              sizes="100vw"
+              width={image.width}
+              height={image.height}
+              alt={item.pin.title}
+              decoding="async"
+            />
+          </div>
+          <div className="modal-scroll-hint" aria-hidden="true">
+            <span>the story</span>
+            <ArrowDownIcon size={14} />
+          </div>
+        </div>
+
+        <div className="modal-body">
+          <p className="modal-desc">{item.pin.description}</p>
 
           <div className="modal-creator">
             <button
@@ -256,7 +275,8 @@ export default function PinModal({
 
           <PinAgent item={item} profile={profile} />
 
-          <div className="similar">
+          <section className="similar" aria-label="Related pins">
+            <h2 className="similar-title">More like this</h2>
             <div className="similar-grid">
               {similarLoading &&
                 Array.from({ length: 12 }, (_, index) => <div className="similar-skeleton" key={index} />)}
@@ -278,7 +298,7 @@ export default function PinModal({
                   </button>
                 ))}
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </div>
