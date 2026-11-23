@@ -77,7 +77,7 @@ The sliders change these multipliers. They cannot change the rules in the next s
 
 Sorting by score alone produces a page that is repetitive, over-concentrated, and easy to game. So Visualize assembles the page in passes:
 
-1. **Following floor.** If you follow at least three makers, at least 15% of the page comes from them (3 of 20).
+1. **Following floor.** If you follow at least three makers, at least 15% of the page comes from them (3 of 20). Three makers and a two-pin cap is six slots, so on a 48-card page that floor is out of reach by arithmetic; the contract measures the ceiling and waives the floor out loud instead of failing the page.
 2. **Fresh floor.** At least 10% of the page comes from the fresh band (2 of 20). If the band holds fewer candidates than the floor, the floor is waived and the contract says so.
 3. **Exploration floor.** At least 8% is deliberately outside your usual topics (2 of 20).
 4. **Fill by score.** The remaining slots go to the best candidates that still fit.
@@ -89,7 +89,7 @@ While filling, every candidate must pass the **caps**:
 - No two pins from the same duplicate family, and no near-duplicates (perceptual hash within 6 bits *and* visual cosine ≥ 0.98).
 - No hidden or excluded pins.
 
-If a cap makes a floor impossible, the contract reports the shortfall instead of lying about it. On scoped views — search, topic, Following — floors become best-effort and are labelled as such; caps, dedupe, and reasons still hold.
+If a cap makes a floor impossible, the contract reports the shortfall instead of lying about it. On scoped views — search, a topic chip, the Following tab — you narrowed the page on purpose, so the concentration the caps would suppress is the thing you asked for: both caps and the floors lift there, and the page fills instead of truncating to a stub. Dedupe and reasons never lift, because a repeated visual and an unexplained pin are wrong in any view.
 
 Finally, **MMR reordering** spreads similar images apart without changing which pins made the page. The next slot is chosen to balance a high score against low similarity to pins already placed, with an extra penalty for repeating a creator back-to-back:
 
@@ -99,7 +99,7 @@ utility = (1 − λ) × normalized score − λ × max similarity to placed pins
 
 λ rises with the diversity slider. The set stays the same; only the reading order changes.
 
-The page then reports its own results: following %, fresh %, exploration %, semantic-reason %, max per creator, max topic share, and duplicate count. A page passes only if duplicates are zero, caps hold, and — on unscoped views — the floors and 60% semantic-reason minimum hold.
+The page then reports its own results: following %, fresh %, exploration %, semantic-reason %, max per creator, max topic share, and duplicate count. A page passes only if duplicates are zero and, on an unscoped view, the caps, the floors the pool can actually fill, and the 60% semantic-reason minimum hold.
 
 ## 5. Explaining a pin
 

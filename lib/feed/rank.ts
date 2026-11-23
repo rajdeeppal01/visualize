@@ -197,6 +197,7 @@ function computeContract(
     topic: string | null;
     freshAvailable: number;
     exploreAvailable: number;
+    followAvailable: number;
     shortPage: boolean;
   }
 ): ContractStats {
@@ -212,7 +213,8 @@ function computeContract(
     topicCount.set(item.pin.topic, (topicCount.get(item.pin.topic) ?? 0) + 1);
   }
   const maxPerCreator = Math.max(0, ...creatorCount.values());
-  const maxTopicPct = Math.max(0, ...topicCount.values()) / n;
+  const maxTopicCount = Math.max(0, ...topicCount.values());
+  const maxTopicPct = maxTopicCount / n;
   let duplicatesOnPage = 0;
   for (let i = 0; i < page.length; i++) {
     for (let j = i + 1; j < page.length; j++) {
@@ -228,8 +230,12 @@ function computeContract(
 
   const semanticRatio = semanticCount / n;
   if (!scoped) {
-    if (followFloor > 0 && opts.mode !== 'following' && followCount < followFloor) {
-      notes.push(`Following floor ${followCount}/${followFloor}`);
+    if (followFloor > 0 && opts.mode !== 'following') {
+      if (opts.followAvailable >= followFloor && followCount < followFloor) {
+        notes.push(`Following floor ${followCount}/${followFloor}`);
+      } else if (followFloor > opts.followAvailable) {
+        notes.push(`Following floor waived: the creator cap allows ${opts.followAvailable} of ${followFloor}`);
+      }
     }
     if (opts.freshAvailable >= freshFloor && freshCount < freshFloor) {
       notes.push(`Fresh floor ${freshCount}/${freshFloor}`);
@@ -244,11 +250,12 @@ function computeContract(
     if (semanticRatio < 0.6) notes.push(`Semantic reasons ${Math.round(semanticRatio * 100)}%`);
   }
   if (opts.shortPage) notes.push('Short tail: floors are best-effort');
-  if (scoped) notes.push('Scoped view: floors are best-effort');
+  if (scoped) notes.push('Scoped view: you asked for this slice, so variety caps and floors are lifted');
 
-  const capped = maxPerCreator <= 2 && maxTopicPct <= 0.3 + 1e-9;
+  const capped =
+    scoped || (maxPerCreator <= 2 && maxTopicCount <= Math.max(1, Math.floor(opts.limit * 0.3)));
   const floorsOk =
-    (followFloor === 0 || opts.mode === 'following' || followCount >= followFloor) &&
+    (followFloor === 0 || opts.mode === 'following' || opts.followAvailable < followFloor || followCount >= followFloor) &&
     (opts.freshAvailable < freshFloor || freshCount >= freshFloor) &&
     (opts.exploreAvailable < exploreFloor || exploreCount >= exploreFloor) &&
     semanticRatio >= 0.6 - 1e-9;
@@ -441,7 +448,12 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
   const offset = Math.max(0, cursor);
   const available = offset > 0 ? rows.slice(offset) : rows;
-  const topicCap = Math.max(1, Math.floor(limit * 0.3));
+  // The caps are discovery-page variety rules. On a view the visitor narrowed
+  // on purpose — a topic chip, a search, the Following tab — the concentration
+  // they would suppress is the thing that was asked for, so they lift there and
+  // the page fills instead of truncating to four cards.
+  const creatorCap = scopedIntent ? Infinity : 2;
+  const topicCap = scopedIntent ? Infinity : Math.max(1, Math.floor(limit * 0.3));
   const selected: Scored[] = [];
   const selectedIds = new Set<string>();
   const creatorCounts = new Map<string, number>();
@@ -450,7 +462,7 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
   const fits = (candidate: Scored): boolean => {
     if (selected.length >= limit) return false;
-    if ((creatorCounts.get(candidate.pin.creatorId) ?? 0) >= 2) return false;
+    if ((creatorCounts.get(candidate.pin.creatorId) ?? 0) >= creatorCap) return false;
     if ((topicCounts.get(candidate.pin.topic) ?? 0) >= topicCap) return false;
     for (const picked of pickedPins) {
       if (isDuplicate(picked, candidate.pin)) return false;
@@ -525,6 +537,14 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
   const freshAvailable = available.filter((row) => row.fresh).length;
   const exploreAvailable = available.filter((row) => row.source === 'exploration').length;
+  // Two pins per maker is a hard cap, so four followed makers can never fill a
+  // seven-slot following floor. Measuring that ceiling is what lets the contract
+  // call the shortfall arithmetic rather than a failure.
+  const followPool = new Map<string, number>();
+  for (const row of available) {
+    if (row.follow) followPool.set(row.pin.creatorId, (followPool.get(row.pin.creatorId) ?? 0) + 1);
+  }
+  const followAvailable = [...followPool.values()].reduce((sum, count) => sum + Math.min(count, creatorCap), 0);
   const contract = computeContract(page, {
     limit,
     follows: user.follows.length,
@@ -533,6 +553,7 @@ export function rankFeed(options: RankOptions): FeedResponse {
     topic,
     freshAvailable,
     exploreAvailable,
+    followAvailable,
     shortPage: page.length < limit
   });
 

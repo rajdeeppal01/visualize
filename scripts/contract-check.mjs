@@ -3,6 +3,8 @@
 //   npm run contract                             # against npm run dev
 //   node scripts/contract-check.mjs              # same thing
 //   node scripts/contract-check.mjs --base https://…   # against a hosted app
+//   node scripts/contract-check.mjs --fuzz 60    # plus 60 random visitors
+//   … --fuzz 60 --fuzz-seed 42                    # replay that exact round
 //
 // Time-based rules (hide expiry, taste decay, seen resting) are tested by
 // writing visitor records straight into the local file store with back-dated
@@ -22,10 +24,15 @@ const BASE = arg('base', 'http://localhost:3010');
 const LOCAL = /localhost|127\.0\.0\.1/.test(BASE);
 const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
 const PINS_FILE = path.join(process.cwd(), 'data', 'pins.json');
+const CALIBRATION_FILE = path.join(process.cwd(), 'data', 'calibration.json');
+const FUZZ = Math.max(0, Number.parseInt(arg('fuzz', '0'), 10) || 0);
+// One fixed seed per run so a red fuzz is reproducible: --fuzz-seed to move on.
+const FUZZ_SEED = Number.parseInt(arg('fuzz-seed', '20261123'), 10) || 1;
 
 const MINUTE = 60000;
 const HOUR = 3600000;
 const DAY = 86400000;
+const SESSION_WINDOW = 2 * HOUR;
 
 const results = [];
 const seeded = [];
@@ -123,6 +130,179 @@ async function feed(uid, params = {}) {
 }
 
 const ids = (page) => page.items.map((item) => item.pin.id);
+
+// Random visitor profiles against the same invariants, so the rules are
+// exercised on inputs the curated checks never think to try.
+function rngFrom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+async function fuzzRound() {
+  if (!LOCAL) {
+    results.push('SKIP fuzz — needs the local file store to seed visitors');
+    return;
+  }
+  const library = readCorpus();
+  if (!library) {
+    results.push('SKIP fuzz — needs the seeded corpus on disk');
+    return;
+  }
+  const rng = rngFrom(FUZZ_SEED);
+  const pins = [...library.values()];
+  const pinIds = pins.map((pin) => pin.id);
+  const creatorIds = [...new Set(pins.map((pin) => pin.creatorId))];
+  const topics = [...new Set(pins.map((pin) => pin.topic))];
+  const families = [...new Set(pins.map((pin) => pin.image.family).filter(Boolean))];
+  let calibrationIds = [];
+  try {
+    calibrationIds = JSON.parse(fs.readFileSync(CALIBRATION_FILE, 'utf8')).pinIds ?? [];
+  } catch {
+    calibrationIds = pinIds.slice(0, 18);
+  }
+
+  const between = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+  const chance = (p) => rng() < p;
+  const take = (pool, n) => {
+    const deck = [...pool];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck.slice(0, n);
+  };
+
+  const failures = [];
+  let requests = 0;
+  const report = (context, problem) => {
+    failures.push({ ...context, problem });
+  };
+
+  for (let index = 0; index < FUZZ; index++) {
+    const now = Date.now();
+    const patch = {
+      follows: take(creatorIds, between(0, 8)),
+      calibration: take(calibrationIds, between(0, 5)),
+      calibrationSkipped: chance(0.2),
+      saves: take(pinIds, between(0, 12)).map((pinId) => ({ pinId, ts: now - between(0, 90) * DAY })),
+      dwell: take(pinIds, between(0, 10)).map((pinId) => ({ pinId, ms: between(200, 9000), ts: now - between(0, 120) * DAY })),
+      hiddenPins: take(pinIds, between(0, 6)),
+      hiddenCreators: take(creatorIds, between(0, 2)),
+      hiddenTopics: take(topics, between(0, 2)),
+      hiddenFamilies: take(families, between(0, 3)),
+      seen: Object.fromEntries(take(pinIds, between(0, 20)).map((id) => [id, now - between(0, 72) * HOUR])),
+      feedback: take(pinIds, between(0, 4)).map((pinId) => ({ pinId, action: chance(0.5) ? 'less' : 'more', ts: now - between(0, 30) * DAY }))
+    };
+    // Every hide in the fuzz pool is live; expiry has its own curated check.
+    patch.hiddenAt = {};
+    for (const id of patch.hiddenPins) patch.hiddenAt['pin:' + id] = now - between(0, 20) * DAY;
+    for (const id of patch.hiddenCreators) patch.hiddenAt['creator:' + id] = now - between(0, 20) * DAY;
+    for (const id of patch.hiddenTopics) patch.hiddenAt['topic:' + id] = now - between(0, 20) * DAY;
+    for (const id of patch.hiddenFamilies) patch.hiddenAt['family:' + id] = now - between(0, 20) * DAY;
+    const recentSeen = Object.entries(patch.seen)
+      .filter(([, ts]) => now - ts < SESSION_WINDOW)
+      .map(([id]) => id);
+
+    const params = { limit: String(between(4, 48)) };
+    for (const key of ['interest', 'following', 'fresh', 'surprise', 'diversity']) {
+      if (chance(0.5)) params[key] = String(between(0, 200) / 100);
+    }
+    if (chance(0.25)) params.includeSeen = 'true';
+    if (chance(0.2)) params.mode = 'following';
+    if (chance(0.3)) {
+      if (chance(0.5)) params.topic = topics[between(0, topics.length - 1)];
+      else params.q = ['ceramic', 'light', 'night', 'street', 'water', 'quiet', 'portrait', 'desert'][between(0, 7)];
+    }
+    if (chance(0.2)) params.exclude = take(pinIds, between(1, 40)).join(',');
+    const scoped = Boolean(params.topic || params.q || params.mode);
+
+    const uid = await seed(patch);
+    const context = { uid, params, hiddenPins: patch.hiddenPins.length, follows: patch.follows.length };
+    const get = async (extra = {}) => {
+      const search = new URLSearchParams({ uid, ...params, ...extra });
+      const response = await fetch(BASE + '/api/feed?' + search.toString(), { cache: 'no-store' });
+      requests++;
+      if (!response.ok) throw new Error('feed HTTP ' + response.status);
+      return response.json();
+    };
+
+    let page;
+    try {
+      page = await get();
+    } catch (error) {
+      report(context, 'the feed refused a legal request: ' + String(error));
+      continue;
+    }
+
+    const list = ids(page);
+    const contract = page.meta.contract;
+    if (new Set(list).size !== list.length) report(context, 'a pin repeated on one page');
+    if (contract.duplicatesOnPage !== 0) report(context, contract.duplicatesOnPage + ' near-duplicates on the page');
+    // The caps are discovery-page rules. On a view the visitor narrowed on
+    // purpose, all the concentration in the world is the thing they asked for.
+    if (!scoped && contract.maxPerCreator > 2) report(context, 'creator cap broke at ' + contract.maxPerCreator);
+    if (!scoped) {
+      const limit = Number(params.limit);
+      const counts = new Map();
+      for (const item of page.items) counts.set(item.pin.topic, (counts.get(item.pin.topic) ?? 0) + 1);
+      const busiest = Math.max(0, ...counts.values());
+      const ceiling = Math.max(1, Math.floor(limit * 0.3));
+      if (busiest > ceiling) {
+        report(context, `topic cap broke: ${busiest} of ${page.items.length} slots in one topic, ceiling ${ceiling}`);
+      }
+    }
+    if (!contract.pass) report(context, 'contract failed: ' + contract.notes.join(' | '));
+    if (Boolean(contract.scoped) !== scoped) report(context, 'scoped flag said ' + contract.scoped + ' for ' + JSON.stringify(params));
+    if (page.items.some((item) => item.reason.code !== item.source || !item.reason.label)) {
+      report(context, 'a reason did not match the source that won the slot');
+    }
+    const leakedPin = list.filter(
+      (id) =>
+        patch.hiddenPins.includes(id) ||
+        patch.hiddenTopics.includes(page.items.find((item) => item.pin.id === id)?.pin.topic) ||
+        patch.hiddenCreators.includes(page.items.find((item) => item.pin.id === id)?.creator.id) ||
+        patch.hiddenFamilies.includes(familyOf(id))
+    );
+    if (leakedPin.length) report(context, 'a hidden pin, maker, topic or family leaked: ' + leakedPin[0]);
+    if (params.mode === 'following') {
+      const stranger = page.items.find((item) => !patch.follows.includes(item.creator.id));
+      if (stranger) report(context, 'following mode showed unfollowed maker ' + stranger.creator.name);
+    }
+    if (params.topic) {
+      const stranger = page.items.find((item) => item.pin.topic !== params.topic);
+      if (stranger) report(context, 'the topic filter leaked ' + stranger.pin.topic);
+    }
+    if (!params.includeSeen && !scoped && params.mode !== 'following') {
+      const reshown = recentSeen.filter((id) => list.includes(id));
+      if (reshown.length) report(context, 'a pin seen this session was reshown: ' + reshown[0]);
+    }
+    if (ids(await get()).join() !== list.join()) report(context, 'the same visitor and params gave two different pages');
+
+    if (page.meta.nextCursor) {
+      if (Number(page.meta.nextCursor) <= Number(page.meta.cursor ?? 0)) {
+        report(context, 'cursor did not advance to ' + page.meta.nextCursor);
+      }
+      const next = await get({ cursor: String(page.meta.nextCursor), exclude: list.join(',') });
+      const overlap = list.filter((id) => ids(next).includes(id));
+      if (overlap.length) report(context, overlap.length + ' pins repeated on the next page');
+      if (next.items.some((item) => item.source === undefined)) report(context, 'a second-page item arrived without a source');
+    }
+  }
+
+  if (failures.length) {
+    results.push('FAIL fuzz — ' + failures.length + ' violations in ' + requests + ' requests (seed ' + FUZZ_SEED + ')');
+    console.log('\nfuzz violations (seed ' + FUZZ_SEED + '):');
+    for (const failure of failures.slice(0, 5)) console.log('  ' + JSON.stringify(failure));
+    console.log('replay one with: node scripts/contract-check.mjs --fuzz 1 --fuzz-seed <n>\n');
+    return;
+  }
+  results.push('PASS fuzz — ' + FUZZ + ' random visitors, ' + requests + ' requests, no violations (seed ' + FUZZ_SEED + ')');
+}
 
 async function main() {
   // An unknown visitor ranks with an empty profile — the same page every time.
@@ -402,7 +582,71 @@ async function main() {
     const list = await feed(uid, { mode: 'following', limit: '48' });
     assert(list.items.length > 0, 'the following feed came back empty');
     assert(list.items.every((item) => creators.includes(item.creator.id)), 'an unfollowed creator leaked in');
-    assert(list.meta.contract.maxPerCreator <= 2, 'the creator cap broke in following mode');
+    assert(list.meta.contract.pass, 'the following tab failed its own contract: ' + list.meta.contract.notes.join(' | '));
+    // The Following tab is a view the visitor narrowed on purpose, so the
+    // discovery caps lift there instead of truncating the page to eight cards.
+    assert(
+      list.items.length > creators.length * 2,
+      `the following tab still capped at two per maker (${list.items.length} cards from ${creators.length} makers)`
+    );
+  });
+
+  await seedCheck('a following floor the caps cannot fill is waived out loud', async () => {
+    // Three makers at two pins each is six slots; a 48-card page asks for eight.
+    const creators = [...new Set(wide.items.map((item) => item.creator.id))].slice(0, 3);
+    const uid = await seed({ follows: creators });
+    const stats = (await feed(uid, { limit: '48' })).meta.contract;
+    assert(
+      stats.followPct < 0.15,
+      `the ceiling moved, so this check is testing nothing (${Math.round(stats.followPct * 100)}% following)`
+    );
+    assert(stats.pass, 'an unfillable following floor failed the contract: ' + stats.notes.join(' | '));
+    assert(
+      stats.notes.some((note) => note.includes('Following floor waived')),
+      'an unfillable following floor passed without saying so: ' + stats.notes.join(' | ')
+    );
+  });
+
+  await seedCheck('a narrowed view fills the page instead of truncating it', async () => {
+    const corpus = readCorpus();
+    assert(corpus, 'this check reads data/pins.json to find the topic the caps starve most');
+    const byTopic = new Map();
+    for (const pin of corpus.values()) {
+      const bucket = byTopic.get(pin.topic) ?? [];
+      bucket.push(pin);
+      byTopic.set(pin.topic, bucket);
+    }
+    // A topic with plenty of pins but few makers is where a two-per-creator cap
+    // turns a 24-card request into a four-card stub.
+    let topic = null;
+    let ceiling = 0;
+    for (const [name, pins] of byTopic) {
+      if (pins.length < 24) continue;
+      const perMaker = new Map();
+      for (const pin of pins) perMaker.set(pin.creatorId, (perMaker.get(pin.creatorId) ?? 0) + 1);
+      const capped = [...perMaker.values()].reduce((sum, count) => sum + Math.min(count, 2), 0);
+      if (topic === null || capped < ceiling) {
+        topic = name;
+        ceiling = capped;
+      }
+    }
+    assert(topic, 'no single topic in the corpus can fill a page');
+    const uid = await seed();
+    const scoped = await feed(uid, { topic, limit: '24' });
+    assert(scoped.items.length >= 20, `the “${topic}” page held only ${scoped.items.length} cards`);
+    if (ceiling < 20) {
+      assert(
+        scoped.items.length > ceiling,
+        `the creator cap still applied inside “${topic}”: the page stopped at its ceiling of ${ceiling}`
+      );
+    }
+    assert(scoped.items.every((item) => item.pin.topic === topic), 'the topic page leaked another topic');
+    assert(scoped.meta.contract.scoped, 'a topic page should read as scoped');
+    assert(scoped.meta.contract.duplicatesOnPage === 0, 'the topic page repeated a visual family');
+    assert(scoped.meta.contract.pass, 'the topic page failed: ' + scoped.meta.contract.notes.join(' | '));
+    const searched = await feed(uid, { q: 'light', limit: '24' });
+    assert(searched.items.length >= 20, `a search page held only ${searched.items.length} of 24 cards`);
+    assert(searched.meta.contract.pass, 'the search page failed its contract');
   });
 
   await seedCheck('a second page does not repeat the first', async () => {
@@ -410,8 +654,13 @@ async function main() {
     const first = ids(await feed(uid));
     const second = ids(await feed(uid, { cursor: String(first.length), exclude: first.join(',') }));
     const overlap = first.filter((id) => second.includes(id));
-    assert(overlap.length === 0, overlap.length + ' pins repeated on the second page');
+    assert(
+      overlap.length === 0,
+      overlap.length + ' pins repeated on the second page'
+    );
   });
+
+  if (FUZZ) await fuzzRound();
 }
 
 await main();

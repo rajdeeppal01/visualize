@@ -726,8 +726,8 @@ export default function Home() {
             </span>
             <h2>Your following feed is waiting.</h2>
             <p>
-              Follow at least one maker and this tab becomes a quieter stream with its own contract: no duplicate
-              families, two pins per creator, and seen pins resting for 24 hours.
+              Follow at least one maker and this tab becomes a quieter stream: everything recent from the makers you
+              follow, with duplicate visual families suppressed and pins you saw this session resting.
             </p>
             <div className="empty-actions">
               <button type="button" className="btn btn-primary" onClick={() => setTab('discover')}>

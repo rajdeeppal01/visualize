@@ -39,7 +39,7 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 - **Visual cold start**: an 18-image calibration grid. Pick at least three; Visualize builds a taste vector and auto-follows the creators you chose.
 - **Tunable feed**: five score multipliers plus an include-seen switch, debounced and reflected in the page without violating invariants.
 - **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, follow/unfollow, impressions, opens, and dwell, persisted to a JSON store and an append-only event log. Hiding a pin also suppresses its visual family; hides expire after 30 days; "less like this" demotes the surrounding cluster.
-- **Scoped views**: search, topic filters, and Following mode. Floors become best-effort and are labelled as scoped; caps, dedupe, and reasons still hold.
+- **Scoped views**: search, topic filters, and Following mode. You narrowed the page on purpose, so the creator and topic caps and the floors lift there and the page fills; dedupe and reasons never lift.
 - **A real ending**: seen pins rest for two hours, each page reports its contract, and an end card closes the visit instead of manufacturing another loop.
 - **A wordmark, then the work**: the first screen is just the Visualize wordmark, centered and quiet. Scrolling or swiping brings the visual feed into view — no hero card, no marketing copy, no call to action.
 - **Visuals first**: one scroll below the wordmark is the grid, with the header and topic chips as the only chrome above the images. The page copy and live contract ledger wait behind a quiet info button, so nothing stands between you and the art until you ask for it.
@@ -103,7 +103,7 @@ npm run dev          # in another shell
 npm run contract     # the ranking rules, asserted against the running app
 ```
 
-`scripts/contract-check.mjs` is the contract as executable text: determinism, dedupe, caps, floors, hide expiry, seen resting, half-life decay, pagination overlap, and reason coverage. Time rules are tested by writing back-dated visitor records into the local store, so no check waits for a clock. Point it at a hosted app with `npm run contract -- --base https://…`; the seed-only checks report SKIP there because hosted state lives in Blob.
+`scripts/contract-check.mjs` is the contract as executable text: 21 curated checks over determinism, dedupe, caps, floors, hide expiry, seen resting, half-life decay, pagination overlap, and reason coverage, plus a fuzzer that seeds random visitor profiles and random tune/search/topic requests and asserts the same invariants. Time rules are tested by writing back-dated visitor records into the local store, so no check waits for a clock. `npm run contract -- --fuzz 120` replays a fixed seed; `--fuzz-seed 424242` moves on to a different hundred visitors. Point it at a hosted app with `npm run contract -- --base https://…`; the seed-only checks report SKIP there because hosted state lives in Blob.
 
 The verified prototype currently returns, for a freshly calibrated demo user on Discover: **40% following · 45% in the fresh band · 10% exploration · 90% semantic reasons · 0 repeated families · contract passing**, with 20 cards on the first page and every loaded card visually unique through infinite scroll.
 
@@ -141,7 +141,7 @@ The deterministic ranker and contract tests stay the moat. Next, in order:
 
 1. **Offline replay and evaluation harness** over logged events. Gate changes on contract pass rate, hide rate, repeat rate, calibration convergence, and whether the visit ended well — not time-on-app or a single AUC.
 2. **CLIP semantic channel** behind the existing embedding interface, so style (our 96-d vector) and content (objects/materials) can be blended without rewriting ranking.
-3. **Bot swarm as an invariant fuzzer** once the API stabilizes: synthetic sessions that assert caps, dedupe, floors, and reason coverage never break under load.
+3. **Bot swarm under load** — the random-profile fuzzer in `npm run contract -- --fuzz` is the first version of this and has already found two shipped bugs (scoped views truncating to a stub, an unreachable following floor); the next step is concurrent synthetic sessions against a real store.
 4. **Kafka/Qdrant/microservices only when demand is real** — event volume or learned-model complexity, not architecture envy.
 
 Reference-system notes are in [docs/architecture-notes.md](docs/architecture-notes.md).

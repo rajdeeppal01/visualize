@@ -100,8 +100,9 @@ export default function AboutPanel({ open, onClose, onTune, contract, readiness 
           </section>
 
           <p className="about-note">
-            Feed contract v1 · duplicate families suppressed · creator cap 2 · topic cap 30% · seen this session rests,
-            seen today ranks lower.
+            Feed contract v1 · duplicate families always suppressed · on Discover, at most two pins per creator and 30%
+            per topic · a topic, a search or the Following tab drops those variety caps because you asked for that
+            slice · seen this session rests, seen today ranks lower.
           </p>
         </div>
       </aside>

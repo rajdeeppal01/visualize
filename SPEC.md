@@ -23,10 +23,10 @@ Evaluated per rendered page of **20 cards** in the prototype (scaled proportiona
 | # | Invariant | Default | Enforcement |
 |---|-----------|---------|-------------|
 | C1 | No visual duplicates | Two pins never co-occur on a page when they share an `imageFamily`, or when dHash Hamming distance ≤ 6 **and** embedding cosine ≥ 0.98; a pin never repeats within a scroll session, and pagination also excludes duplicates of already-rendered pins | Hard filter during selection |
-| C2 | Following floor | ≥ 15% (≥ 3/20) from followed creators, when the user follows ≥ 3 creators | Quota repair |
+| C2 | Following floor | ≥ 15% (≥ 3/20) from followed creators, when the user follows ≥ 3 creators and the creator cap leaves room (three makers at two pins each cannot fill an eight-slot floor) | Quota repair |
 | C3 | Freshness floor | ≥ 10% (≥ 2/20) from the fresh band: the newest 72h of the library's own publishing timeline, widened to the newest tenth of the corpus span when the library publishes slower than that (§4.2) | Quota repair |
-| C4 | Creator cap | ≤ 2 pins per creator per page | Hard cap during selection |
-| C5 | Topic cap | ≤ 30% (≤ 6/20) per topic per page | Hard cap during selection |
+| C4 | Creator cap | ≤ 2 pins per creator per Discover page; lifted on a scoped view (see below) | Hard cap during selection |
+| C5 | Topic cap | ≤ 30% (≤ 6/20) per topic per Discover page; lifted on a scoped view | Hard cap during selection |
 | C6 | Exploration floor | ≥ 8% (≥ 2/20) outside the user's top-3 interest clusters | Quota repair |
 | C7 | Seen suppression | Discover suppresses pins seen in the last 2h by default; pins seen in the last 24h score ×0.15; `includeSeen=true` lifts suppression. Explicitly scoped views (search, topic, Following) may resurface seen pins, still downranked | Score penalty + filter |
 | C8 | Negative feedback | Hiding a pin suppresses the pin **and its visual family**; hiding a creator or topic suppresses every matching pin. Suppression lasts 30 days from the action | Hard filter |
@@ -37,7 +37,7 @@ C1–C8 are non-negotiable. C9 may degrade to fallback reasons only if the page 
 
 These invariants are executable, not aspirational: `npm run contract` (`scripts/contract-check.mjs`) drives a running app and asserts every rule above, seeding back-dated visitor records so the time-based ones — hide expiry, seen resting, the twenty-one day half-life — never have to wait for a clock.
 
-**Measurable page-level outputs** returned by the API: `contract.followPct`, `freshPct`, `maxPerCreator`, `maxTopicPct`, `explorationPct`, `semanticPct`, `duplicatesOnPage`, plus `pass`, `scoped`, and explanatory `notes`. The UI renders a compact "feed notes" strip and a full contract card from this object so the contract is visible, not implied. Floors are best-effort on scoped views (`scoped=true`); caps, dedupe, and reason coverage still hold. A floor the candidate pool cannot fill is waived out loud — `notes` names it and gives the candidate count — because a silent waiver is how a dead rule survives a release.
+**Measurable page-level outputs** returned by the API: `contract.followPct`, `freshPct`, `maxPerCreator`, `maxTopicPct`, `explorationPct`, `semanticPct`, `duplicatesOnPage`, plus `pass`, `scoped`, and explanatory `notes`. The UI renders a compact "feed notes" strip and a full contract card from this object so the contract is visible, not implied. On a scoped view (`scoped=true` — a search, a topic chip, the Following tab) the visitor narrowed the page on purpose, so both variety caps and every floor lift there; dedupe (C1) and reason coverage (C9) never do. A floor the candidate pool cannot fill is waived out loud — `notes` names it and gives the ceiling it hit — because a silent waiver is how a dead rule survives a release.
 
 ---
 
@@ -151,7 +151,7 @@ Fast-skip is logged but not yet scored; it stays a production feature once there
 ### 4.3 Assembly — quota-aware selection
 
 1. Sort by score.
-2. Greedily select while enforcing C4 (creator cap) and C5 (topic cap), skipping dHash/embedding collisions (C1).
+2. Greedily select while enforcing C4 (creator cap) and C5 (topic cap), skipping dHash/embedding collisions (C1). Both caps are Discover rules: on a scoped view they are `Infinity`, because the concentration they would suppress is the thing the visitor asked for.
 3. Repair quota floors (C2, C3, C6) by promoting the highest-scoring candidates from the required source.
 4. Reorder the selected page with MMR to spread visual similarity and keep the same creator from clustering:
    `mmr = (1-λ)·normScore − λ·maxSimilarityToSelected − 0.1·sameCreatorAlreadyPlaced`, with λ from the `diversity` control (default 0.25).
