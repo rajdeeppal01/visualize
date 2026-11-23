@@ -76,6 +76,7 @@ const USERS_LOCK = path.join(process.cwd(), 'data', 'users.lock');
 const EVENTS_FILE = path.join(process.cwd(), 'data', 'events.jsonl');
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN?.trim() ?? '';
 const PROBE_KEY = 'health/storage-probe.txt';
+const PROBE_FILE = path.join(process.cwd(), 'data', 'health-probe.tmp');
 const CAS_RETRIES = 8;
 const RENAME_RETRIES = 8;
 const LOCK_WAIT = 4000;
@@ -138,10 +139,25 @@ function classify(error: unknown): StorageFailure {
   return 'unreachable';
 }
 
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Only two of the three failures a probe can meet — a conflict needs no retry story. */
+function statusOf(error: unknown): StorageStatus {
+  return classify(error) === 'suspended' ? 'suspended' : 'unreachable';
+}
+
 function storageError(error: unknown, fallback: StorageFailure): StorageError {
   if (error instanceof StorageError) return error;
   const failure = classify(error);
   const message = error instanceof Error ? error.message : String(error);
+  // The visitor-facing text is deliberately generic, so the host's own words go
+  // to the platform logs with the classification. Without this a 503 says only
+  // "could not be reached" and the real reason — a refused write, an expired
+  // token, a store the billing paused — is invisible from outside the account.
+  // Conflicts are excluded because they are retried, not reported.
+  if (failure !== 'conflict') console.error(`storage ${failure}: ${message}`);
   return new StorageError(failure === 'conflict' ? fallback : failure, message, { cause: error });
 }
 
@@ -381,34 +397,74 @@ export async function resetUser(uid: string): Promise<void> {
   await enqueue(() => withStoreWrite(() => dropUser(uid)));
 }
 
-/** One round trip against the live store, so a suspension is diagnosable without logs. */
-export async function probeStorage(): Promise<{ mode: 'blob' | 'file'; storage: StorageStatus; detail?: string }> {
+/**
+ * One round trip against the live store, so an outage is diagnosable without
+ * logs. Both halves are measured: a store that answers reads but refuses writes
+ * is the failure that a read-only probe reports as healthy, and it is the one a
+ * paused billing actually produces. `storage` is the verdict a caller gates on;
+ * `read` and `write` say which half of the store is lying.
+ */
+export async function probeStorage(): Promise<{
+  mode: 'blob' | 'file';
+  storage: StorageStatus;
+  read: StorageStatus;
+  write: StorageStatus;
+  detail?: string;
+}> {
   if (!onBlob) {
     try {
       // Parsing is the check. A file that exists but cannot be read is not a
       // healthy store, and a fresh checkout with no file at all still passes.
       await readUsers();
+      await fs.writeFile(PROBE_FILE, 'ok');
+      await fs.unlink(PROBE_FILE);
     } catch (error) {
       return {
         mode: 'file',
         storage: 'unreachable',
+        read: 'unreachable',
+        write: 'unreachable',
         detail: error instanceof Error ? error.message : String(error)
       };
     }
-    return { mode: 'file', storage: 'ok' };
+    return { mode: 'file', storage: 'ok', read: 'ok', write: 'ok' };
   }
+
+  let read: StorageStatus = 'ok';
+  let write: StorageStatus = 'ok';
+  const details: string[] = [];
+
   try {
     await head(PROBE_KEY, { token: BLOB_TOKEN });
-    return { mode: 'blob', storage: 'ok' };
   } catch (error) {
-    if (error instanceof BlobNotFoundError) return { mode: 'blob', storage: 'ok' };
-    const failure = classify(error);
-    return {
-      mode: 'blob',
-      storage: failure === 'suspended' ? 'suspended' : 'unreachable',
-      detail: error instanceof Error ? error.message : String(error)
-    };
+    // A store that has never held the probe file still reads fine, and the
+    // write below is what creates it.
+    if (!(error instanceof BlobNotFoundError)) {
+      read = statusOf(error);
+      details.push(`read: ${describe(error)}`);
+    }
   }
+
+  try {
+    await put(PROBE_KEY, `visualize storage probe ${new Date().toISOString()}`, {
+      access: 'private',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      token: BLOB_TOKEN
+    });
+  } catch (error) {
+    write = statusOf(error);
+    details.push(`write: ${describe(error)}`);
+  }
+
+  const storage = read === 'ok' && write === 'ok' ? 'ok' : read !== 'ok' ? read : write;
+  return {
+    mode: 'blob',
+    storage,
+    read,
+    write,
+    ...(details.length ? { detail: details.join(' · ') } : {})
+  };
 }
 
 export async function appendEvent(event: IncomingEvent): Promise<void> {
