@@ -90,7 +90,9 @@ npm run seed           # embeddings, hashes, LQIP, calibration set
 
 The expanded corpus is CC0 or public-domain photography sourced from Wikimedia Commons; per-image credits are in [scripts/corpus/CREDITS.md](scripts/corpus/CREDITS.md).
 
-Local runtime state lives in `data/users.json` and `data/events.jsonl`; both are gitignored and safe to delete. Hosted deployments cannot write to the serverless disk, so when `BLOB_READ_WRITE_TOKEN` is present each visitor's profile becomes one private Vercel Blob at `users/<uid>.json` and the event log is skipped. The in-app **Reset demo user** rebuilds the profile through calibration either way.
+Local runtime state lives in `data/users.json` and `data/events.jsonl`; both are gitignored and safe to delete. Hosted deployments cannot write to the serverless disk, so when `BLOB_READ_WRITE_TOKEN` is present each visitor's profile becomes one private Vercel Blob at `users/<uid>.json` and the event log is skipped. Writes carry the ETag they read, so two tabs editing one profile cannot silently drop a change — a lost race is retried against the newer record. The in-app **Reset demo user** rebuilds the profile through calibration either way.
+
+If the store refuses service (paused, unreachable, or a lost write after retries) the API answers `503` with `code: storage-suspended | storage-unreachable | storage-conflict` instead of a bare `500`, and `/api/me` reports the same status so the page shows an offline strip rather than treating a returning visitor as new. `GET /api/health` probes the store directly: `{"ok":false,"mode":"blob","storage":"suspended","detail":"…"}`.
 
 ## Verify
 
