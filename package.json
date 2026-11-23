@@ -12,7 +12,8 @@
     "sheet": "node scripts/contact-sheet.mjs",
     "seed": "node scripts/seed.mjs",
     "contract": "node scripts/contract-check.mjs",
-    "replay": "node scripts/replay.mjs"
+    "replay": "node scripts/replay.mjs",
+    "perf": "node scripts/perf-check.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
@@ -25,6 +26,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "puppeteer-core": "^25.18.1",
     "typescript": "^5.9.0"
   }
 }
