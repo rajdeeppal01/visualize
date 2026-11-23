@@ -59,6 +59,8 @@ export interface IncomingEvent {
     | 'hide'
     | 'more_like'
     | 'less_like'
+    | 'follow'
+    | 'unfollow'
     | 'search'
     | 'tune'
     | 'calibrate';
