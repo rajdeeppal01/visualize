@@ -181,8 +181,8 @@ function prepare(events) {
         distinct++;
       }
       const seenBefore = user.seen[event.pinId] ?? 0;
-      // A pin shown again inside the two-hour rest window is a seen rule the
-      // live app broke, whatever the replay thinks.
+      // Folded from the log this pin was already shown, yet the live app served
+      // it again. A lost write to seen[] does that as surely as a ranker bug.
       if (seenBefore && event.ts - seenBefore < 2 * HOUR && event.surface !== 'similar') reshown++;
     }
 
@@ -340,8 +340,9 @@ console.log(
 );
 if (visitReshown) {
   console.log(
-    `  every one of those rest-window breaks came from: ${reshowByVisitor} — a leak is only worth fixing ` +
-      `once you know whose session it lives in.`
+    `  rest-window breaks came from: ${reshowByVisitor}. A seen pin can only come back if seen[] was ` +
+      `missing when the page was ranked, and until the writer lock the local store lost whole records ` +
+      `to any other process writing it. npm run contract pins that shut.`
   );
 }
 

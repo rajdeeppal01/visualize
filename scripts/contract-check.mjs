@@ -79,12 +79,82 @@ function blankUser(uid) {
   };
 }
 
-function readUsers() {
+function readUsersText() {
   try {
-    return JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
-  } catch {
-    return {};
+    return fs.readFileSync(USERS_FILE, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return '';
+    throw error;
   }
+}
+
+function parseUsers(text) {
+  if (text === '') return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    // A file we cannot parse is not a file with no visitors in it.
+    throw new Error('data/users.json is not readable JSON — refusing to write it');
+  }
+}
+
+const USERS_LOCK = path.join(process.cwd(), 'data', 'users.lock');
+const LOCK_WAIT = 4000;
+const LOCK_STALE = 5000;
+const RENAME_TRIES = 8;
+
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const busy = (error) => ['EPERM', 'EACCES', 'EBUSY'].includes(error?.code);
+
+// The same lock the app store takes: one file holds every visitor, so seeding
+// waits for a live write instead of committing over it.
+function withUsersLock(task) {
+  const started = Date.now();
+  for (let attempt = 1; ; attempt++) {
+    try {
+      fs.writeFileSync(USERS_LOCK, String(process.pid), { flag: 'wx' });
+      break;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const held = fs.statSync(USERS_LOCK, { throwIfNoEntry: false });
+      if (held && Date.now() - held.mtimeMs > LOCK_STALE) {
+        fs.rmSync(USERS_LOCK, { force: true });
+        continue;
+      }
+      if (Date.now() - started > LOCK_WAIT) throw new Error('the local user store stayed locked');
+      sleep(attempt * 8 + Math.random() * 12);
+    }
+  }
+  try {
+    return task();
+  } finally {
+    fs.rmSync(USERS_LOCK, { force: true });
+  }
+}
+
+function commitUsers(users) {
+  const temp = USERS_FILE + '.' + process.pid + '.tmp';
+  fs.writeFileSync(temp, JSON.stringify(users));
+  for (let attempt = 1; ; attempt++) {
+    try {
+      fs.renameSync(temp, USERS_FILE);
+      return;
+    } catch (error) {
+      if (!busy(error) || attempt >= RENAME_TRIES) {
+        fs.rmSync(temp, { force: true });
+        throw error;
+      }
+      sleep(attempt * 8 + Math.random() * 12);
+    }
+  }
+}
+
+function mergeUsers(edit) {
+  withUsersLock(() => {
+    const users = parseUsers(readUsersText());
+    edit(users);
+    commitUsers(users);
+  });
 }
 
 let corpus;
@@ -113,9 +183,9 @@ const sameFamily = (a, b) => {
 
 async function seed(patch = {}) {
   const uid = 'contract_' + Math.random().toString(36).slice(2, 10);
-  const users = readUsers();
-  users[uid] = { ...blankUser(uid), ...patch };
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users));
+  await mergeUsers((users) => {
+    users[uid] = { ...blankUser(uid), ...patch };
+  });
   seeded.push(uid);
   return uid;
 }
@@ -660,15 +730,57 @@ async function main() {
     );
   });
 
+  // The rest window only holds if seen[] survives the write. Two processes
+  // touch this file — the dev server and this suite — so each one's write runs
+  // while the other is mid-read-modify-write, and neither may lose a record.
+  await seedCheck('a second process writing the store cannot erase a visitor', async () => {
+    const tag = 'race_' + Math.random().toString(36).slice(2, 8);
+    const visitors = Array.from({ length: 6 }, (_, i) => `${tag}_v${i}`);
+    const outsider = Array.from({ length: 48 }, (_, i) => `${tag}_x${i}`);
+    const pins = Array.from({ length: 10 }, (_, i) => `p-${String(i + 1).padStart(3, '0')}`);
+    seeded.push(...visitors, ...outsider);
+    const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+    const inflight = [];
+    for (let round = 0; round < outsider.length; round++) {
+      // Fire a write at the server, then write the same file here, without
+      // waiting for the server to finish. That overlap is the whole point.
+      for (const uid of visitors) {
+        inflight.push(
+          fetch(BASE + '/api/event', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ uid, type: 'impression', pinId: pins[round % pins.length], surface: 'feed' })
+          })
+        );
+      }
+      mergeUsers((users) => {
+        users[outsider[round]] = { ...blankUser(outsider[round]), seen: { 'p-001': Date.now() } };
+      });
+      await tick();
+    }
+    const responses = await Promise.all(inflight);
+    assert(responses.every((response) => response.ok), 'an impression write was refused by the api');
+
+    const users = parseUsers(readUsersText());
+    const lostSeen = visitors.filter((uid) => Object.keys(users[uid]?.seen ?? {}).length !== pins.length);
+    assert(lostSeen.length === 0, `${lostSeen.length} of ${visitors.length} visitors lost seen entries`);
+    const lostOutsider = outsider.filter((uid) => !users[uid]);
+    assert(
+      lostOutsider.length === 0,
+      `${lostOutsider.length} of ${outsider.length} records written by this process were overwritten`
+    );
+  });
+
   if (FUZZ) await fuzzRound();
 }
 
 await main();
 
 if (LOCAL) {
-  const users = readUsers();
-  for (const uid of seeded) delete users[uid];
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users));
+  await mergeUsers((users) => {
+    for (const uid of seeded) delete users[uid];
+  });
 }
 
 const failed = results.filter((line) => line.startsWith('FAIL')).length;

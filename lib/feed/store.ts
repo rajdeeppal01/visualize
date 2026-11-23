@@ -72,10 +72,14 @@ export interface IncomingEvent {
 }
 
 const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
+const USERS_LOCK = path.join(process.cwd(), 'data', 'users.lock');
 const EVENTS_FILE = path.join(process.cwd(), 'data', 'events.jsonl');
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN?.trim() ?? '';
 const PROBE_KEY = 'health/storage-probe.txt';
-const CAS_RETRIES = 3;
+const CAS_RETRIES = 8;
+const RENAME_RETRIES = 8;
+const LOCK_WAIT = 4000;
+const LOCK_STALE = 5000;
 
 type UsersFile = Record<string, UserRecord>;
 
@@ -85,6 +89,15 @@ function enqueue<T>(task: () => Promise<T>): Promise<T> {
   const run = writeChain.then(task, task);
   writeChain = run.catch(() => undefined);
   return run;
+}
+
+/**
+ * The queue only serialises one process. A live browser and `npm run contract`
+ * touch the same file from different ones, so a retry waits a few milliseconds
+ * instead of colliding again the instant it is ready.
+ */
+function backoff(attempt: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, attempt * 8 + Math.random() * 12));
 }
 
 // Vercel's serverless filesystem is read-only, so hosted deployments keep one
@@ -132,23 +145,114 @@ function storageError(error: unknown, fallback: StorageFailure): StorageError {
   return new StorageError(failure === 'conflict' ? fallback : failure, message, { cause: error });
 }
 
+interface LoadedUser {
+  user: UserRecord | null;
+  /** Only a blob carries one; the file store is guarded by a writer lock. */
+  etag: string | null;
+}
+
 async function readUsers(): Promise<UsersFile> {
+  let text: string;
   try {
-    return JSON.parse(await fs.readFile(USERS_FILE, 'utf8')) as UsersFile;
-  } catch {
-    return {};
+    text = await fs.readFile(USERS_FILE, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw new StorageError('unreachable', `The local user store could not be read: ${String(error)}`, {
+      cause: error
+    });
+  }
+  try {
+    return JSON.parse(text) as UsersFile;
+  } catch (error) {
+    // A file we cannot parse is not a file with no visitors in it.
+    throw new StorageError('unreachable', 'The local user store is not readable JSON.', { cause: error });
   }
 }
 
+const isLocked = (error: unknown) => ['EPERM', 'EACCES', 'EBUSY'].includes((error as NodeJS.ErrnoException).code ?? '');
+
+/**
+ * Writes go through a temporary file so a reader sees either the whole old map
+ * or the whole new one, never a half-written file that parses as nothing.
+ * Windows refuses a rename over a file another process is reading, so the
+ * rename gets retried rather than reported as an outage.
+ */
 async function writeUsers(users: UsersFile): Promise<void> {
-  await fs.mkdir(path.dirname(USERS_FILE), { recursive: true });
-  await fs.writeFile(USERS_FILE, JSON.stringify(users));
+  const temp = `${USERS_FILE}.${process.pid}.tmp`;
+  try {
+    await fs.mkdir(path.dirname(USERS_FILE), { recursive: true });
+    await fs.writeFile(temp, JSON.stringify(users));
+  } catch (error) {
+    throw new StorageError('unreachable', `The local user store could not be written: ${String(error)}`, {
+      cause: error
+    });
+  }
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fs.rename(temp, USERS_FILE);
+      return;
+    } catch (error) {
+      if (isLocked(error) && attempt < RENAME_RETRIES) {
+        await backoff(attempt);
+        continue;
+      }
+      await fs.rm(temp, { force: true }).catch(() => undefined);
+      throw new StorageError('unreachable', `The local user store could not be replaced: ${String(error)}`, {
+        cause: error
+      });
+    }
+  }
 }
 
-interface LoadedUser {
-  user: UserRecord | null;
-  /** Present only when a record was read; lets the write assert it still matches. */
-  etag: string | null;
+/**
+ * Held with an exclusive create, the one filesystem operation every platform
+ * guarantees to be atomic, so the lock works across processes too. Readers
+ * need no lock: a rename swaps the whole file in one step.
+ */
+async function acquireLock(): Promise<void> {
+  const started = Date.now();
+  await fs.mkdir(path.dirname(USERS_LOCK), { recursive: true });
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fs.writeFile(USERS_LOCK, String(process.pid), { flag: 'wx' });
+      return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+        throw new StorageError('unreachable', `The user store lock could not be taken: ${String(error)}`, {
+          cause: error
+        });
+      }
+      // A writer that crashed must not lock the store shut behind it.
+      const held = await fs.stat(USERS_LOCK).catch(() => null);
+      if (held && Date.now() - held.mtimeMs > LOCK_STALE) {
+        await fs.rm(USERS_LOCK, { force: true }).catch(() => undefined);
+        continue;
+      }
+      if (Date.now() - started > LOCK_WAIT) {
+        throw new StorageError('conflict', 'Another writer holds the local user store.');
+      }
+      await backoff(attempt);
+    }
+  }
+}
+
+async function withUsersWrite<T>(task: () => Promise<T>): Promise<T> {
+  await acquireLock();
+  try {
+    return await task();
+  } finally {
+    await fs.rm(USERS_LOCK, { force: true }).catch(() => undefined);
+  }
+}
+
+/**
+ * One file holds every visitor, so a local write keeps the lock across the
+ * whole read-modify-write; otherwise a second writer commits over a record it
+ * never read and that visitor is back to their first visit. On blob each
+ * visitor is its own object and the etag settles the race already.
+ */
+function withStoreWrite<T>(task: () => Promise<T>): Promise<T> {
+  return onBlob ? task() : withUsersWrite(task);
 }
 
 async function loadUser(uid: string): Promise<LoadedUser> {
@@ -250,7 +354,7 @@ export function mutateUser<T>(
   uid: string,
   mutate: (user: UserRecord) => T
 ): Promise<{ user: UserRecord; result: T }> {
-  return enqueue(async () => {
+  const work = async (): Promise<{ user: UserRecord; result: T }> => {
     for (let attempt = 1; ; attempt++) {
       const { user: existing, etag } = await loadUser(uid);
       const user = existing ?? newUser(uid);
@@ -262,24 +366,34 @@ export function mutateUser<T>(
       } catch (error) {
         // Someone wrote in between: start again from their record so their
         // change survives alongside ours.
-        if (error instanceof StorageError && error.failure === 'conflict' && attempt < CAS_RETRIES) continue;
+        if (error instanceof StorageError && error.failure === 'conflict' && attempt < CAS_RETRIES) {
+          await backoff(attempt);
+          continue;
+        }
         throw error;
       }
     }
-  });
+  };
+  return enqueue(() => withStoreWrite(work));
 }
 
 export async function resetUser(uid: string): Promise<void> {
-  await enqueue(() => dropUser(uid));
+  await enqueue(() => withStoreWrite(() => dropUser(uid)));
 }
 
 /** One round trip against the live store, so a suspension is diagnosable without logs. */
 export async function probeStorage(): Promise<{ mode: 'blob' | 'file'; storage: StorageStatus; detail?: string }> {
   if (!onBlob) {
     try {
-      await fs.access(USERS_FILE);
-    } catch {
-      // A fresh checkout has no users file yet; the disk is still writable.
+      // Parsing is the check. A file that exists but cannot be read is not a
+      // healthy store, and a fresh checkout with no file at all still passes.
+      await readUsers();
+    } catch (error) {
+      return {
+        mode: 'file',
+        storage: 'unreachable',
+        detail: error instanceof Error ? error.message : String(error)
+      };
     }
     return { mode: 'file', storage: 'ok' };
   }

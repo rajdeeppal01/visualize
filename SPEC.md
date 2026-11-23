@@ -267,7 +267,7 @@ npm run sheet          # optional: contact sheets for corpus review
 npm run seed           # embeddings, hashes, LQIP, dataset + calibration
 ```
 
-`data/users.json` and `data/events.jsonl` are created at runtime and are safe to delete to reset all demo users.
+`data/users.json` and `data/events.jsonl` are created at runtime and are safe to delete to reset all demo users. Locally every visitor shares the one users file, so a write takes `data/users.lock` for the whole read-modify-write and replaces the file in a single rename; on Blob the same guarantee comes from the ETag each write carries. Seen resting (C7) depends on it — if another process can overwrite a record, the feed re-serves pins from minutes ago — so `npm run contract` runs a second writer against the live app and asserts neither side loses.
 
 ---
 

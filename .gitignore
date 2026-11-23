@@ -4,6 +4,8 @@ out
 *.tsbuildinfo
 public/pins/raw
 data/users.json
+data/users.lock
+data/*.tmp
 data/events.jsonl
 scripts/.tmp
 *.log
