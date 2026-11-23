@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { settle } from '@/lib/api/storage';
 import { appendEvent, mutateUser, type IncomingEvent } from '@/lib/feed/store';
 
 export const dynamic = 'force-dynamic';
@@ -13,21 +14,7 @@ const ALLOWED = new Set<IncomingEvent['type']>([
   'calibrate'
 ]);
 
-export async function POST(request: NextRequest) {
-  let body: IncomingEvent;
-  try {
-    body = (await request.json()) as IncomingEvent;
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
-  }
-
-  if (!body.uid || body.uid.length > 80) {
-    return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
-  }
-  if (!ALLOWED.has(body.type)) {
-    return NextResponse.json({ error: 'Unsupported event type' }, { status: 400 });
-  }
-
+async function recordSeen(body: IncomingEvent): Promise<void> {
   if (body.type === 'impression' && body.pinId) {
     const now = Date.now();
     await mutateUser(body.uid, (user) => {
@@ -55,6 +42,25 @@ export async function POST(request: NextRequest) {
       return null;
     });
   }
+}
+
+export async function POST(request: NextRequest) {
+  let body: IncomingEvent;
+  try {
+    body = (await request.json()) as IncomingEvent;
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
+
+  if (!body.uid || body.uid.length > 80) {
+    return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
+  }
+  if (!ALLOWED.has(body.type)) {
+    return NextResponse.json({ error: 'Unsupported event type' }, { status: 400 });
+  }
+
+  const outcome = await settle(recordSeen(body));
+  if (!outcome.ok) return outcome.response;
 
   await appendEvent(body);
   return NextResponse.json({ ok: true });

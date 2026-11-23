@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUser } from '@/lib/feed/store';
+import { readUser } from '@/lib/feed/store';
 import { similarPins } from '@/lib/feed/rank';
 import { getCreators, toPublicPin } from '@/lib/feed/data';
 
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   if (!uid) return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
   if (!pinId) return NextResponse.json({ error: 'pinId is required' }, { status: 400 });
 
-  const user = await getUser(uid);
+  const { user } = await readUser(uid);
   const result = similarPins(pinId, limit, user);
   if (!result) return NextResponse.json({ error: 'Pin not found' }, { status: 404 });
 

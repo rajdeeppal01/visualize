@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { settle } from '@/lib/api/storage';
 import { getPins } from '@/lib/feed/data';
-import { appendEvent, mutateUser } from '@/lib/feed/store';
+import { appendEvent, mutateUser, type UserRecord } from '@/lib/feed/store';
 import { buildProfile } from '@/lib/feed/rank';
 import type { TopicId } from '@/lib/feed/types';
 
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest) {
   const pins = new Map(getPins().map((pin) => [pin.id, pin]));
   const pin = body.pinId ? pins.get(body.pinId) : undefined;
 
-  const { user } = await mutateUser(uid, (user) => {
+  const apply = (user: UserRecord) => {
     const now = Date.now();
     const markHidden = (key: string) => {
       user.hiddenAt = { ...(user.hiddenAt ?? {}), [key]: now };
@@ -105,8 +106,15 @@ export async function POST(request: NextRequest) {
       user.feedback.push({ pinId: body.pinId, action: action as Exclude<Action, 'follow' | 'unfollow'>, reason: body.reason, ts: now });
       if (user.feedback.length > 300) user.feedback = user.feedback.slice(-300);
     }
-    return null;
-  });
+  };
+
+  const outcome = await settle(
+    mutateUser(uid, (user) => {
+      apply(user);
+      return null;
+    })
+  );
+  if (!outcome.ok) return outcome.response;
 
   await appendEvent({
     uid,
@@ -121,5 +129,5 @@ export async function POST(request: NextRequest) {
     meta: { action, scope: body.scope, creatorId: body.creatorId, reason: body.reason }
   });
 
-  return NextResponse.json({ ok: true, profile: buildProfile(user) });
+  return NextResponse.json({ ok: true, profile: buildProfile(outcome.value.user) });
 }

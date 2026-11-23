@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUser } from '@/lib/feed/store';
+import { readUser } from '@/lib/feed/store';
 import { rankFeed } from '@/lib/feed/rank';
 import { DEFAULT_TUNE, type TuneState } from '@/lib/feed/types';
 import { clamp } from '@/lib/feed/util';
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   const topic = params.get('topic');
   const exclude = (params.get('exclude') ?? '').split(',').filter(Boolean).slice(0, 1200);
 
-  const user = await getUser(uid);
+  const { user } = await readUser(uid);
   user.sessionId = params.get('sid') ?? user.sessionId;
 
   const response = rankFeed({ user, cursor, limit, tune, q, topic, mode, exclude });

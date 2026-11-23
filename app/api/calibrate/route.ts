@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { settle } from '@/lib/api/storage';
 import { getPins, creatorMap } from '@/lib/feed/data';
 import { appendEvent, mutateUser } from '@/lib/feed/store';
 import { buildProfile } from '@/lib/feed/rank';
@@ -17,11 +18,14 @@ export async function POST(request: NextRequest) {
   if (!uid || uid.length > 80) return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
 
   if (body.skip) {
-    const { user } = await mutateUser(uid, (user) => {
-      user.calibrationSkipped = true;
-      return null;
-    });
-    return NextResponse.json({ profile: buildProfile(user) });
+    const outcome = await settle(
+      mutateUser(uid, (user) => {
+        user.calibrationSkipped = true;
+        return null;
+      })
+    );
+    if (!outcome.ok) return outcome.response;
+    return NextResponse.json({ profile: buildProfile(outcome.value.user) });
   }
 
   const pinIds = Array.from(new Set(body.pinIds ?? [])).slice(0, 12);
@@ -32,19 +36,22 @@ export async function POST(request: NextRequest) {
   const pins = new Map(getPins().map((pin) => [pin.id, pin]));
   const creators = creatorMap();
 
-  const { user } = await mutateUser(uid, (user) => {
-    user.calibration = pinIds;
-    user.calibrationSkipped = false;
-    for (const pinId of pinIds) {
-      const pin = pins.get(pinId);
-      if (pin && creators.has(pin.creatorId) && !user.follows.includes(pin.creatorId)) {
-        user.follows.push(pin.creatorId);
+  const outcome = await settle(
+    mutateUser(uid, (user) => {
+      user.calibration = pinIds;
+      user.calibrationSkipped = false;
+      for (const pinId of pinIds) {
+        const pin = pins.get(pinId);
+        if (pin && creators.has(pin.creatorId) && !user.follows.includes(pin.creatorId)) {
+          user.follows.push(pin.creatorId);
+        }
       }
-    }
-    user.follows = user.follows.slice(0, 8);
-    return null;
-  });
+      user.follows = user.follows.slice(0, 8);
+      return null;
+    })
+  );
+  if (!outcome.ok) return outcome.response;
 
   await appendEvent({ uid, type: 'calibrate', meta: { pinIds } });
-  return NextResponse.json({ profile: buildProfile(user) });
+  return NextResponse.json({ profile: buildProfile(outcome.value.user) });
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUser } from '@/lib/feed/store';
+import { readUser } from '@/lib/feed/store';
 import { buildProfile } from '@/lib/feed/rank';
 import { creatorMap, getPins, toPublicPin } from '@/lib/feed/data';
 import type { FeedCreator, FeedItem } from '@/lib/feed/types';
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const uid = (request.nextUrl.searchParams.get('uid') ?? '').trim();
   if (!uid || uid.length > 80) return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
-  const user = await getUser(uid);
+  const { user, storage } = await readUser(uid);
 
   const pins = getPins();
   const pinsById = new Map(pins.map((pin) => [pin.id, pin]));
@@ -36,6 +36,7 @@ export async function GET(request: NextRequest) {
     });
 
   return NextResponse.json({
+    storage,
     profile: buildProfile(user),
     calibrationSkipped: user.calibrationSkipped,
     follows: user.follows,
