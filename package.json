@@ -11,7 +11,8 @@
     "fetch-more": "node scripts/fetch-more-images.mjs",
     "sheet": "node scripts/contact-sheet.mjs",
     "seed": "node scripts/seed.mjs",
-    "contract": "node scripts/contract-check.mjs"
+    "contract": "node scripts/contract-check.mjs",
+    "replay": "node scripts/replay.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

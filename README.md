@@ -101,9 +101,12 @@ npx tsc --noEmit
 npm run build
 npm run dev          # in another shell
 npm run contract     # the ranking rules, asserted against the running app
+npm run replay       # the past week of visits, re-ranked and scored
 ```
 
 `scripts/contract-check.mjs` is the contract as executable text: 21 curated checks over determinism, dedupe, caps, floors, hide expiry, seen resting, half-life decay, pagination overlap, and reason coverage, plus a fuzzer that seeds random visitor profiles and random tune/search/topic requests and asserts the same invariants. Time rules are tested by writing back-dated visitor records into the local store, so no check waits for a clock. `npm run contract -- --fuzz 120` replays a fixed seed; `--fuzz-seed 424242` moves on to a different hundred visitors. Point it at a hosted app with `npm run contract -- --base https://…`; the seed-only checks report SKIP there because hosted state lives in Blob.
+
+`npm run replay` answers the other question: was the page any good? It rebuilds each visitor from the append-only event log with the production reducers, re-ranks the moments the app actually chose a page with the clock set back to that moment, and scores those pages against what the visitor did next. Add `--tune "fresh 0.05:fresh=0.05"` and the same history is ranked under a candidate blend, with deltas. It also prints the sample it is judging, because a harness that flatters a thin log is worse than no harness.
 
 The verified prototype currently returns, for a freshly calibrated demo user on Discover: **40% following · 45% in the fresh band · 10% exploration · 90% semantic reasons · 0 repeated families · contract passing**, with 20 cards on the first page and every loaded card visually unique through infinite scroll.
 
@@ -123,7 +126,7 @@ components/          Header, masonry feed, pin card, modal, calibration, tune dr
 lib/feed/            types, data loading, 96-d embeddings, store, ranker, contract
 data/                pins, creators, calibration set (runtime user state gitignored)
 public/pins/         responsive WebP derivatives + LQIP data
-scripts/             fetch-images, fetch-more-images, contact-sheet, seed, contract-check
+scripts/             fetch-images, fetch-more-images, contact-sheet, seed, contract-check, replay
 docs/                screenshots, algorithm walkthrough, architecture notes
 SPEC.md              feed contract v1 (source of truth)
 ```
@@ -139,7 +142,7 @@ SPEC.md              feed contract v1 (source of truth)
 
 The deterministic ranker and contract tests stay the moat. Next, in order:
 
-1. **Offline replay and evaluation harness** over logged events. Gate changes on contract pass rate, hide rate, repeat rate, calibration convergence, and whether the visit ended well — not time-on-app or a single AUC.
+1. **Offline replay and evaluation harness** — done: `npm run replay` folds the real event log back into visitors, re-ranks the moments the app chose a page, and scores each page against what the visitor did next, so a weight change ships with measurements instead of an opinion. The log is still mostly automated traffic, and the harness says so on every run.
 2. **CLIP semantic channel** behind the existing embedding interface, so style (our 96-d vector) and content (objects/materials) can be blended without rewriting ranking.
 3. **Bot swarm under load** — the random-profile fuzzer in `npm run contract -- --fuzz` is the first version of this and has already found two shipped bugs (scoped views truncating to a stub, an unreachable following floor); the next step is concurrent synthetic sessions against a real store.
 4. **Kafka/Qdrant/microservices only when demand is real** — event volume or learned-model complexity, not architecture envy.

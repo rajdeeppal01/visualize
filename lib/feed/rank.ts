@@ -24,6 +24,20 @@ const FRESH_WINDOW = 72 * HOUR;
 const SESSION_WINDOW = 2 * HOUR;
 const HIDE_TTL = 30 * DAY;
 
+// The blend the feed ships with. It is a value, not a literal, because the
+// offline replay has to be able to rank the same history against a candidate
+// and report which one served the visitor better.
+export const DEFAULT_WEIGHTS = {
+  interest: 0.4,
+  following: 0.14,
+  fresh: 0.02,
+  trend: 0.1,
+  quality: 0.1,
+  surprise: 0.12
+};
+
+export type RankWeights = Partial<typeof DEFAULT_WEIGHTS>;
+
 interface TasteModel {
   vector: number[] | null;
   topicAffinity: Map<string, number>;
@@ -56,6 +70,7 @@ export interface RankOptions {
   mode?: 'discover' | 'following';
   exclude?: string[];
   now?: number;
+  weights?: RankWeights;
 }
 
 function buildTaste(user: UserRecord, pinsById: Map<string, StoredPin>, now = Date.now()): TasteModel {
@@ -287,6 +302,7 @@ export function rankFeed(options: RankOptions): FeedResponse {
   } = options;
 
   const now = options.now ?? Date.now();
+  const w = { ...DEFAULT_WEIGHTS, ...(options.weights ?? {}) };
   const allPins = getPins();
   const creators = getCreators();
   const creatorById = new Map(creators.map((c) => [c.id, c]));
@@ -389,12 +405,12 @@ export function rankFeed(options: RankOptions): FeedResponse {
     // and the score spread at the top is narrow, so a weight of 0.05 or more
     // makes recency the real selector and the page a newest-first list.
     let score =
-      0.4 * tune.interest * sim +
-      0.14 * tune.following * (follow ? 1 : 0) +
-      0.02 * tune.fresh * freshness +
-      0.1 * trend +
-      0.1 * quality +
-      0.12 * tune.surprise * surprise;
+      w.interest * tune.interest * sim +
+      w.following * tune.following * (follow ? 1 : 0) +
+      w.fresh * tune.fresh * freshness +
+      w.trend * trend +
+      w.quality * quality +
+      w.surprise * tune.surprise * surprise;
 
     if (seen24 && !tune.includeSeen) score *= 0.15;
     if (pin.image.family && oldestByFamily.get(pin.image.family) !== pin.id) score -= 0.06;

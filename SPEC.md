@@ -237,6 +237,8 @@ Errors: `400` invalid input, `404` unknown pin, `500` with `{ error }`. No silen
 
 Ship nothing that lifts saves while failing two guardrails. That trade is the thing this product exists to refuse.
 
+`npm run replay` (`scripts/replay.mjs`) measures those numbers offline instead of arguing about them. It folds `data/events.jsonl` back into visitors with the same reducers the API uses (`lib/feed/state.ts`), re-ranks the moments the app actually chose a page with the clock set to that moment, and scores each page against what the visitor did next within seven days: engagement rate, regret rate (a pin they later hid or downvoted), where the pins they engaged with landed, the contract pass rate, and pages before versus after calibration. `--tune "name:fresh=0.05"` ranks the same history under a candidate blend and prints the deltas, so a weight change arrives with evidence attached. The harness reports its own sample size and refuses to be a gate when the log is mostly automated traffic.
+
 ---
 
 ## 7. Prototype scope
