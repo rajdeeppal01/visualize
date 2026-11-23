@@ -22,7 +22,17 @@ type Tab = 'discover' | 'following';
 const PAGE_SIZE = 20;
 const MORE_SIZE = 18;
 
+type StorageCode = 'suspended' | 'unreachable';
+
+const REFUSED_CODES: Record<string, StorageCode | null> = {
+  'storage-suspended': 'suspended',
+  'storage-unreachable': 'unreachable',
+  // A conflict means the store answered; only the one write was lost.
+  'storage-conflict': null
+};
+
 interface MeResponse {
+  storage?: 'ok' | StorageCode;
   profile?: ProfileSummary;
   calibrationSkipped?: boolean;
   follows?: string[];
@@ -127,6 +137,14 @@ export default function Home() {
   const [calibrationOpen, setCalibrationOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
+  const [storageDown, setStorageDown] = useState<StorageCode | null>(null);
+  const storageDownRef = useRef<StorageCode | null>(null);
+  const markStorage = useCallback((code: StorageCode | null) => {
+    if (storageDownRef.current === code) return;
+    storageDownRef.current = code;
+    setStorageDown(code);
+  }, []);
+
   const [peek, setPeek] = useState<FeedItem | null>(null);
   const [dotOpen, setDotOpen] = useState(false);
   const [dotMuted, setDotMuted] = useState(false);
@@ -147,6 +165,7 @@ export default function Home() {
       const response = await fetch(`/api/me?uid=${encodeURIComponent(uid)}`, { cache: 'no-store' });
       if (!response.ok) return;
       const data = (await response.json()) as MeResponse;
+      markStorage(data.storage && data.storage !== 'ok' ? data.storage : null);
       if (data.profile) setProfile(data.profile);
       if (data.follows) setFollows(new Set(data.follows));
       if (data.savedPinIds) setSavedIds(new Set(data.savedPinIds));
@@ -155,7 +174,7 @@ export default function Home() {
     } catch {
       // A failed hydration leaves the optimistic state in place.
     }
-  }, []);
+  }, [markStorage]);
 
   // Boot: stable anonymous identity, then hydrate taste state.
   useEffect(() => {
@@ -181,6 +200,9 @@ export default function Home() {
       .then((response) => (response.ok ? (response.json() as Promise<MeResponse>) : null))
       .then((data) => {
         if (cancelled || !data?.profile) return;
+        // A paused store makes a returning visitor look brand new, and nothing
+        // they pick would be saved. Better a quiet feed than a fake onboarding.
+        if (data.storage && data.storage !== 'ok') return;
         if (!data.profile.calibrated && !data.calibrationSkipped) setCalibrationOpen(true);
       })
       .catch(() => undefined);
@@ -379,7 +401,13 @@ export default function Home() {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ uid, ...body })
         });
-        if (!response.ok) return null;
+        if (!response.ok) {
+          const detail = (await response.json().catch(() => null)) as { code?: string } | null;
+          const refused = detail?.code ? REFUSED_CODES[detail.code] : undefined;
+          if (refused !== undefined) markStorage(refused);
+          return null;
+        }
+        markStorage(null);
         const data = (await response.json()) as { profile?: ProfileSummary };
         if (data.profile) setProfile(data.profile);
         return data.profile ?? null;
@@ -387,7 +415,7 @@ export default function Home() {
         return null;
       }
     },
-    []
+    [markStorage]
   );
 
   const toggleSave = useCallback(
@@ -408,7 +436,13 @@ export default function Home() {
             else revert.delete(item.pin.id);
             return revert;
           });
-          pushToast('That change did not stick — try again');
+          // Drop the optimistic "Saved" toast; leaving both up reads as a lie.
+          setToasts([]);
+          pushToast(
+            storageDownRef.current
+              ? 'Storage is offline on the server — this change could not be saved'
+              : 'That change did not stick — try again'
+          );
         }
       });
     },
@@ -668,6 +702,19 @@ export default function Home() {
             <span>{error}</span>
             <button type="button" className="btn btn-secondary" onClick={() => setReloadKey((key) => key + 1)}>
               <RefreshIcon size={15} /> Retry
+            </button>
+          </div>
+        )}
+
+        {storageDown && (
+          <div className="feed-error is-storage" role="status">
+            <span>
+              {storageDown === 'suspended'
+                ? 'Storage is paused by the host, so saves, hides and follows cannot be written. The feed still ranks and reads.'
+                : 'Storage cannot be reached right now, so changes are not being written. The feed still ranks and reads.'}
+            </span>
+            <button type="button" className="btn btn-secondary" onClick={() => void refreshMe()}>
+              <RefreshIcon size={15} /> Check again
             </button>
           </div>
         )}

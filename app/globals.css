@@ -1146,6 +1146,12 @@ img {
   color: var(--accent-deep);
 }
 
+.feed-error.is-storage {
+  border-color: var(--line-strong);
+  background: var(--surface-strong);
+  color: var(--muted);
+}
+
 .empty-state {
   max-width: 580px;
   margin: 34px auto 10px;
