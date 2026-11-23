@@ -24,7 +24,7 @@ Evaluated per rendered page of **20 cards** in the prototype (scaled proportiona
 |---|-----------|---------|-------------|
 | C1 | No visual duplicates | Two pins never co-occur on a page when they share an `imageFamily`, or when dHash Hamming distance ≤ 6 **and** embedding cosine ≥ 0.98; a pin never repeats within a scroll session, and pagination also excludes duplicates of already-rendered pins | Hard filter during selection |
 | C2 | Following floor | ≥ 15% (≥ 3/20) from followed creators, when the user follows ≥ 3 creators | Quota repair |
-| C3 | Freshness floor | ≥ 10% (≥ 2/20) published within 72h | Quota repair |
+| C3 | Freshness floor | ≥ 10% (≥ 2/20) from the fresh band: the newest 72h of the library's own publishing timeline, widened to the newest tenth of the corpus span when the library publishes slower than that (§4.2) | Quota repair |
 | C4 | Creator cap | ≤ 2 pins per creator per page | Hard cap during selection |
 | C5 | Topic cap | ≤ 30% (≤ 6/20) per topic per page | Hard cap during selection |
 | C6 | Exploration floor | ≥ 8% (≥ 2/20) outside the user's top-3 interest clusters | Quota repair |
@@ -35,7 +35,9 @@ Evaluated per rendered page of **20 cards** in the prototype (scaled proportiona
 
 C1–C8 are non-negotiable. C9 may degrade to fallback reasons only if the page would otherwise be under-filled. C10 applies when ads exist.
 
-**Measurable page-level outputs** returned by the API: `contract.followPct`, `freshPct`, `maxPerCreator`, `maxTopicPct`, `explorationPct`, `semanticPct`, `duplicatesOnPage`, plus `pass`, `scoped`, and explanatory `notes`. The UI renders a compact "feed notes" strip and a full contract card from this object so the contract is visible, not implied. Floors are best-effort on scoped views (`scoped=true`); caps, dedupe, and reason coverage still hold.
+These invariants are executable, not aspirational: `npm run contract` (`scripts/contract-check.mjs`) drives a running app and asserts every rule above, seeding back-dated visitor records so the time-based ones — hide expiry, seen resting, the twenty-one day half-life — never have to wait for a clock.
+
+**Measurable page-level outputs** returned by the API: `contract.followPct`, `freshPct`, `maxPerCreator`, `maxTopicPct`, `explorationPct`, `semanticPct`, `duplicatesOnPage`, plus `pass`, `scoped`, and explanatory `notes`. The UI renders a compact "feed notes" strip and a full contract card from this object so the contract is visible, not implied. Floors are best-effort on scoped views (`scoped=true`); caps, dedupe, and reason coverage still hold. A floor the candidate pool cannot fill is waived out loud — `notes` names it and gives the candidate count — because a silent waiver is how a dead rule survives a release.
 
 ---
 
@@ -112,7 +114,7 @@ The prototype scores the full in-scope pool (631 pins, brute-force cosine) and a
 | Interest | ~35% | Top cosine similarity to taste vector, topic-affinity weighted |
 | Visual neighbors | ~12% | Nearest neighbors of the 2 most recent saves |
 | Following | ~15% | Recent pins from followed creators |
-| Fresh | ~12% | Published < 72h, excluding hidden topics |
+| Fresh | ~12% | Inside the fresh band (§4.2), excluding hidden topics |
 | Trending | ~10% | High save velocity per 1k views |
 | Editorial | ~6% | Human-curated picks |
 | Exploration | ~10% | Weighted sample from underrepresented clusters |
@@ -126,7 +128,7 @@ Score in `[0,1]`, then apply multiplicative and additive penalties:
 ```
 score = 0.40 * tune.interest  * interestSim
       + 0.14 * tune.following * follow
-      + 0.14 * tune.fresh     * freshness
+      + 0.02 * tune.fresh     * freshness
       + 0.10 * trendVelocity
       + 0.10 * qualityPrior
       + 0.12 * tune.surprise  * surprise
@@ -138,7 +140,7 @@ score = clamp(score, 0, 1)
 
 - `interestSim`: cosine(tasteVector, pin.embedding), clamped to `[0,1]`.
 - `follow`: 1 for followed creators.
-- `freshness`: linear decay over a 72h window.
+- `freshness`: linear decay across the fresh band. The band is `max(72h, 0.1 × corpusSpan)` measured backwards from the newest pin in the library (`freshClock = min(now, newestPublished)`), so a library that pauses publishing keeps a live fresh band instead of a permanently empty one. The weight is a nudge on purpose: the band holds a fifth of the prototype corpus and the score spread at the top of a page is narrow, so at 0.07 a calibrated page took 17 of 20 slots from the band. At 0.02 it takes 9, and the freshness floor still guarantees the rest.
 - `trendVelocity`: saves/views normalized against the best save rate on the page.
 - `qualityPrior`: editorial flag or save-rate heuristic.
 - `surprise`: inverse topic affinity, with a deterministic per-pin jitter.

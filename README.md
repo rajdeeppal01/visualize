@@ -99,9 +99,13 @@ If the store refuses service (paused, unreachable, or a lost write after retries
 ```bash
 npx tsc --noEmit
 npm run build
+npm run dev          # in another shell
+npm run contract     # the ranking rules, asserted against the running app
 ```
 
-The verified prototype currently returns, for a freshly calibrated demo user on Discover: **35% following · 100% fresh · 0 repeated families · 85% semantic reasons · contract passing**, with 20 cards on the first page and every loaded card visually unique through infinite scroll.
+`scripts/contract-check.mjs` is the contract as executable text: determinism, dedupe, caps, floors, hide expiry, seen resting, half-life decay, pagination overlap, and reason coverage. Time rules are tested by writing back-dated visitor records into the local store, so no check waits for a clock. Point it at a hosted app with `npm run contract -- --base https://…`; the seed-only checks report SKIP there because hosted state lives in Blob.
+
+The verified prototype currently returns, for a freshly calibrated demo user on Discover: **40% following · 45% in the fresh band · 10% exploration · 90% semantic reasons · 0 repeated families · contract passing**, with 20 cards on the first page and every loaded card visually unique through infinite scroll.
 
 API checks:
 
@@ -119,7 +123,7 @@ components/          Header, masonry feed, pin card, modal, calibration, tune dr
 lib/feed/            types, data loading, 96-d embeddings, store, ranker, contract
 data/                pins, creators, calibration set (runtime user state gitignored)
 public/pins/         responsive WebP derivatives + LQIP data
-scripts/             fetch-images, fetch-more-images, contact-sheet, seed, fetch-fonts
+scripts/             fetch-images, fetch-more-images, contact-sheet, seed, contract-check
 docs/                screenshots, algorithm walkthrough, architecture notes
 SPEC.md              feed contract v1 (source of truth)
 ```

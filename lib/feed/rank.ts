@@ -58,8 +58,7 @@ export interface RankOptions {
   now?: number;
 }
 
-function buildTaste(user: UserRecord, pinsById: Map<string, StoredPin>): TasteModel {
-  const now = Date.now();
+function buildTaste(user: UserRecord, pinsById: Map<string, StoredPin>, now = Date.now()): TasteModel {
   const weights = new Map<string, number>();
   const add = (pinId: string, weight: number) => {
     if (!pinsById.has(pinId) || weight <= 0) return;
@@ -234,9 +233,13 @@ function computeContract(
     }
     if (opts.freshAvailable >= freshFloor && freshCount < freshFloor) {
       notes.push(`Fresh floor ${freshCount}/${freshFloor}`);
+    } else if (freshFloor > opts.freshAvailable) {
+      notes.push(`Fresh floor waived: ${opts.freshAvailable} candidates in the band`);
     }
     if (opts.exploreAvailable >= exploreFloor && exploreCount < exploreFloor) {
       notes.push(`Exploration floor ${exploreCount}/${exploreFloor}`);
+    } else if (exploreFloor > opts.exploreAvailable) {
+      notes.push(`Exploration floor waived: ${opts.exploreAvailable} candidates`);
     }
     if (semanticRatio < 0.6) notes.push(`Semantic reasons ${Math.round(semanticRatio * 100)}%`);
   }
@@ -281,7 +284,18 @@ export function rankFeed(options: RankOptions): FeedResponse {
   const creators = getCreators();
   const creatorById = new Map(creators.map((c) => [c.id, c]));
   const pinsById = new Map(allPins.map((p) => [p.id, p]));
-  const taste = buildTaste(user, pinsById);
+  // A library that stops publishing cannot hold a rolling seventy-two hour
+  // window against the wall clock, so the fresh band is measured from the
+  // newest publication and widens with the corpus's own timeline.
+  let newest = allPins[0]?.createdAt ?? now;
+  let oldest = newest;
+  for (const pin of allPins) {
+    if (pin.createdAt > newest) newest = pin.createdAt;
+    if (pin.createdAt < oldest) oldest = pin.createdAt;
+  }
+  const freshWindow = Math.max(FRESH_WINDOW, (newest - oldest) * 0.1);
+  const freshClock = Math.min(now, newest);
+  const taste = buildTaste(user, pinsById, now);
   const calibration = new Set(getCalibrationIds());
   const followed = new Set(user.follows);
   const scopedIntent = Boolean(q || topic || mode === 'following');
@@ -349,10 +363,10 @@ export function rankFeed(options: RankOptions): FeedResponse {
     if (!creator) continue;
     const sim = taste.vector ? (tasteSims.get(pin.id) ?? 0) : 0;
     const seedSim = seedSims.get(pin.id) ?? 0;
-    const age = now - pin.createdAt;
+    const age = Math.max(0, freshClock - pin.createdAt);
     const follow = followed.has(pin.creatorId);
-    const fresh = age <= FRESH_WINDOW;
-    const freshness = clamp(1 - age / FRESH_WINDOW, 0, 1);
+    const fresh = age <= freshWindow;
+    const freshness = clamp(1 - age / freshWindow, 0, 1);
     const saveRate = pin.stats.saves / Math.max(1, pin.stats.views);
     const trend = clamp(saveRate / Math.max(maxSaveRate, 1e-6), 0, 1);
     const quality = pin.editorial ? 1 : clamp(0.3 + (saveRate / Math.max(maxSaveRate, 1e-6)) * 0.7, 0, 1);
@@ -364,10 +378,13 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
     if (seenRecent && !tune.includeSeen && !scopedIntent) continue;
 
+    // Freshness is a nudge, not a driver: the band holds a fifth of the library
+    // and the score spread at the top is narrow, so a weight of 0.05 or more
+    // makes recency the real selector and the page a newest-first list.
     let score =
       0.4 * tune.interest * sim +
       0.14 * tune.following * (follow ? 1 : 0) +
-      0.14 * tune.fresh * freshness +
+      0.02 * tune.fresh * freshness +
       0.1 * trend +
       0.1 * quality +
       0.12 * tune.surprise * surprise;

@@ -56,7 +56,7 @@ Each candidate gets a score from 0 to 1:
 score =
   0.40 × interest slider × visual similarity to your taste
 + 0.14 × following slider × (from a maker you follow)
-+ 0.14 × fresh slider × freshness (linear over 72 hours)
++ 0.02 × fresh slider × freshness (linear over the fresh band)
 + 0.10 × save rate relative to the best pin in scope
 + 0.10 × editorial quality
 + 0.12 × surprise slider × novelty
@@ -66,7 +66,7 @@ A few details matter more than the exact numbers:
 
 - **Visual similarity carries the most weight.** This is a taste-first feed, not a recency feed.
 - **Following is a bonus, not a filter,** in Discover. Your followed makers get lifted, but the page still reaches outside them.
-- **Freshness decays over 72 hours.** A great pin from six months ago can still appear, just without the freshness lift.
+- **Freshness decays across the fresh band:** seventy-two hours, widened to the newest tenth of the library's own publishing timeline when the corpus arrives slower than that. The weight is deliberately tiny — the band holds a fifth of the corpus, and at 0.07 a calibrated page took 17 of its 20 slots from that band. At 0.02 it takes 9, and the fresh floor guarantees the rest. A great pin from six months ago can still appear, just without the lift.
 - **Novelty rewards topics you have not spent much signal on,** with a small deterministic jitter so the same page does not always order ties identically.
 - **Seen recently?** In Discover, pins seen in the last 2 hours are removed unless you turn on "Include seen." Pins seen in the last 24 hours get their score multiplied by 0.15 rather than removed.
 - **Duplicate family?** The first pin from a visual family gets a small penalty for every later sibling, so the family's best representative tends to win.
@@ -78,7 +78,7 @@ The sliders change these multipliers. They cannot change the rules in the next s
 Sorting by score alone produces a page that is repetitive, over-concentrated, and easy to game. So Visualize assembles the page in passes:
 
 1. **Following floor.** If you follow at least three makers, at least 15% of the page comes from them (3 of 20).
-2. **Fresh floor.** At least 10% of the page is from the last 72 hours (2 of 20).
+2. **Fresh floor.** At least 10% of the page comes from the fresh band (2 of 20). If the band holds fewer candidates than the floor, the floor is waived and the contract says so.
 3. **Exploration floor.** At least 8% is deliberately outside your usual topics (2 of 20).
 4. **Fill by score.** The remaining slots go to the best candidates that still fit.
 
