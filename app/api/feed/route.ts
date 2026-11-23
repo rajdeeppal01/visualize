@@ -36,9 +36,15 @@ export async function GET(request: NextRequest) {
   const topic = params.get('topic');
   const exclude = (params.get('exclude') ?? '').split(',').filter(Boolean).slice(0, 1200);
 
+  // SPEC §6 puts a 250ms server-side budget on this call, so the route reports
+  // its own time instead of leaving the suite to guess it from a round trip.
+  // Read and rank together, because both are the feed's work.
+  const started = performance.now();
   const { user } = await readUser(uid);
   user.sessionId = params.get('sid') ?? user.sessionId;
 
   const response = rankFeed({ user, cursor, limit, tune, q, topic, mode, exclude });
-  return NextResponse.json(response, { headers: { 'cache-control': 'no-store' } });
+  return NextResponse.json(response, {
+    headers: { 'cache-control': 'no-store', 'server-timing': `feed;dur=${(performance.now() - started).toFixed(1)}` }
+  });
 }
