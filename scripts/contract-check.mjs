@@ -43,8 +43,10 @@ const check = async (name, fn, needsSeed = false) => {
     return;
   }
   try {
-    await fn();
-    results.push('PASS ' + name);
+    // A check may return a sentence of its own measurements, so a health number
+    // is reported on the run that passed, not only on the one that failed.
+    const note = await fn();
+    results.push('PASS ' + name + (typeof note === 'string' ? ' — ' + note : ''));
   } catch (error) {
     results.push('FAIL ' + name + ' — ' + String(error).slice(0, 220));
   }
@@ -190,14 +192,27 @@ async function seed(patch = {}) {
   return uid;
 }
 
+// Every feed response carries the route's own clock, so the latency budget is
+// measured from all of them rather than from a round trip that includes this
+// script waiting for the network.
+const timings = [];
+
 async function feed(uid, params = {}) {
   const search = new URLSearchParams({ uid, limit: '24', ...params });
   const response = await fetch(BASE + '/api/feed?' + search.toString(), { cache: 'no-store' });
   assert(response.ok, 'feed HTTP ' + response.status);
+  const reported = /dur=([\d.]+)/.exec(response.headers.get('server-timing') ?? '');
+  if (reported) timings.push(Number.parseFloat(reported[1]));
   const data = await response.json();
   assert(data.items, 'feed returned no items');
   return data;
 }
+
+const percentile = (values, fraction) => {
+  if (!values.length) return NaN;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(fraction * (sorted.length - 1)))];
+};
 
 const ids = (page) => page.items.map((item) => item.pin.id);
 
@@ -772,7 +787,88 @@ async function main() {
     );
   });
 
+  // Roadmap item 3: the fuzzer gives each visitor its own turn, so nothing yet
+  // proved the app holds up when a whole room of them arrives at once — which is
+  // the exact failure that lost 99 seen entries from the live log.
+  //
+  // Both halves of this check were proved against the failure they claim to
+  // catch. Erasing one session's saved pin from the store before the assertions
+  // turns it red with "1 of 24 sessions lost their saves", and running the whole
+  // suite with the writer lock bypassed in store.ts did worse than fail a check:
+  // two processes renaming the same file without excluding each other made
+  // Windows degrade the replace into a non-truncating copy, and 66 bytes of an
+  // older document stayed glued to the end of a shorter one. The store then
+  // refused to be read rather than pretending to be empty — the corrupt-file
+  // rule in store.ts is what made that loud instead of silent.
+  await seedCheck('concurrent sessions keep the contract and their own writes', async () => {
+    const SESSIONS = 24;
+    const REST = 10;
+    const tag = 'swarm_' + Math.random().toString(36).slice(2, 8);
+    const visitors = Array.from({ length: SESSIONS }, (_, index) => `${tag}_v${index}`);
+    seeded.push(...visitors);
+
+    const post = (route, body) =>
+      fetch(BASE + route, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+    let pages = 0;
+    const broken = [];
+    const session = async (uid, index) => {
+      const sid = `${tag}_s${index}`;
+      const judge = (page) => {
+        pages++;
+        const list = ids(page);
+        if (!page.meta.contract.pass) broken.push(`${uid} served a page that failed its own contract`);
+        if (new Set(list).size !== list.length) broken.push(`${uid} got the same pin twice on one page`);
+        return list;
+      };
+
+      const first = judge(await feed(uid, { sid }));
+      // A real visitor fires these in a burst, not one at a time.
+      await Promise.all(first.slice(0, REST).map((pinId) => post('/api/event', { uid, type: 'impression', pinId, surface: 'feed' })));
+      await post('/api/feedback', { uid, action: 'save', pinId: first[1] });
+      const second = judge(await feed(uid, { sid }));
+      await post('/api/feedback', { uid, action: 'hide', pinId: second[0], scope: 'pin' });
+      const third = judge(await feed(uid, { sid }));
+      if (third.includes(second[0])) broken.push(`${uid} was served a pin they had just hidden`);
+      return { uid, saved: first[1], hidden: second[0], seen: first.slice(0, REST) };
+    };
+
+    const outcomes = await Promise.all(visitors.map(session));
+    assert(broken.length === 0, broken.slice(0, 3).join(' | '));
+
+    // Every write above went through the lock a live browser holds too, so the
+    // question is not whether one visitor was served but whether any record won.
+    const users = parseUsers(readUsersText());
+    const lost = (label, missing) => {
+      assert(missing.length === 0, `${missing.length} of ${SESSIONS} sessions lost their ${label}`);
+    };
+    lost('saves', outcomes.filter((o) => !(users[o.uid]?.saves ?? []).some((save) => save.pinId === o.saved)));
+    lost('hides', outcomes.filter((o) => !(users[o.uid]?.hiddenPins ?? []).includes(o.hidden)));
+    lost(
+      'seen entries',
+      outcomes.filter((o) => o.seen.some((pinId) => !users[o.uid]?.seen?.[pinId]))
+    );
+    return `${SESSIONS} sessions, ${pages} pages, ${outcomes.length * (REST + 2)} writes, no lost records`;
+  });
+
   if (FUZZ) await fuzzRound();
+
+  // SPEC §6 makes these numbers a precondition for running an experiment, so
+  // they are measured across the whole suite instead of asserted in prose. The
+  // route's own clock is what is timed, not this script's round trip.
+  await check('server-side feed latency stays inside the 250ms budget', async () => {
+    assert(timings.length >= 40, `only ${timings.length} timed feed responses to judge`);
+    const median = percentile(timings, 0.5);
+    assert(median < 250, `median ${median.toFixed(1)}ms is over the 250ms budget`);
+    return (
+      `${timings.length} pages ranked, median ${median.toFixed(1)}ms, p75 ${percentile(timings, 0.75).toFixed(1)}ms, ` +
+      `p95 ${percentile(timings, 0.95).toFixed(1)}ms, slowest ${Math.max(...timings).toFixed(1)}ms`
+    );
+  });
 }
 
 await main();

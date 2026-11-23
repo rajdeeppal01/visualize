@@ -233,7 +233,7 @@ Errors: `400` invalid input, `404` unknown pin, `500` with `{ error }`. No silen
 
 **Primary:** save rate per impression, pin open (close-up) rate, save-through from open, 7-day return rate.
 **Guardrails (block launches, not just dashboards):** hide rate, fast-skip rate (<300ms), repeat-exposure rate, creator concentration, topic entropy, page contract failures, session satisfaction (in-product pulse). Creator concentration is measured as the share of a page coming from distinct makers, not as a Gini: a page where every maker has hit the two-per-creator cap scores 0.00 on a Gini, identical to a page with one maker per slot, so the Gini cannot see the domination this rail exists to catch. Topic entropy is normalised against the length of the page, not against the number of topics on it — divided by log(topic count), a page of two evenly split topics would read as perfectly mixed.
-**Health checks before each experiment:** contract pass rate = 100%, median feed latency < 250ms server-side, LCP < 2.5s at p75, layout shift from image loading = 0.
+**Health checks before each experiment:** contract pass rate = 100%, median feed latency < 250ms server-side, LCP < 2.5s at p75, layout shift from image loading = 0. The first two are asserted by `npm run contract` on every run: `/api/feed` reports its own duration in a `Server-Timing` header, the suite collects it across every request it makes, and the run fails if the median breaks the budget or if any concurrently served page fails its own contract. LCP and layout shift are browser measurements and stay manual until the UI harness reports them.
 
 Ship nothing that lifts saves while failing two guardrails. That trade is the thing this product exists to refuse.
 
