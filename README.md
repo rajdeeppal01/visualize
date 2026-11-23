@@ -44,7 +44,7 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 - **A wordmark, then the work**: the first screen is just the Visualize wordmark, centered and quiet. Scrolling or swiping brings the visual feed into view — no hero card, no marketing copy, no call to action.
 - **Visuals first**: one scroll below the wordmark is the grid, with the header and topic chips as the only chrome above the images. The page copy and live contract ledger wait behind a quiet info button, so nothing stands between you and the art until you ask for it.
 - **Light and dark, remembered**: a header toggle flips the whole interface in place. The first visit follows your system preference, the choice is kept locally, and the theme is applied before first paint so reloads do not flash.
-- **Dot, on-device**: a small period with opinions sits in the corner, quips about hovered pins while pages load, and takes questions about any pin — "why this?", "how was it shot?", "where is this?", "what works?" — from the same ask box inside every pin overlay. Answers are composed locally from embedding-derived visual facts and the ranker's stated reason; locations are offered as hunches, and one tap sends Dot to sleep.
+- **Dot, on-device**: a small period with opinions rides the right edge of every pin. Expand it and it becomes a chat sheet that answers "why this?", "how was it shot?", "where is this?", "what works?", "who made it?" — or anything you type. In the feed it waits in the corner, quipping about hovered pins while pages load. Answers are composed locally from embedding-derived visual facts and the ranker's stated reason; locations are offered as hunches, and one tap sends Dot to sleep.
 
 ## How it works, in one breath
 
@@ -57,6 +57,10 @@ Every pin becomes a 96-number fingerprint of colour, light, and composition. Vis
 | Pin detail | Mobile |
 |---|---|
 | ![Pin modal](docs/screenshots/desktop-modal.png) | ![Mobile feed](docs/screenshots/mobile-feed.png) |
+
+| Dot on the pin | Dot on a phone |
+|---|---|
+| ![Dot chat sheet](docs/screenshots/desktop-dot.png) | ![Dot sheet on mobile](docs/screenshots/mobile-dot.png) |
 
 Reasons, copy, and controls are on demand. The info button beside the topics opens the explanation and the live page ledger; the pin menu holds more like this, hide pin, hide creator, and hide topic (a bottom sheet on mobile).
 

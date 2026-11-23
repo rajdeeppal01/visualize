@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { FeedCreator, FeedItem, Pin, ProfileSummary } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
 import { ArrowDownIcon, BookmarkIcon, CheckIcon, CloseIcon, LinkIcon, MoreIcon } from './icons';
-import PinAgent from './PinAgent';
+import DotChat from './DotChat';
+import DotFace from './DotFace';
 
 interface SimilarItem {
   pin: Pin;
@@ -45,6 +46,7 @@ export default function PinModal({
   const [similar, setSimilar] = useState<SimilarItem[]>([]);
   const [similarLoading, setSimilarLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dotOpen, setDotOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -53,15 +55,22 @@ export default function PinModal({
     closeRef.current?.focus();
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = previous;
-      window.removeEventListener('keydown', onKey);
     };
-  }, [onClose]);
+  }, []);
+
+  // Escape unwinds one layer at a time: the Dot sheet, then the menu, then the pin.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (dotOpen) setDotOpen(false);
+      else if (menuOpen) setMenuOpen(false);
+      else onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dotOpen, menuOpen, onClose]);
 
   // The overlay is the scroller now, so it must reset when a related pin replaces this one.
   useEffect(() => {
@@ -270,8 +279,6 @@ export default function PinModal({
             </button>
           </div>
 
-          <PinAgent item={item} profile={profile} />
-
           <section className="similar" aria-label="Related pins">
             <h2 className="similar-title">More like this</h2>
             <div className="similar-grid">
@@ -297,6 +304,39 @@ export default function PinModal({
             </div>
           </section>
         </div>
+
+        {dotOpen ? (
+          <section className="modal-dot-panel" id="modal-dot-panel" aria-label={`Dot on ${item.pin.title}`}>
+            <header className="modal-dot-head">
+              <DotFace size={30} mood="idle" delay="0.4s" />
+              <div className="modal-dot-copy">
+                <strong>dot</strong>
+                <span>about “{item.pin.title}”</span>
+              </div>
+              <button
+                type="button"
+                className="icon-btn bordered"
+                onClick={() => setDotOpen(false)}
+                aria-label="Close Dot"
+              >
+                <CloseIcon size={15} />
+              </button>
+            </header>
+            <DotChat item={item} profile={profile} variant="sheet" />
+          </section>
+        ) : (
+          <button
+            type="button"
+            className="modal-dot-btn"
+            aria-expanded={false}
+            aria-controls="modal-dot-panel"
+            aria-label={`Ask Dot about ${item.pin.title}`}
+            onClick={() => setDotOpen(true)}
+          >
+            <DotFace size={40} mood="idle" delay="1.9s" />
+            <span>ask dot</span>
+          </button>
+        )}
       </div>
     </div>
   );

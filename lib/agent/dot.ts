@@ -158,7 +158,7 @@ function compositionAnswer(item: FeedItem): string {
 }
 
 function similarAnswer(item: FeedItem): string {
-  return `The lookalikes are the grid right under this card — visual neighbours first, same topic second. Open one and ask me again; I'll keep up.`;
+  return `The lookalikes are grouped right after this pin — visual neighbours first, same topic second. Open one and ask me again; I'll keep up.`;
 }
 
 function triviaAnswer(item: FeedItem): string {
