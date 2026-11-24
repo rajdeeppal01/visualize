@@ -250,7 +250,7 @@ Its final table turns the guardrails into the launch rule above: each blend is s
 | Embeddings | Real 96-d visual signature computed with sharp | CLIP/DINOv2 via batch worker |
 | Retrieval | Brute-force cosine over ~600 pins | HNSW index (pgvector/Qdrant), sharded |
 | Ranking | Two-stage, weighted blend, MMR, hard invariants | Trained multi-head ranker + constrained optimizer |
-| Storage | JSON snapshot + append-only event log | Postgres + Kafka (or Kinesis) + feature store |
+| Storage | JSON snapshot + local event log in dev; Neon Postgres (`feed_state`) when `DATABASE_URL` is set, with Vercel Blob as a fallback | Kafka (or Kinesis) + feature store; managed Postgres remains the system of record |
 | Identity | Anonymous `uid` in localStorage | Accounts + OAuth |
 | Ads | None (cap reserved in contract) | Labeled, excluded from quotas |
 | Moderation | Hide/report UI only | Policy classifiers + human review |

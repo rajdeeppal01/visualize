@@ -8,6 +8,7 @@ import {
   head,
   put
 } from '@vercel/blob';
+import { neon } from '@neondatabase/serverless';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { TopicId } from './types';
@@ -74,8 +75,10 @@ export interface IncomingEvent {
 const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
 const USERS_LOCK = path.join(process.cwd(), 'data', 'users.lock');
 const EVENTS_FILE = path.join(process.cwd(), 'data', 'events.jsonl');
+const DATABASE_URL = process.env.DATABASE_URL?.trim() ?? '';
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN?.trim() ?? '';
 const PROBE_KEY = 'health/storage-probe.txt';
+const PROBE_STATE_KEY = 'probe:storage';
 const PROBE_FILE = path.join(process.cwd(), 'data', 'health-probe.tmp');
 const CAS_RETRIES = 8;
 const RENAME_RETRIES = 8;
@@ -101,10 +104,14 @@ function backoff(attempt: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, attempt * 8 + Math.random() * 12));
 }
 
-// Vercel's serverless filesystem is read-only, so hosted deployments keep one
-// private blob per visitor and local dev keeps the JSON file.
-const onBlob = Boolean(BLOB_TOKEN);
+// Hosted deployments use Postgres when DATABASE_URL is present, then Blob for
+// older environments, and local dev keeps the JSON file. Postgres wins when
+// both are configured so a suspended Blob store cannot shadow the replacement.
+const onPostgres = Boolean(DATABASE_URL);
+const database = onPostgres ? neon(DATABASE_URL) : null;
+const onBlob = !onPostgres && Boolean(BLOB_TOKEN);
 const userKey = (uid: string) => `users/${encodeURIComponent(uid)}.json`;
+const stateKey = (uid: string) => `user:${uid}`;
 
 export type StorageFailure = 'suspended' | 'unreachable' | 'conflict';
 
@@ -163,7 +170,7 @@ function storageError(error: unknown, fallback: StorageFailure): StorageError {
 
 interface LoadedUser {
   user: UserRecord | null;
-  /** Only a blob carries one; the file store is guarded by a writer lock. */
+  /** A hosted store carries one; the file store is guarded by a writer lock. */
   etag: string | null;
 }
 
@@ -261,17 +268,52 @@ async function withUsersWrite<T>(task: () => Promise<T>): Promise<T> {
   }
 }
 
+let postgresSchema: Promise<void> | null = null;
+
+function ensurePostgresSchema(): Promise<void> {
+  const db = database;
+  if (!db) throw new Error('DATABASE_URL is not configured.');
+  if (!postgresSchema) {
+    postgresSchema = db`
+      CREATE TABLE IF NOT EXISTS feed_state (
+        key text PRIMARY KEY,
+        record jsonb NOT NULL,
+        version bigint NOT NULL DEFAULT 1,
+        updated_at timestamptz NOT NULL DEFAULT now()
+      )
+    `.then(() => undefined).catch((error: unknown) => {
+      // A failed cold-start DDL must be retried by the next request rather than
+      // cached for the lifetime of this serverless instance.
+      postgresSchema = null;
+      throw error;
+    });
+  }
+  return postgresSchema;
+}
+
 /**
  * One file holds every visitor, so a local write keeps the lock across the
  * whole read-modify-write; otherwise a second writer commits over a record it
- * never read and that visitor is back to their first visit. On blob each
- * visitor is its own object and the etag settles the race already.
+ * never read and that visitor is back to their first visit. Hosted stores keep
+ * one record per visitor and a version check settles the same race.
  */
 function withStoreWrite<T>(task: () => Promise<T>): Promise<T> {
-  return onBlob ? task() : withUsersWrite(task);
+  return onBlob || onPostgres ? task() : withUsersWrite(task);
 }
 
 async function loadUser(uid: string): Promise<LoadedUser> {
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      const [row] = await db`SELECT record, version FROM feed_state WHERE key = ${stateKey(uid)}`;
+      if (!row) return { user: null, etag: null };
+      return { user: row.record as UserRecord, etag: String(row.version) };
+    } catch (error) {
+      throw storageError(error, 'unreachable');
+    }
+  }
   if (onBlob) {
     try {
       // useCache: false keeps read-modify-write honest; the CDN copy can lag.
@@ -291,6 +333,33 @@ async function loadUser(uid: string): Promise<LoadedUser> {
 }
 
 async function saveUser(user: UserRecord, etag: string | null): Promise<void> {
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      const key = stateKey(user.uid);
+      const record = JSON.stringify(user);
+      const rows = etag === null
+        ? await db`
+            INSERT INTO feed_state (key, record)
+            VALUES (${key}, ${record})
+            ON CONFLICT (key) DO NOTHING
+            RETURNING version
+          `
+        : await db`
+            UPDATE feed_state
+            SET record = ${record}, version = version + 1, updated_at = now()
+            WHERE key = ${key} AND version = ${Number(etag)}
+            RETURNING version
+          `;
+      if (!rows.length) throw new StorageError('conflict', STORAGE_MESSAGES.conflict);
+    } catch (error) {
+      if (error instanceof StorageError) throw error;
+      throw storageError(error, 'conflict');
+    }
+    return;
+  }
   if (onBlob) {
     try {
       await put(userKey(user.uid), JSON.stringify(user), {
@@ -312,6 +381,17 @@ async function saveUser(user: UserRecord, etag: string | null): Promise<void> {
 }
 
 async function dropUser(uid: string): Promise<void> {
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      await db`DELETE FROM feed_state WHERE key = ${stateKey(uid)}`;
+    } catch (error) {
+      throw storageError(error, 'unreachable');
+    }
+    return;
+  }
   if (onBlob) {
     try {
       await del(userKey(uid), { token: BLOB_TOKEN });
@@ -397,6 +477,54 @@ export async function resetUser(uid: string): Promise<void> {
   await enqueue(() => withStoreWrite(() => dropUser(uid)));
 }
 
+async function probePostgres(): Promise<{
+  mode: 'postgres';
+  storage: StorageStatus;
+  read: StorageStatus;
+  write: StorageStatus;
+  detail?: string;
+}> {
+  let read: StorageStatus = 'ok';
+  let write: StorageStatus = 'ok';
+  const details: string[] = [];
+
+  try {
+    await ensurePostgresSchema();
+    const db = database;
+    if (!db) throw new Error('DATABASE_URL is not configured.');
+    await db`SELECT version FROM feed_state WHERE key = ${PROBE_STATE_KEY}`;
+  } catch (error) {
+    read = statusOf(error);
+    details.push(`read: ${describe(error)}`);
+  }
+
+  try {
+    await ensurePostgresSchema();
+    const db = database;
+    if (!db) throw new Error('DATABASE_URL is not configured.');
+    const rows = await db`
+      INSERT INTO feed_state (key, record)
+      VALUES (${PROBE_STATE_KEY}, '{}'::jsonb)
+      ON CONFLICT (key) DO UPDATE
+      SET version = feed_state.version + 1, updated_at = now()
+      RETURNING version
+    `;
+    if (!rows.length) throw new Error('The storage probe write returned no row.');
+  } catch (error) {
+    write = statusOf(error);
+    details.push(`write: ${describe(error)}`);
+  }
+
+  const storage = read === 'ok' && write === 'ok' ? 'ok' : read !== 'ok' ? read : write;
+  return {
+    mode: 'postgres',
+    storage,
+    read,
+    write,
+    ...(details.length ? { detail: details.join(' · ') } : {})
+  };
+}
+
 /**
  * One round trip against the live store, so an outage is diagnosable without
  * logs. Both halves are measured: a store that answers reads but refuses writes
@@ -405,12 +533,13 @@ export async function resetUser(uid: string): Promise<void> {
  * `read` and `write` say which half of the store is lying.
  */
 export async function probeStorage(): Promise<{
-  mode: 'blob' | 'file';
+  mode: 'postgres' | 'blob' | 'file';
   storage: StorageStatus;
   read: StorageStatus;
   write: StorageStatus;
   detail?: string;
 }> {
+  if (onPostgres) return probePostgres();
   if (!onBlob) {
     try {
       // Parsing is the check. A file that exists but cannot be read is not a
@@ -470,7 +599,7 @@ export async function probeStorage(): Promise<{
 export async function appendEvent(event: IncomingEvent): Promise<void> {
   // Hosted runs have no writable disk, and the event log has no reader — it is
   // a local dev artefact for inspecting the funnel.
-  if (onBlob) return;
+  if (onBlob || onPostgres) return;
   const record = { ts: Date.now(), ...event };
   await fs.mkdir(path.dirname(EVENTS_FILE), { recursive: true });
   await fs.appendFile(EVENTS_FILE, JSON.stringify(record) + '\n');
