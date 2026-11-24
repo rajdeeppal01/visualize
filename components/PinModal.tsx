@@ -327,14 +327,13 @@ export default function PinModal({
         ) : (
           <button
             type="button"
-            className="modal-dot-btn"
+            className="dot-pet modal-dot-btn"
             aria-expanded={false}
             aria-controls="modal-dot-panel"
             aria-label={`Ask Dot about ${item.pin.title}`}
             onClick={() => setDotOpen(true)}
           >
-            <DotFace size={40} mood="idle" delay="1.9s" />
-            <span>ask dot</span>
+            <DotFace size={46} mood="idle" delay="2.2s" />
           </button>
         )}
       </div>

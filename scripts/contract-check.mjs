@@ -8,8 +8,8 @@
 //
 // Time-based rules (hide expiry, taste decay, seen resting) are tested by
 // writing visitor records straight into the local file store with back-dated
-// timestamps, so nothing has to wait for a clock. Hosted runs keep state in
-// Vercel Blob, so there the seed-only checks report SKIP.
+// timestamps, so nothing has to wait for a clock. Hosted apps use remote
+// storage, so there the seed-only checks report SKIP.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -20,7 +20,7 @@ const arg = (name, fallback) => {
 };
 
 const BASE = arg('base', 'http://localhost:3010');
-// Only a local run can seed the file store; a hosted app keeps state in Blob.
+// Only a local run can seed the file store; a hosted app uses remote storage.
 const LOCAL = /localhost|127\.0\.0\.1/.test(BASE);
 const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
 const PINS_FILE = path.join(process.cwd(), 'data', 'pins.json');
@@ -856,6 +856,16 @@ async function main() {
   });
 
   if (FUZZ) await fuzzRound();
+
+  if (!LOCAL) {
+    const latencyUid = 'contract_hosted_' + Math.random().toString(36).slice(2, 10);
+    for (let page = 0; page < 40; page++) await feed(latencyUid, { limit: '24' });
+    await fetch(BASE + '/api/reset', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ uid: latencyUid })
+    });
+  }
 
   // SPEC §6 makes these numbers a precondition for running an experiment, so
   // they are measured across the whole suite instead of asserted in prose. The

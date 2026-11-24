@@ -515,7 +515,21 @@ export default function Home() {
         return set;
       });
       pushToast(next ? `Following ${item.creator.name}` : `Unfollowed ${item.creator.name}`);
-      void feedback({ action: next ? 'follow' : 'unfollow', creatorId: item.creator.id, pinId: item.pin.id });
+      void feedback({ action: next ? 'follow' : 'unfollow', creatorId: item.creator.id, pinId: item.pin.id }).then((profile) => {
+        if (profile) return;
+        setFollows((current) => {
+          const set = new Set(current);
+          if (next) set.delete(item.creator.id);
+          else set.add(item.creator.id);
+          return set;
+        });
+        setToasts([]);
+        pushToast(
+          storageDownRef.current
+            ? 'Storage is offline on the server — this change could not be saved'
+            : 'That change did not stick — try again'
+        );
+      });
     },
     [feedback, pushToast]
   );
@@ -677,6 +691,7 @@ export default function Home() {
           void refreshMe();
         }}
         profile={profile}
+        followingCount={follows.size}
         onHome={() => {
           setTab('discover');
           setTopic(null);

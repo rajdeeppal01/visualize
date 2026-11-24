@@ -14,10 +14,11 @@ interface HeaderProps {
   onTune: () => void;
   onProfile: () => void;
   profile: ProfileSummary | null;
+  followingCount: number;
   onHome: () => void;
 }
 
-export default function Header({ tab, onTab, query, onQuery, onTune, onProfile, profile, onHome }: HeaderProps) {
+export default function Header({ tab, onTab, query, onQuery, onTune, onProfile, profile, followingCount, onHome }: HeaderProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function Header({ tab, onTab, query, onQuery, onTune, onProfile, 
           >
             <UsersIcon size={16} />
             <span>Following</span>
-            {profile && profile.follows > 0 && <span className="tab-count">{profile.follows}</span>}
+            {followingCount > 0 && <span className="tab-count">{followingCount}</span>}
           </button>
         </nav>
 

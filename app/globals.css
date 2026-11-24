@@ -3075,20 +3075,19 @@ img {
   z-index: 20;
   display: grid;
   place-items: center;
-  gap: 5px;
-  width: 64px;
-  padding: 11px 0 9px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface-strong);
-  box-shadow: var(--shadow-md);
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
   transform: translateY(-50%);
-  transition: transform 0.18s ease, border-color 0.15s ease;
+  transition: transform 0.18s ease;
   animation: dot-rail-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .modal-dot-btn:hover {
-  border-color: var(--accent);
   transform: translateY(-50%) scale(1.04);
 }
 
@@ -3099,14 +3098,6 @@ img {
 .modal-dot-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-.modal-dot-btn span {
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .modal-dot-panel {
@@ -3434,9 +3425,9 @@ img {
   .modal-dot-btn {
     top: auto;
     right: 14px;
-    bottom: 18px;
-    width: 56px;
-    height: 56px;
+    bottom: 14px;
+    width: 52px;
+    height: 52px;
     padding: 0;
     transform: none;
     animation: dot-pop 0.24s ease both;
@@ -3445,10 +3436,6 @@ img {
   .modal-dot-btn:hover,
   .modal-dot-btn:active {
     transform: none;
-  }
-
-  .modal-dot-btn span {
-    display: none;
   }
 
   .modal-dot-panel {
