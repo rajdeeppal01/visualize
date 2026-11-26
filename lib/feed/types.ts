@@ -20,7 +20,13 @@ export type TopicId =
   | 'autos'
   | 'music'
   | 'sports'
-  | 'makeup';
+  | 'makeup'
+  | 'pets'
+  | 'gardens'
+  | 'books'
+  | 'winter'
+  | 'drinks'
+  | 'jewelry';
 
 export type SourceId =
   | 'interest'

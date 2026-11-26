@@ -343,6 +343,102 @@
       "hue": 320,
       "bio": "Makeup as a palette study.",
       "followers": 34339
+    },
+    {
+      "id": "c44",
+      "name": "Companion",
+      "handle": "companion",
+      "hue": 32,
+      "bio": "House pets, looked at slowly.",
+      "followers": 18434
+    },
+    {
+      "id": "c45",
+      "name": "Whisker & Paw",
+      "handle": "whiskerandpaw",
+      "hue": 44,
+      "bio": "Cat and dog portraits from sunny floors.",
+      "followers": 44053
+    },
+    {
+      "id": "c46",
+      "name": "The Kitchen Garden",
+      "handle": "kitchengarden",
+      "hue": 96,
+      "bio": "Beds, borders, and edible green.",
+      "followers": 15196
+    },
+    {
+      "id": "c47",
+      "name": "Glasshouse",
+      "handle": "glasshouse",
+      "hue": 124,
+      "bio": "Gardens under and around glass.",
+      "followers": 40815
+    },
+    {
+      "id": "c48",
+      "name": "Marginalia",
+      "handle": "marginalia",
+      "hue": 40,
+      "bio": "Books, shelves, and well-read spines.",
+      "followers": 24910
+    },
+    {
+      "id": "c49",
+      "name": "Chapter & Verse",
+      "handle": "chapterandverse",
+      "hue": 30,
+      "bio": "A quiet library, photographed slowly.",
+      "followers": 2529
+    },
+    {
+      "id": "c50",
+      "name": "Frost Field",
+      "handle": "frostfield",
+      "hue": 196,
+      "bio": "Cold light, snow, and open quiet.",
+      "followers": 24767
+    },
+    {
+      "id": "c51",
+      "name": "Snowline",
+      "handle": "snowline",
+      "hue": 210,
+      "bio": "Winter landscapes and the still after.",
+      "followers": 47148
+    },
+    {
+      "id": "c52",
+      "name": "Last Round",
+      "handle": "lastround",
+      "hue": 18,
+      "bio": "Cocktails, glass, and low bar light.",
+      "followers": 28005
+    },
+    {
+      "id": "c53",
+      "name": "Steep & Stir",
+      "handle": "steepandstir",
+      "hue": 150,
+      "bio": "Coffee, tea, and the small pour.",
+      "followers": 2386
+    },
+    {
+      "id": "c54",
+      "name": "Carat",
+      "handle": "caratstudio",
+      "hue": 48,
+      "bio": "Jewelry and metal, close-lit.",
+      "followers": 18291
+    },
+    {
+      "id": "c55",
+      "name": "Heirloom",
+      "handle": "heirloomco",
+      "hue": 336,
+      "bio": "Stones, pearls, and kept detail.",
+      "followers": 40672
     }
   ]
 }

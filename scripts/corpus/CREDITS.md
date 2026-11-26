@@ -221,7 +221,7 @@ All new corpus images are CC0 or public domain, sourced from Wikimedia Commons (
 - Breakfast at a Diner — Zhifei Zhou phoebezzf (CC0) — https://commons.wikimedia.org/wiki/File:Breakfast_at_a_Diner_(Unsplash).jpg
 - Pub food for the Win — Brooke Lark brookelark (CC0) — https://commons.wikimedia.org/wiki/File:Pub_food_for_the_Win_(Unsplash).jpg
 
-## ritual (21)
+## ritual (22)
 
 - Pool meditation — Jon Flobrant jonflobrant (CC0) — https://commons.wikimedia.org/wiki/File:Pool_meditation_(Unsplash).jpg
 - Brewing coffee in a jug — Karl Fredrickson kfred (CC0) — https://commons.wikimedia.org/wiki/File:Brewing_coffee_in_a_jug_(Unsplash).jpg
@@ -244,6 +244,7 @@ All new corpus images are CC0 or public domain, sourced from Wikimedia Commons (
 - Coffee beans 1 — Nathan Dumlao nate_dumlao (CC0) — https://commons.wikimedia.org/wiki/File:Coffee_beans_1_(Unsplash).jpg
 - Coffee beans — Mark Daynes markdaynes (CC0) — https://commons.wikimedia.org/wiki/File:Coffee_beans_(Unsplash).jpg
 - The Coffee life — Linda Xu rhindaxu (CC0) — https://commons.wikimedia.org/wiki/File:The_Coffee_life_(Unsplash).jpg
+- Roasted coffee beans — Daniel Ruswick danielruswick (CC0) — https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans_(Unsplash).jpg
 
 ## travel (30)
 
@@ -590,3 +591,173 @@ All new corpus images are CC0 or public domain, sourced from Wikimedia Commons (
 - Make-up brushes — Oli Dale olidale (CC0) — https://commons.wikimedia.org/wiki/File:Make-up_brushes_(Unsplash).jpg
 - Bold Lipstick — Omar Lopez omarlopez1 (CC0) — https://commons.wikimedia.org/wiki/File:Bold_Lipstick_(Unsplash).jpg
 - Bold Eye Makeup — Allef Vinicius seteales (CC0) — https://commons.wikimedia.org/wiki/File:Bold_Eye_Makeup_(Unsplash).jpg
+
+## pets (30)
+
+- Cat on a bench from above — Federica Diliberto federyka (CC0) — https://commons.wikimedia.org/wiki/File:Cat_on_a_bench_from_above_(Unsplash).jpg
+- Cat face in sunlight — Alicja Koczaska photosynteza (CC0) — https://commons.wikimedia.org/wiki/File:Cat_face_in_sunlight_(Unsplash).jpg
+- Kitten behind shoes — James Pond shotbyjames (CC0) — https://commons.wikimedia.org/wiki/File:Kitten_behind_shoes_(Unsplash).jpg
+- Cat (2017; cropped 2023) — Marko Blažević kerber (CC0) — https://commons.wikimedia.org/wiki/File:Cat_(Unsplash)_(2017;_cropped_2023).jpg
+- Dog waits for owner on leash — Qusai Akoud qusaiakoud (CC0) — https://commons.wikimedia.org/wiki/File:Dog_waits_for_owner_on_leash_(Unsplash).jpg
+- Cat and street art (2017; cropped 2024) — Dan Gold danielcgold (CC0) — https://commons.wikimedia.org/wiki/File:Cat_and_street_art_(Unsplash)_(2017;_cropped_2024).jpg
+- Dog on a snowy plain — Patrick Tomasso impatrickt (CC0) — https://commons.wikimedia.org/wiki/File:Dog_on_a_snowy_plain_(Unsplash).jpg
+- Gaspard the too big cat (2017; cropped 2023) — Elsa Noblet elsanoblet (CC0) — https://commons.wikimedia.org/wiki/File:Gaspard_the_too_big_cat_(Unsplash)_(2017;_cropped_2023).jpg
+- Earnest dog in the grass — Rodion Kutsaev frostroomhead (CC0) — https://commons.wikimedia.org/wiki/File:Earnest_dog_in_the_grass_(Unsplash).jpg
+- Dog in a snowy forest — Cam Adams camadams (CC0) — https://commons.wikimedia.org/wiki/File:Dog_in_a_snowy_forest_(Unsplash).jpg
+- Cat greeting its owner — Ella Jardim daniellajardim (CC0) — https://commons.wikimedia.org/wiki/File:Cat_greeting_its_owner_(Unsplash).jpg
+- Snuggly kittens — Q'AILA mewmewmew (CC0) — https://commons.wikimedia.org/wiki/File:Snuggly_kittens_(Unsplash).jpg
+- Bel Air, Maryland dog — Mike Burke studio57mm (CC0) — https://commons.wikimedia.org/wiki/File:Bel_Air,_Maryland_dog_(Unsplash).jpg
+- Kitten inside slipper — Lara Crespo laracrdphoto (CC0) — https://commons.wikimedia.org/wiki/File:Kitten_inside_slipper_(Unsplash).jpg
+- Cat unsplash (2016 photo; cropped 2022) — Photo by Mikhail Vasilyev on Unsplash (CC0) — https://commons.wikimedia.org/wiki/File:Cat_unsplash_(2016_photo;_cropped_2022).jpg
+- Tabby and the city — Emre Gencer reo (CC0) — https://commons.wikimedia.org/wiki/File:Tabby_and_the_city_(Unsplash).jpg
+- Kitten playing with its mommy — Maria Shanina mariashanina (CC0) — https://commons.wikimedia.org/wiki/File:Kitten_playing_with_its_mommy_(Unsplash).jpg
+- Mellow kitten — Erik-Jan Leusink ejleusink (CC0) — https://commons.wikimedia.org/wiki/File:Mellow_kitten_(Unsplash).jpg
+- Tabby cat on a chair — Sarah Dorweiler sarahdorweiler (CC0) — https://commons.wikimedia.org/wiki/File:Tabby_cat_on_a_chair_(Unsplash).jpg
+- Kitten yawn — Erik-Jan Leusink ejleusink (CC0) — https://commons.wikimedia.org/wiki/File:Kitten_yawn_(Unsplash).jpg
+- Dog Adventures in Nature — Teddy Kelley teddykelley (CC0) — https://commons.wikimedia.org/wiki/File:Dog_Adventures_in_Nature_(Unsplash).jpg
+- Kitten hiding under a plaid — Mikhail Vasilyev (CC0) — https://commons.wikimedia.org/wiki/File:Kitten_hiding_under_a_plaid.jpg
+- White dog walk in richmond — Clem Onojeghuo clemono2 (CC0) — https://commons.wikimedia.org/wiki/File:White_dog_walk_in_richmond_(Unsplash).jpg
+- Barlow Ganj dog — Akshay Madan iamdesignerr (CC0) — https://commons.wikimedia.org/wiki/File:Barlow_Ganj_dog_(Unsplash).jpg
+- Dog on a beach — Meg Sanchez megsanchez (CC0) — https://commons.wikimedia.org/wiki/File:Dog_on_a_beach_(Unsplash).jpg
+- Woman holds sleeping puppy — freestocks.org freestocks (CC0) — https://commons.wikimedia.org/wiki/File:Woman_holds_sleeping_puppy_(Unsplash).jpg
+- Cat in a kitchen (2017 photo; cropped 2022) — Hector Bermudez hectorbermudez (CC0) — https://commons.wikimedia.org/wiki/File:Cat_in_a_kitchen_(Unsplash)_(2017_photo;_cropped_2022).jpg
+- Cute puppy running — Leo Rivas-Micoud leorivasmicoud (CC0) — https://commons.wikimedia.org/wiki/File:Cute_puppy_running_(Unsplash).jpg
+- Golden cat eye — Mohamed Nohassi coopery (CC0) — https://commons.wikimedia.org/wiki/File:Golden_cat_eye_(Unsplash).jpg
+- Jack Russell puppy — Margo Brodowicz margobr (CC0) — https://commons.wikimedia.org/wiki/File:Jack_Russell_puppy_(Unsplash).jpg
+
+## gardens (28)
+
+- Woman in a flower garden — Rowan Chestnut chestnut (CC0) — https://commons.wikimedia.org/wiki/File:Woman_in_a_flower_garden_(Unsplash).jpg
+- Bedford Gardens architecture — Steven Wei stevenwei (CC0) — https://commons.wikimedia.org/wiki/File:Bedford_Gardens_architecture_(Unsplash).jpg
+- Countryside Greenhouse, United States — Ashley Van Dyke ashhkabash (CC0) — https://commons.wikimedia.org/wiki/File:Countryside_Greenhouse,_United_States_(Unsplash).jpg
+- Greenhouse with colorful folding chair — Arno Smit _entreprenerd (CC0) — https://commons.wikimedia.org/wiki/File:Greenhouse_with_colorful_folding_chair_(Unsplash).jpg
+- Garden in a bucket — Annie Spratt anniespratt (CC0) — https://commons.wikimedia.org/wiki/File:Garden_in_a_bucket_(Unsplash).jpg
+- Woman looking at greenhouse — Anna Demianenko annademy (CC0) — https://commons.wikimedia.org/wiki/File:Woman_looking_at_greenhouse_(Unsplash).jpg
+- Inside A Greenhouse — Elijah Henderson elijahhenderson (CC0) — https://commons.wikimedia.org/wiki/File:Inside_A_Greenhouse_(Unsplash).jpg
+- Rose Bouquet — Alex Blăjan alexb (CC0) — https://commons.wikimedia.org/wiki/File:Rose_Bouquet_(Unsplash).jpg
+- Autumn orchard path — Lukas H lukashaeffele (CC0) — https://commons.wikimedia.org/wiki/File:Autumn_orchard_path_(Unsplash).jpg
+- Cozy greenhouse — Thomas Verbruggen thmsvrbrggn (CC0) — https://commons.wikimedia.org/wiki/File:Cozy_greenhouse_(Unsplash).jpg
+- Lavender flower bed in the evening — Daiga Ellaby daiga_ellaby (CC0) — https://commons.wikimedia.org/wiki/File:Lavender_flower_bed_in_the_evening_(Unsplash).jpg
+- Supertree Grove, Gardens by the Bay — Asso Myron myron (CC0) — https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay_(Unsplash).jpg
+- Plants and greenhouse window — Craig Whitehead sixstreetunder (CC0) — https://commons.wikimedia.org/wiki/File:Plants_and_greenhouse_window_(Unsplash).jpg
+- Stunning colorful flower bed — Henry Lorenzatto henryatto (CC0) — https://commons.wikimedia.org/wiki/File:Stunning_colorful_flower_bed_(Unsplash).jpg
+- Royal Botanical Greenhouse of Laeken — Gilles Lambert gilleslambert (CC0) — https://commons.wikimedia.org/wiki/File:Royal_Botanical_Greenhouse_of_Laeken_(Unsplash).jpg
+- Spring Rose Bush — Luke Barnard lukeyslife (CC0) — https://commons.wikimedia.org/wiki/File:Spring_Rose_Bush_(Unsplash).jpg
+- Mom and child in a greenhouse — Tanja Heffner tanjaheffner (CC0) — https://commons.wikimedia.org/wiki/File:Mom_and_child_in_a_greenhouse_(Unsplash).jpg
+- Flower bed by the barn — Stephanie Krist srpphoto (CC0) — https://commons.wikimedia.org/wiki/File:Flower_bed_by_the_barn_(Unsplash).jpg
+- The Botanical Garden, Århus C, Denmark — Daniel Hansen danielcph (CC0) — https://commons.wikimedia.org/wiki/File:The_Botanical_Garden,_%C3%85rhus_C,_Denmark_(Unsplash).jpg
+- Fragrant flower bed — NeONBRAND neonbrand (CC0) — https://commons.wikimedia.org/wiki/File:Fragrant_flower_bed_(Unsplash).jpg
+- Rose garden — Annie Spratt anniespratt (CC0) — https://commons.wikimedia.org/wiki/File:Rose_garden_(Unsplash).jpg
+- Garden of Succulents — Gardenly gardenly (CC0) — https://commons.wikimedia.org/wiki/File:Garden_of_Succulents_(Unsplash).jpg
+- Macro shot of garden pathway — Tanaphong Toochinda daen_2chinda (CC0) — https://commons.wikimedia.org/wiki/File:Macro_shot_of_garden_pathway_(Unsplash).jpg
+- Sky Garden, London, United Kingdom — Daria Shevtsova daria_shevtsova (CC0) — https://commons.wikimedia.org/wiki/File:Sky_Garden,_London,_United_Kingdom_(Unsplash).jpg
+- Upside down woman, greenhouse — Tanja Heffner tanjaheffner (CC0) — https://commons.wikimedia.org/wiki/File:Upside_down_woman,_greenhouse_(Unsplash).jpg
+- Crossrail Place Roof Garden Bridge — Rucksack Magazine rucksackmag (CC0) — https://commons.wikimedia.org/wiki/File:Crossrail_Place_Roof_Garden_Bridge_(Unsplash).jpg
+- Botanical Garden, Genève, Switzerland — Samuel Zeller samuelzeller (CC0) — https://commons.wikimedia.org/wiki/File:Botanical_Garden,_Gen%C3%A8ve,_Switzerland_(Unsplash).jpg
+- View on the garden — Jiawei Chen noobrustic (CC0) — https://commons.wikimedia.org/wiki/File:View_on_the_garden_(Unsplash).jpg
+
+## books (26)
+
+- Books in stack with lamps — chuttersnap chuttersnap (CC0) — https://commons.wikimedia.org/wiki/File:Books_in_stack_with_lamps_(Unsplash).jpg
+- Minimal Reading List — Jaz King jking (CC0) — https://commons.wikimedia.org/wiki/File:Minimal_Reading_List_(Unsplash).jpg
+- Uppsala Library — Aleksi Tappura a (CC0) — https://commons.wikimedia.org/wiki/File:Uppsala_Library_(Unsplash).jpg
+- Reading in Atlanta — Tamarcus Brown tamarcusbrown (CC0) — https://commons.wikimedia.org/wiki/File:Reading_in_Atlanta_(Unsplash).jpg
+- Side view of a bookcase — Adriana Velásquez adrizvela (CC0) — https://commons.wikimedia.org/wiki/File:Side_view_of_a_bookcase_(Unsplash_J9yPpjKY8zc).jpg
+- Reading at the poolside — Angello Lopez angello_pro (CC0) — https://commons.wikimedia.org/wiki/File:Reading_at_the_poolside_(Unsplash).jpg
+- Reading at a cafe — Drew Coffman drewcoffman (CC0) — https://commons.wikimedia.org/wiki/File:Reading_at_a_cafe_(Unsplash).jpg
+- Library collection — Jamie Taylor jamiehowardtaylor (CC0) — https://commons.wikimedia.org/wiki/File:Library_collection_(Unsplash).jpg
+- Library, Charlotte — Clay Banks claybanks1989 (CC0) — https://commons.wikimedia.org/wiki/File:Library,_Charlotte.jpg
+- Boston Public Library, Boston, United States — Sanwal Deen sanwaldeen (CC0) — https://commons.wikimedia.org/wiki/File:Boston_Public_Library,_Boston,_United_States_(Unsplash).jpg
+- Library Books Bookshelves — Davide Cantelli cant89 (CC0) — https://commons.wikimedia.org/wiki/File:Library_Books_Bookshelves_(Unsplash).jpg
+- Books in a meeting space — Breather breather (CC0) — https://commons.wikimedia.org/wiki/File:Books_in_a_meeting_space_(Unsplash).jpg
+- Bookshelf and blue couch — Ben Garratt wstn (CC0) — https://commons.wikimedia.org/wiki/File:Bookshelf_and_blue_couch_(Unsplash).jpg
+- Laptop and books — Kari Shea karishea (CC0) — https://commons.wikimedia.org/wiki/File:Laptop_and_books_(Unsplash).jpg
+- Chantilly library study — Gabriel Ghnassia gabrielghnassia (CC0) — https://commons.wikimedia.org/wiki/File:Chantilly_library_study_(Unsplash).jpg
+- Reading in Bangkok — rawpixel.com rawpixel (CC0) — https://commons.wikimedia.org/wiki/File:Reading_in_Bangkok_(Unsplash).jpg
+- Collection of old books — Clem Onojeghuo clemono2 (CC0) — https://commons.wikimedia.org/wiki/File:Collection_of_old_books_(Unsplash).jpg
+- White library tall windows — Tu Tram Pham tutrampham (CC0) — https://commons.wikimedia.org/wiki/File:White_library_tall_windows_(Unsplash).jpg
+- Chawton House Library, Chawton, United Kingdom — Annie Spratt anniespratt (CC0) — https://commons.wikimedia.org/wiki/File:Chawton_House_Library,_Chawton,_United_Kingdom_(Unsplash).jpg
+- Bookshelf — kazuend kazuend (CC0) — https://commons.wikimedia.org/wiki/File:Bookshelf_(Unsplash).jpg
+- Classic literature bookcase — Dakota Corbin thedakotacorbin (CC0) — https://commons.wikimedia.org/wiki/File:Classic_literature_bookcase_(Unsplash).jpg
+- Old books on bookshelf. — Clem Onojeghuo clemono2 (CC0) — https://commons.wikimedia.org/wiki/File:Old_books_on_bookshelf._(Unsplash).jpg
+- Summer Reading — Morgan Harper Nichols morganhnichols (CC0) — https://commons.wikimedia.org/wiki/File:Summer_Reading_(Unsplash).jpg
+- Reading mail at night — Jay Wennington jaywennington (CC0) — https://commons.wikimedia.org/wiki/File:Reading_mail_at_night_(Unsplash).jpg
+- Antique books and encyclopedias — Annie Spratt anniespratt (CC0) — https://commons.wikimedia.org/wiki/File:Antique_books_and_encyclopedias_(Unsplash).jpg
+- Coffee, flowers and books — Juja Han juja_han (CC0) — https://commons.wikimedia.org/wiki/File:Coffee,_flowers_and_books_(Unsplash).jpg
+
+## winter (27)
+
+- Hoar frost on Korean Fir branches — Ian Schneider goian (CC0) — https://commons.wikimedia.org/wiki/File:Hoar_frost_on_Korean_Fir_branches_(Unsplash).jpg
+- Snow road by the river — Ali Inay inayali (CC0) — https://commons.wikimedia.org/wiki/File:Snow_road_by_the_river_(Unsplash).jpg
+- Snowy mountains, Heather Lake — Austin Smart austinsmart (CC0) — https://commons.wikimedia.org/wiki/File:Snowy_mountains,_Heather_Lake_(Unsplash).jpg
+- Frost in the grass — Caleb Wright cswright (CC0) — https://commons.wikimedia.org/wiki/File:Frost_in_the_grass_(Unsplash).jpg
+- Snow covered forest in Austria — Emily Morter emilymorter (CC0) — https://commons.wikimedia.org/wiki/File:Snow_covered_forest_in_Austria_(Unsplash).jpg
+- Winter Composing — Martin Sattler martinsattler (CC0) — https://commons.wikimedia.org/wiki/File:Winter_Composing_(Unsplash).jpg
+- Frost on branches — Clarisse Meyer clarissemeyer (CC0) — https://commons.wikimedia.org/wiki/File:Frost_on_branches_(Unsplash).jpg
+- MorningFrost(byAndreKoch) — Andre Koch (CC0) — https://commons.wikimedia.org/wiki/File:MorningFrost(byAndreKoch).jpg
+- Snowy forest in the Dolomites — Mack Wanders mackwanders (CC0) — https://commons.wikimedia.org/wiki/File:Snowy_forest_in_the_Dolomites_(Unsplash).jpg
+- Snowboarder in the clouds — Rob Bye robertbye (CC0) — https://commons.wikimedia.org/wiki/File:Snowboarder_in_the_clouds_(Unsplash).jpg
+- Winter approaching. — Simon Matzinger 8moments (CC0) — https://commons.wikimedia.org/wiki/File:Winter_approaching._(Unsplash).jpg
+- Snowy mountains and a forest — Logan Troxell logantroxell (CC0) — https://commons.wikimedia.org/wiki/File:Snowy_mountains_and_a_forest_(Unsplash).jpg
+- Scenic winter trail — Simon Pape simonpape (CC0) — https://commons.wikimedia.org/wiki/File:Scenic_winter_trail_(Unsplash).jpg
+- Fog over the Snow Topped pines — Samuel Pagel spagel5 (CC0) — https://commons.wikimedia.org/wiki/File:Fog_over_the_Snow_Topped_pines_(Unsplash).jpg
+- Woman behind frosted glass — Joe deSousa mustangjoe (CC0) — https://commons.wikimedia.org/wiki/File:Woman_behind_frosted_glass_(Unsplash).jpg
+- Wolf on snow — Levi Saunders levisaunders (CC0) — https://commons.wikimedia.org/wiki/File:Wolf_on_snow_(Unsplash).jpg
+- Sunshine and snowy trees — Elisa Coluccia xelysa (CC0) — https://commons.wikimedia.org/wiki/File:Sunshine_and_snowy_trees_(Unsplash).jpg
+- Sitting in snow and wind — Jonatan Pie r3dmax (CC0) — https://commons.wikimedia.org/wiki/File:Sitting_in_snow_and_wind_(Unsplash).jpg
+- Mountain in winter — Valerie Markelova leramarkol (CC0) — https://commons.wikimedia.org/wiki/File:Mountain_in_winter_(Unsplash).jpg
+- Horse in the falling snow — Annie Spratt anniespratt (CC0) — https://commons.wikimedia.org/wiki/File:Horse_in_the_falling_snow_(Unsplash).jpg
+- Frost glistens on a frozen soap bubble — Aaron Burden aaronburden (CC0) — https://commons.wikimedia.org/wiki/File:Frost_glistens_on_a_frozen_soap_bubble_(Unsplash).jpg
+- SnowyTreeTops@SunnyMist2014 — Gabriel Santiago (CC0) — https://commons.wikimedia.org/wiki/File:SnowyTreeTops@SunnyMist2014.jpg
+- Droning Winter — Larry Tseng ltseng01 (CC0) — https://commons.wikimedia.org/wiki/File:Droning_Winter_(Unsplash).jpg
+- Frost on grass and trees — Nico E. xnico (CC0) — https://commons.wikimedia.org/wiki/File:Frost_on_grass_and_trees_(Unsplash).jpg
+- Snowy forest shadows — Patrick Hendry worldsbetweenlines (CC0) — https://commons.wikimedia.org/wiki/File:Snowy_forest_shadows_(Unsplash).jpg
+- Watching A Frozen Waterfall In The Forest — Ty Curry tyrellcurry (CC0) — https://commons.wikimedia.org/wiki/File:Watching_A_Frozen_Waterfall_In_The_Forest_(Unsplash).jpg
+- Winter in the wilderness — Jonathan Bean jonathanbean (CC0) — https://commons.wikimedia.org/wiki/File:Winter_in_the_wilderness_(Unsplash).png
+
+## drinks (26)
+
+- Cocktail orange drink — Adam Jaime arobj (CC0) — https://commons.wikimedia.org/wiki/File:Cocktail_orange_drink_(Unsplash).jpg
+- Enjoying a bottle of red wine — Jez Timms jeztimms (CC0) — https://commons.wikimedia.org/wiki/File:Enjoying_a_bottle_of_red_wine_(Unsplash).jpg
+- Latte art in pasadena — Tadas Mikuckis tadasmikuckis (CC0) — https://commons.wikimedia.org/wiki/File:Latte_art_in_pasadena_(Unsplash).jpg
+- Holiday Cocktails — Brooke Lark brookelark (CC0) — https://commons.wikimedia.org/wiki/File:Holiday_Cocktails_(Unsplash).jpg
+- Bartenders serving cocktail — Crew crew (CC0) — https://commons.wikimedia.org/wiki/File:Bartenders_serving_cocktail_(Unsplash).jpg
+- Latte art and blueberries — Toa Heftiba heftiba (CC0) — https://commons.wikimedia.org/wiki/File:Latte_art_and_blueberries_(Unsplash).jpg
+- M5 espresso labs, Cincinnati, United States — Matt Hoffman __matthoffman__ (CC0) — https://commons.wikimedia.org/wiki/File:M5_espresso_labs,_Cincinnati,_United_States_(Unsplash).jpg
+- Refreshing Drink — Ashley Kirk akirk (CC0) — https://commons.wikimedia.org/wiki/File:Refreshing_Drink_(Unsplash).jpg
+- Passion Pour — Nathan Dumlao nate_dumlao (CC0) — https://commons.wikimedia.org/wiki/File:Passion_Pour_(Unsplash).jpg
+- When life gives you lemon, make lemonade — Kristina M M kristinam (CC0) — https://commons.wikimedia.org/wiki/File:When_life_gives_you_lemon,_make_lemonade_(Unsplash).jpg
+- The Waterfall Of a Coffee — Yan Khanafi yankhanafi (CC0) — https://commons.wikimedia.org/wiki/File:The_Waterfall_Of_a_Coffee_(Unsplash).jpg
+- Foamy latte art — Brigitte Tohm brigittetohm (CC0) — https://commons.wikimedia.org/wiki/File:Foamy_latte_art_(Unsplash).jpg
+- Starbucks iced coffee — Seth Doyle sethdoylee (CC0) — https://commons.wikimedia.org/wiki/File:Starbucks_iced_coffee_(Unsplash).jpg
+- Industrial coffee machine — Jordan Whitt jwwhitt (CC0) — https://commons.wikimedia.org/wiki/File:Industrial_coffee_machine_(Unsplash).jpg
+- Espresso with whipped cream — Daniel Robert danielrobertdinu (CC0) — https://commons.wikimedia.org/wiki/File:Espresso_with_whipped_cream_(Unsplash).jpg
+- Row of wine glasses in close-up — henry fournier henryatpull (CC0) — https://commons.wikimedia.org/wiki/File:Row_of_wine_glasses_in_close-up_(Unsplash).jpg
+- Wine glasses — James Harris jharris (CC0) — https://commons.wikimedia.org/wiki/File:Wine_glasses_(Unsplash).jpg
+- Latte Art Chiang Mai — Waranya Mooldee anyadiary (CC0) — https://commons.wikimedia.org/wiki/File:Latte_Art_Chiang_Mai_(Unsplash).jpg
+- Barista pouring coffee — James Sutton jamessutton_photography (CC0) — https://commons.wikimedia.org/wiki/File:Barista_pouring_coffee_(Unsplash).jpg
+- Wine through viewfinder — Jamie Street jamie452 (CC0) — https://commons.wikimedia.org/wiki/File:Wine_through_viewfinder_(Unsplash).jpg
+- Iced tea — Julia D'Alkmin jdalkmin (CC0) — https://commons.wikimedia.org/wiki/File:Iced_tea_(Unsplash).jpg
+- Bartender making a cocktail — Adam Jaime arobj (CC0) — https://commons.wikimedia.org/wiki/File:Bartender_making_a_cocktail_(Unsplash).jpg
+- Coffee from a steel kettle — Annie Spratt anniespratt (CC0) — https://commons.wikimedia.org/wiki/File:Coffee_from_a_steel_kettle_(Unsplash).jpg
+- Drip brewing — Thomas Martinsen faceline (CC0) — https://commons.wikimedia.org/wiki/File:Drip_brewing_(Unsplash).jpg
+- Cocktails juice — Kaizen Nguyễn kaizennguyen (CC0) — https://commons.wikimedia.org/wiki/File:Cocktails_juice_(Unsplash).jpg
+- Texting over iced coffee — rawpixel.com rawpixel (CC0) — https://commons.wikimedia.org/wiki/File:Texting_over_iced_coffee_(Unsplash).jpg
+
+## jewelry (15)
+
+- Woman in jeans and bracelet — Pete Bellis petebellis (CC0) — https://commons.wikimedia.org/wiki/File:Woman_in_jeans_and_bracelet_(Unsplash).jpg
+- Blurred woman with bracelet — Thais Muniz thaismashiro (CC0) — https://commons.wikimedia.org/wiki/File:Blurred_woman_with_bracelet_(Unsplash).jpg
+- Engagement ring on Vancouver bride — Wesley Tingey wesleytingey (CC0) — https://commons.wikimedia.org/wiki/File:Engagement_ring_on_Vancouver_bride_(Unsplash).jpg
+- Jeff White Custom Jewelry — NeONBRAND neonbrand (CC0) — https://commons.wikimedia.org/wiki/File:Jeff_White_Custom_Jewelry_(Unsplash).jpg
+- London bride with pearls — Scott Webb scottwebb (CC0) — https://commons.wikimedia.org/wiki/File:London_bride_with_pearls_(Unsplash).jpg
+- Bride wearing pearl headband — Scott Webb scottwebb (CC0) — https://commons.wikimedia.org/wiki/File:Bride_wearing_pearl_headband_(Unsplash).jpg
+- Great Grandma's Pearls — Kelly Sikkema kelsikkema (CC0) — https://commons.wikimedia.org/wiki/File:Great_Grandma%27s_Pearls_(Unsplash).jpg
+- Twisted wire jewelry — Michael Kelly mikelly97321 (CC0) — https://commons.wikimedia.org/wiki/File:Twisted_wire_jewelry_(Unsplash).jpg
+- Engagement ring display — Ben White benwhitephotography (CC0) — https://commons.wikimedia.org/wiki/File:Engagement_ring_display_(Unsplash).jpg
+- Friends show off engagement ring — Colin Maynard invent (CC0) — https://commons.wikimedia.org/wiki/File:Friends_show_off_engagement_ring_(Unsplash).jpg
+- White shirt and gold watch — Jonna Fransa jonna_fransa (CC0) — https://commons.wikimedia.org/wiki/File:White_shirt_and_gold_watch_(Unsplash).jpg
+- Kissing with engagement ring — Scott Webb scottwebb (CC0) — https://commons.wikimedia.org/wiki/File:Kissing_with_engagement_ring_(Unsplash).jpg
+- My Jewels — Sean Roy bullmoose (CC0) — https://commons.wikimedia.org/wiki/File:My_Jewels_(Unsplash).jpg
+- Wedding rings — Glen McCallum glen_mccallum (CC0) — https://commons.wikimedia.org/wiki/File:Wedding_rings_(Unsplash).jpg
+- Gold Watch Denim Cuffs — AJ Garcia ajgarciaco (CC0) — https://commons.wikimedia.org/wiki/File:Gold_Watch_Denim_Cuffs_(Unsplash).jpg

@@ -198,6 +198,42 @@ const DESCRIPTIONS = {
     'A beauty study in colour and light.',
     'Brushes, gloss, and product reduced to palette.',
     'Saved for the vanity board: cosmetics, honestly lit.'
+  ],
+  pets: [
+    'A familiar face, looked at slowly.',
+    'Companion study: fur, patience, and a warm room.',
+    'The quiet gravity of a house pet.',
+    'Saved for the pets board: cats, dogs, and the way they hold a room.'
+  ],
+  gardens: [
+    'Green rooms with a path through them.',
+    'A garden study in beds, borders, and light.',
+    'Cultivated nature, kept on purpose.',
+    'Saved for the garden board: hedges, roses, and slow afternoons.'
+  ],
+  books: [
+    'Stacked spines and the promise of an afternoon.',
+    'A reading study: paper, ink, and a worn cover.',
+    'Shelves that show how they were used.',
+    'Saved for the shelf board: books, libraries, and quiet desks.'
+  ],
+  winter: [
+    'Cold light, and everything slowed down.',
+    'A winter study in frost and long shadow.',
+    'Snow doing the editing.',
+    'Saved for the cold board: snow, ice, and the still after.'
+  ],
+  drinks: [
+    'Poured, steeped, and garnished with intent.',
+    'A drink study in glass, light, and condensation.',
+    'The small ceremony of making one.',
+    'Saved for the bar board: coffee, cocktails, and slow pours.'
+  ],
+  jewelry: [
+    'Metal and stone, worn close to the skin.',
+    'A jewelry study in weight and reflection.',
+    'Small, precious, made to be kept.',
+    'Saved for the vault board: rings, pearls, and heirloom detail.'
   ]
 };
 
@@ -223,7 +259,13 @@ const TOPIC_TAGS = {
   autos: ['mechanical', 'chrome', 'motion'],
   music: ['sonic', 'low-light', 'expressive'],
   sports: ['kinetic', 'gritty', 'athletic'],
-  makeup: ['glossy', 'chromatic', 'beauty']
+  makeup: ['glossy', 'chromatic', 'beauty'],
+  pets: ['tender', 'domestic', 'close-cropped'],
+  gardens: ['green', 'seasonal', 'structured'],
+  books: ['quiet', 'paper', 'lived-in'],
+  winter: ['cool', 'still', 'minimal'],
+  drinks: ['poured', 'garnished', 'reflective'],
+  jewelry: ['precious', 'metal', 'detail']
 };
 
 const CREATORS = [
@@ -269,7 +311,19 @@ const CREATORS = [
   { id: 'c40', name: 'Halftime', handle: 'halftime', hue: 128, bio: 'Sport, motion, and the grit between plays.' },
   { id: 'c41', name: 'Overtime', handle: 'overtimeco', hue: 168, bio: 'Courts, tracks, and athletes in frame.' },
   { id: 'c42', name: 'Powder Room', handle: 'powderroom', hue: 344, bio: 'Colour, skin, and cosmetic detail.' },
-  { id: 'c43', name: 'Glow Index', handle: 'glowindex', hue: 320, bio: 'Makeup as a palette study.' }
+  { id: 'c43', name: 'Glow Index', handle: 'glowindex', hue: 320, bio: 'Makeup as a palette study.' },
+  { id: 'c44', name: 'Companion', handle: 'companion', hue: 32, bio: 'House pets, looked at slowly.' },
+  { id: 'c45', name: 'Whisker & Paw', handle: 'whiskerandpaw', hue: 44, bio: 'Cat and dog portraits from sunny floors.' },
+  { id: 'c46', name: 'The Kitchen Garden', handle: 'kitchengarden', hue: 96, bio: 'Beds, borders, and edible green.' },
+  { id: 'c47', name: 'Glasshouse', handle: 'glasshouse', hue: 124, bio: 'Gardens under and around glass.' },
+  { id: 'c48', name: 'Marginalia', handle: 'marginalia', hue: 40, bio: 'Books, shelves, and well-read spines.' },
+  { id: 'c49', name: 'Chapter & Verse', handle: 'chapterandverse', hue: 30, bio: 'A quiet library, photographed slowly.' },
+  { id: 'c50', name: 'Frost Field', handle: 'frostfield', hue: 196, bio: 'Cold light, snow, and open quiet.' },
+  { id: 'c51', name: 'Snowline', handle: 'snowline', hue: 210, bio: 'Winter landscapes and the still after.' },
+  { id: 'c52', name: 'Last Round', handle: 'lastround', hue: 18, bio: 'Cocktails, glass, and low bar light.' },
+  { id: 'c53', name: 'Steep & Stir', handle: 'steepandstir', hue: 150, bio: 'Coffee, tea, and the small pour.' },
+  { id: 'c54', name: 'Carat', handle: 'caratstudio', hue: 48, bio: 'Jewelry and metal, close-lit.' },
+  { id: 'c55', name: 'Heirloom', handle: 'heirloomco', hue: 336, bio: 'Stones, pearls, and kept detail.' }
 ];
 
 const CREATOR_BY_TOPIC = {
@@ -294,7 +348,13 @@ const CREATOR_BY_TOPIC = {
   autos: ['c35', 'c36'],
   music: ['c37', 'c38'],
   sports: ['c40', 'c41'],
-  makeup: ['c42', 'c43']
+  makeup: ['c42', 'c43'],
+  pets: ['c44', 'c45'],
+  gardens: ['c46', 'c47'],
+  books: ['c48', 'c49'],
+  winter: ['c50', 'c51'],
+  drinks: ['c52', 'c53'],
+  jewelry: ['c54', 'c55']
 };
 
 const EDITORIAL = new Set([10, 15, 29, 48, 63, 83, 88, 95, 104, 111, 116, 127, 141]);
@@ -557,7 +617,12 @@ for (const entry of moreReport) {
   const topicOrdinal = extraTopicCount[topic] ?? 0;
   extraTopicCount[topic] = topicOrdinal + 1;
   const description = DESCRIPTIONS[topic][topicOrdinal % DESCRIPTIONS[topic].length];
-  const title = entry.title?.trim() || `${topic.charAt(0).toUpperCase() + topic.slice(1)} Study`;
+  const rawTitle = (entry.title ?? '')
+    .replace(/\s*\((?:\d{4}[^)]*|[^)]*\bcropped\b[^)]*|[^)]*\bphoto\b[^)]*)\)/gi, '')
+    .replace(/\bunsplash\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  const title = rawTitle || `${topic.charAt(0).toUpperCase() + topic.slice(1)} Study`;
   const tags = [...paletteTags(visual.avg), ...TOPIC_TAGS[topic]].slice(0, 4);
 
   const pin = {

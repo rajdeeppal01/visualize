@@ -34,7 +34,13 @@ const PLAN = {
   autos: { target: 24, queries: ['car', 'classic car', 'motorcycle'] },
   music: { target: 28, queries: ['music', 'concert', 'vinyl record', 'guitar'] },
   sports: { target: 28, queries: ['basketball', 'football sport', 'soccer', 'tennis', 'running track', 'cycling', 'skateboard', 'swimming', 'volleyball', 'gym workout', 'surfing', 'hockey'] },
-  makeup: { target: 28, queries: ['makeup', 'cosmetics', 'lipstick', 'eyeshadow', 'makeup brushes', 'nail polish', 'mascara', 'perfume bottle', 'skincare products', 'makeup palette'] }
+  makeup: { target: 24, queries: ['makeup', 'cosmetics', 'lipstick', 'eyeshadow', 'makeup brushes', 'nail polish', 'mascara', 'perfume bottle', 'skincare products', 'makeup palette', 'lip gloss', 'eyeliner makeup', 'makeup look', 'beauty product', 'brushes makeup', 'eyebrow pencil', 'manicure nails', 'makeover', 'cosmetic product', 'foundation makeup', 'blush makeup', 'lipstick tube', 'makeup flat lay', 'beauty cosmetics'] },
+  pets: { target: 30, queries: ['cat', 'dog', 'kitten', 'puppy', 'cat sitting', 'dog portrait', 'kitten playing', 'dog outdoors'] },
+  gardens: { target: 28, queries: ['garden', 'flower bed', 'greenhouse', 'rose garden', 'garden path', 'garden hedge', 'backyard garden', 'courtyard garden'] },
+  books: { target: 26, queries: ['book', 'stack of books', 'library', 'bookshelf', 'reading book', 'old books', 'open book', 'book pages'] },
+  winter: { target: 28, queries: ['snow', 'snowy forest', 'winter', 'frost', 'snowflakes', 'snow mountain', 'frozen lake', 'winter light'] },
+  drinks: { target: 26, queries: ['cocktail', 'espresso', 'latte art', 'wine glass', 'iced drink', 'matcha tea', 'lemonade', 'coffee pour'] },
+  jewelry: { target: 24, queries: ['jewelry', 'necklace', 'earrings', 'bracelet', 'gemstone', 'ring jewelry', 'pearls', 'gold jewelry'] }
 };
 
 // A title is the only cheap signal we have before the image lands, so each topic
@@ -119,6 +125,30 @@ const RULES = {
   makeup: {
     allow: /make ?-?up|cosmetic|lipstick|mascara|eyelin|eyeshadow|eye shadow|lip gloss|lipgloss|concealer|blush\b|bronzer|highlighter|makeup brush|brushes|palettes?\b|nail polish|manicure|pedicure|glitter|pigment|eyebrow|eyelash|lashes|perfume|fragrance|cosmetology|beauty product|skincare|skin care|lipstick/i,
     deny: /cake|cupcake|cookie|breakfast|coffee|kitchen|restaurant|wall\b|building|street|landscape|mountain|snow|ski\b/i
+  },
+  pets: {
+    allow: /\bcat\b|\bcats\b|kitten|kittens|\bdog\b|\bdogs\b|puppy|puppies|doggo|feline|canine|\bpet\b|\bpets\b|whisker|paw\b|poodle|retriever|terrier|beagle|tabby/i,
+    deny: /lion|tiger|bear|fox|wolf|leopard|panther|cougar|puma|jaguar|safari|zoo|horse|mare|foal|cow|cattle|bull|sheep|goat|llama|alpaca|deer|elk|moose|bison|buffalo|donkey|bird|owl|eagle|hawk|duck|goose|swan|penguin|parrot|fish|catfish|shark|whale|dolphin|seal|otter|walrus|snake|lizard|frog|toad|turtle|tortoise|insect|beetle|butterfly|bee|wasp|spider|scorpion|squirrel|raccoon|badger|ferret|\bbat\b|rabbit|hamster|guinea|livestock|farm|wildlife|tame/i
+  },
+  gardens: {
+    allow: /garden|greenhouse|green house|conservatory|flower bed|garden border|hedge|hedgerow|topiar|rose|patio|courtyard|terrace garden|arbor|arbour|pergola|orchard|allotment|fountain|gazebo|greenhouse/i,
+    deny: /wedding|grave|cemetery|tombstone|highway|road\b|traffic|building exterior|roof of|skyscraper|interior room|sofa|bedroom|garden city|letchworth/i
+  },
+  books: {
+    allow: /\bbook\b|\bbooks\b|bookshelf|bookcase|library|reading|pages?\b|novel|paperback|hardcover|manuscript|spines?\b|old books|volumes?\b|bookmark|first edition|antiquarian/i,
+    deny: /ticket|flyer|poster|\bsign\b|facebook|booking|notebook app|menu|building|library of|exterior|architecture|shelf of wine|bedroom|interior|camera|page, united states/i
+  },
+  winter: {
+    allow: /snow|snowy|winter|frost|frozen|icicle|blizzard|glacier|iceberg|snowflake|sleet|hoar|snowman|ski|snowboard|icy|\bice\b/i,
+    deny: /ice cream|snow cone|snow globe|salt flat|sand|desert|traffic|\bcar\b|building|coffee|sky cream|surf|ocean/i
+  },
+  drinks: {
+    allow: /cocktail|drink|beverage|espresso|coffee|latte|cappuccino|macchiato|\btea\b|matcha|chai|juice|lemonade|smoothie|wine|whisky|whiskey|gin\b|vodka|beer|soda|milkshake|hot chocolate|pour|brew|bar\b|negroni|martini/i,
+    deny: /coffee table|coffee bean|coffee plant|field|restaurant interior|building|sign|menu|poster|bartender uniform|bar stool furniture|wine cellar exterior/i
+  },
+  jewelry: {
+    allow: /jewel|jewelry|jewellery|jeweled|jewelled|necklace|earring|bracelet|bangle|pendant|brooch|gemstone|diamond|anklet|tiara|cufflink|signet|cameo|pearl|engagement ring|wedding ring|gold ring|silver ring|gold watch|wristwatch/i,
+    deny: /goldfish|boxing|ring road|\bmine\b|wreath|drain|sink|phone|clock tower|chefchaouen|compass|\bcoast\b|canyon|mount|hill|river|lake|deer|gull|bird|\bdog\b|running|trek|street scene|traffic/i
   }
 };
 
@@ -155,7 +185,13 @@ const TOPIC_HINTS = {
   autos: /car|auto|motorcycle|vehicle|roadster|drive|dashboard|wheel|garage/i,
   music: /music|concert|vinyl|record|guitar|piano|stage|band|dj|instrument/i,
   sports: /basketball|football|soccer|tennis|run|jog|cycl|skate|surf|climb|swim|gym|workout|athlet|train|boxing|martial|snowboard|stadium|sport|dribbl|volleyball|hockey/i,
-  makeup: /make ?-?up|cosmetic|lipstick|mascara|eye|lip|nail|brush|palette|glow|pigment|beauty|perfume|skincare/i
+  makeup: /make ?-?up|cosmetic|lipstick|mascara|eye|lip|nail|brush|palette|glow|pigment|beauty|perfume|skincare/i,
+  pets: /\bcat\b|kitten|\bdog\b|puppy|\bpets?\b|feline|canine|whisker|retriever|terrier|tabby/i,
+  gardens: /garden|greenhouse|flower bed|rose|hedge|topiar|patio|courtyard|orchard|pergola/i,
+  books: /\bbooks?\b|library|reading|bookshelf|pages|novel|paperback|spine|manuscript/i,
+  winter: /snow|winter|frost|ice|frozen|icicle|blizzard|glacier|snowflake/i,
+  drinks: /cocktail|drink|coffee|espresso|latte|tea|matcha|wine|juice|lemonade|bar|pour|brew/i,
+  jewelry: /jewel|necklace|earring|bracelet|gemstone|pearl|gold|silver|pendant|ring|watch/i
 };
 
 const MIN_SHORT_SIDE = 560;
