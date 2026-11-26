@@ -20,7 +20,9 @@ export const TOPICS: { id: TopicId; label: string; blurb: string }[] = [
   { id: 'wildlife', label: 'Wildlife', blurb: 'Animals in their own frame' },
   { id: 'workspace', label: 'Workspace', blurb: 'Desks, studios, making' },
   { id: 'autos', label: 'Autos', blurb: 'Machines, chrome, motion' },
-  { id: 'music', label: 'Music', blurb: 'Vinyl, stages, sound' }
+  { id: 'music', label: 'Music', blurb: 'Vinyl, stages, sound' },
+  { id: 'sports', label: 'Sports', blurb: 'Movement, courts, grit' },
+  { id: 'makeup', label: 'Makeup', blurb: 'Colour, skin, detail' }
 ];
 
 export const TOPIC_LABEL = Object.fromEntries(
@@ -47,7 +49,9 @@ export const TOPIC_ALIASES: Record<TopicId, string[]> = {
   wildlife: ['wildlife', 'animal', 'animals', 'bird', 'birds', 'fox', 'deer', 'bear', 'elephant', 'wild'],
   workspace: ['workspace', 'desk', 'office', 'studio', 'work', 'workstation', 'home office', 'atelier', 'laptop', 'notebook'],
   autos: ['auto', 'autos', 'car', 'cars', 'automobile', 'automotive', 'classic car', 'motor', 'roadster', 'dashboard'],
-  music: ['music', 'concert', 'vinyl', 'record', 'records', 'guitar', 'stage', 'dj', 'sound', 'instrument', 'piano']
+  music: ['music', 'concert', 'vinyl', 'record', 'records', 'guitar', 'stage', 'dj', 'sound', 'instrument', 'piano'],
+  sports: ['sport', 'sports', 'athletics', 'athlete', 'game', 'match', 'basketball', 'football', 'soccer', 'tennis', 'running', 'runner', 'jogging', 'gym', 'fitness', 'workout', 'training', 'cycling', 'skateboard', 'surfing', 'climbing', 'swimming', 'yoga', 'court', 'field', 'track'],
+  makeup: ['makeup', 'make-up', 'cosmetic', 'cosmetics', 'beauty', 'lipstick', 'mascara', 'eyeshadow', 'eyeliner', 'foundation', 'concealer', 'blush', 'lip gloss', 'palettes', 'brushes', 'brush', 'nail', 'nails', 'manicure', 'pedicure', 'skincare', 'perfume', 'fragrance', 'salon', 'glam']
 };
 
 export const TOPIC_IDS = TOPICS.map((t) => t.id);

@@ -32,7 +32,9 @@ const PLAN = {
   wildlife: { target: 30, queries: ['wildlife', 'bird', 'animal', 'deer', 'bear', 'owl', 'fox', 'eagle', 'wolf'] },
   workspace: { target: 30, queries: ['workspace', 'desk', 'studio'] },
   autos: { target: 24, queries: ['car', 'classic car', 'motorcycle'] },
-  music: { target: 28, queries: ['music', 'concert', 'vinyl record', 'guitar'] }
+  music: { target: 28, queries: ['music', 'concert', 'vinyl record', 'guitar'] },
+  sports: { target: 28, queries: ['basketball', 'football sport', 'soccer', 'tennis', 'running track', 'cycling', 'skateboard', 'swimming', 'volleyball', 'gym workout', 'surfing', 'hockey'] },
+  makeup: { target: 28, queries: ['makeup', 'cosmetics', 'lipstick', 'eyeshadow', 'makeup brushes', 'nail polish', 'mascara', 'perfume bottle', 'skincare products', 'makeup palette'] }
 };
 
 // A title is the only cheap signal we have before the image lands, so each topic
@@ -109,6 +111,14 @@ const RULES = {
   music: {
     allow: /music|concert|vinyl|record|guitar|piano|stage|band|dj|instrument|speaker|headphone|singer|drum|microphone|audio|melody/i,
     deny: /hall|architecture/i
+  },
+  sports: {
+    allow: /basketball|baseball|softball|football|soccer|futsal|tennis|badminton|volleyball|netball|cricket|rugby|hockey|lacrosse|jogging|marathon|athletic|athlete|cycling|cyclist|skateboard|skateboarding|surfing|surfer|climbing|swimming|swimmer|diving|gym|workout|weightlift|powerlift|crossfit|boxing|martial art|karate|judo|taekwondo|fencing|wrestl|snowboard|parkour|calisthen|paddleboard|kayak|archery|pickleball|padel|goalkeep|penalty|dribbl|sports field|playing (basket|football|tennis|soccer)/i,
+    deny: /basket weav|wicker|\bchair\b|stool|\begg\b|eggs|palette|stock photo|billboard|poster|sign\b|turtle|tortoise|bear|fish|whale|dolphin|duck|goose|penguin|frog|otter|\bseal\b|\bdog\b|\bcat\b|animal|wildlife|insect|butterfly|swimming pool/i
+  },
+  makeup: {
+    allow: /make ?-?up|cosmetic|lipstick|mascara|eyelin|eyeshadow|eye shadow|lip gloss|lipgloss|concealer|blush\b|bronzer|highlighter|makeup brush|brushes|palettes?\b|nail polish|manicure|pedicure|glitter|pigment|eyebrow|eyelash|lashes|perfume|fragrance|cosmetology|beauty product|skincare|skin care|lipstick/i,
+    deny: /cake|cupcake|cookie|breakfast|coffee|kitchen|restaurant|wall\b|building|street|landscape|mountain|snow|ski\b/i
   }
 };
 
@@ -143,7 +153,9 @@ const TOPIC_HINTS = {
   wildlife: /wildlife|animal|bird|fox|deer|bear|elephant|lion|wolf|owl|fish/i,
   workspace: /workspace|desk|office|studio|work|laptop|computer|notebook|atelier/i,
   autos: /car|auto|motorcycle|vehicle|roadster|drive|dashboard|wheel|garage/i,
-  music: /music|concert|vinyl|record|guitar|piano|stage|band|dj|instrument/i
+  music: /music|concert|vinyl|record|guitar|piano|stage|band|dj|instrument/i,
+  sports: /basketball|football|soccer|tennis|run|jog|cycl|skate|surf|climb|swim|gym|workout|athlet|train|boxing|martial|snowboard|stadium|sport|dribbl|volleyball|hockey/i,
+  makeup: /make ?-?up|cosmetic|lipstick|mascara|eye|lip|nail|brush|palette|glow|pigment|beauty|perfume|skincare/i
 };
 
 const MIN_SHORT_SIDE = 560;

@@ -186,6 +186,18 @@ const DESCRIPTIONS = {
     'Vinyl, worn sleeves, and low light.',
     'A stage before the room fills up.',
     'Saved for the listening board: instruments and volume.'
+  ],
+  sports: [
+    'Motion held for one frame — effort, grain, and light.',
+    'A study in athleticism: line, muscle, and momentum.',
+    'Court, track, or field — the game between the plays.',
+    'Saved for the sideline board: grit, colour, and movement.'
+  ],
+  makeup: [
+    'Pigment, skin, and the detail of a close frame.',
+    'A beauty study in colour and light.',
+    'Brushes, gloss, and product reduced to palette.',
+    'Saved for the vanity board: cosmetics, honestly lit.'
   ]
 };
 
@@ -209,7 +221,9 @@ const TOPIC_TAGS = {
   wildlife: ['wild', 'patient', 'natural'],
   workspace: ['functional', 'tactile', 'lived-in'],
   autos: ['mechanical', 'chrome', 'motion'],
-  music: ['sonic', 'low-light', 'expressive']
+  music: ['sonic', 'low-light', 'expressive'],
+  sports: ['kinetic', 'gritty', 'athletic'],
+  makeup: ['glossy', 'chromatic', 'beauty']
 };
 
 const CREATORS = [
@@ -251,7 +265,11 @@ const CREATORS = [
   { id: 'c36', name: 'Night Drive', handle: 'nightdrive', hue: 240, bio: 'Machines after dark.' },
   { id: 'c37', name: 'Pressed Vinyl', handle: 'pressedvinyl', hue: 300, bio: 'Records, sleeves, and sound.' },
   { id: 'c38', name: 'Stage Light', handle: 'stagelight', hue: 276, bio: 'Concerts and instruments.' },
-  { id: 'c39', name: 'High Country', handle: 'highcountry', hue: 160, bio: 'Ridgelines and weather.' }
+  { id: 'c39', name: 'High Country', handle: 'highcountry', hue: 160, bio: 'Ridgelines and weather.' },
+  { id: 'c40', name: 'Halftime', handle: 'halftime', hue: 128, bio: 'Sport, motion, and the grit between plays.' },
+  { id: 'c41', name: 'Overtime', handle: 'overtimeco', hue: 168, bio: 'Courts, tracks, and athletes in frame.' },
+  { id: 'c42', name: 'Powder Room', handle: 'powderroom', hue: 344, bio: 'Colour, skin, and cosmetic detail.' },
+  { id: 'c43', name: 'Glow Index', handle: 'glowindex', hue: 320, bio: 'Makeup as a palette study.' }
 ];
 
 const CREATOR_BY_TOPIC = {
@@ -274,7 +292,9 @@ const CREATOR_BY_TOPIC = {
   wildlife: ['c31', 'c32'],
   workspace: ['c33', 'c34'],
   autos: ['c35', 'c36'],
-  music: ['c37', 'c38']
+  music: ['c37', 'c38'],
+  sports: ['c40', 'c41'],
+  makeup: ['c42', 'c43']
 };
 
 const EDITORIAL = new Set([10, 15, 29, 48, 63, 83, 88, 95, 104, 111, 116, 127, 141]);

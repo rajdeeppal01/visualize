@@ -77,7 +77,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3010>. The dataset and image derivatives are checked in, so no network or seeding step is needed. The library is 631 pins across 20 visual categories.
+Open <http://localhost:3010>. The dataset and image derivatives are checked in, so no network or seeding step is needed. The library is 669 pins across 22 visual categories.
 
 To rebuild the corpus:
 

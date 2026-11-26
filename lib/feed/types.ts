@@ -18,7 +18,9 @@ export type TopicId =
   | 'wildlife'
   | 'workspace'
   | 'autos'
-  | 'music';
+  | 'music'
+  | 'sports'
+  | 'makeup';
 
 export type SourceId =
   | 'interest'
