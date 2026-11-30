@@ -159,4 +159,12 @@ The deterministic ranker and contract tests stay the moat. Next, in order:
 
 Reference-system notes are in [docs/architecture-notes.md](docs/architecture-notes.md).
 
+## Handoff
+
+Picking this project up cold? Read [HANDOFF.md](HANDOFF.md) first. It is a single
+self-contained brief: current state, repo/environment, the feed architecture map, the
+content-pipeline recipes (add-a-topic vs top-up-existing), the open Unsplash work with its
+unresolved decisions, verification gates, and the hard constraints. Sections 7–10 are the
+part that is unfinished.
+
 If Visualize works, you leave with a few things you genuinely like — and no urge to check again ten minutes later.
