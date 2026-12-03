@@ -77,18 +77,19 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3010>. The dataset and image derivatives are checked in, so no network or seeding step is needed. The library is 822 pins across 28 visual categories.
+Open <http://localhost:3010>. The dataset and image derivatives are checked in, so no network or seeding step is needed. The library is 857 pins across 28 visual categories.
 
 To rebuild the corpus:
 
 ```bash
-npm run fetch-images   # curated image corpus
-npm run fetch-more     # CC0 photography from Wikimedia Commons (Unsplash imports)
-npm run sheet          # optional contact sheets
-npm run seed           # embeddings, hashes, LQIP, calibration set
+npm run fetch-images    # curated image corpus
+npm run fetch-more      # CC0 photography from Wikimedia Commons (Unsplash imports)
+npm run fetch-unsplash  # Unsplash API top-up for thin boards (requires UNSPLASH_ACCESS_KEY)
+npm run sheet           # optional contact sheets
+npm run seed            # embeddings, hashes, LQIP, calibration set
 ```
 
-The expanded corpus is CC0 or public-domain photography sourced from Wikimedia Commons; per-image credits are in [scripts/corpus/CREDITS.md](scripts/corpus/CREDITS.md).
+The expanded corpus combines CC0 / public-domain photography from Wikimedia Commons and Unsplash-licensed photography (self-hosted); per-image credits and licenses are in [scripts/corpus/CREDITS.md](scripts/corpus/CREDITS.md).
 
 Local runtime state lives in `data/users.json` and `data/events.jsonl`; both are gitignored and safe to delete. Hosted deployments cannot write to the serverless disk, so when `DATABASE_URL` is present each visitor's profile becomes one row in Neon Postgres (`feed_state`, keyed by `user:<uid>`, with a JSONB record and a numeric version). When `DATABASE_URL` is absent but `BLOB_READ_WRITE_TOKEN` is present, older environments keep one private Vercel Blob at `users/<uid>.json`; Postgres wins when both are configured so a suspended Blob store cannot shadow the replacement. Concurrent writes settle per environment: on Postgres or Blob a write carries the version or ETag it read, so the loser retries against the newer record; locally every visitor shares one file, so a write holds `data/users.lock` for the whole read-modify-write and lands through a rename that never leaves a half-written store behind. Either way a second tab, or the contract suite running against a live browser, cannot drop a change the other one made. The in-app **Reset demo user** rebuilds the profile through calibration either way.
 

@@ -9,10 +9,10 @@ Last updated: 2026-11-30 · HEAD commit: `0787af0` · branch `main` (tracks `ori
 
 ## 1. TL;DR — what to do next
 
-The app is **shipped, deployed, and green**. The only in-flight request is **adding
-Unsplash-sourced images to thin boards** (Makeup=10, Jewelry=15). The user explicitly
-chose **Unsplash** (rejected Pexels). A license/architecture decision was still open when
-handoff happened — see **§7** and resolve it with the user before writing code.
+The app is **shipped, deployed, and green**. The thin-board Unsplash top-up (§7) is now
+**complete** (Makeup 10 → 30, Jewelry 15 → 30, self-hosted + credited in `CREDITS.md`,
+857 pins total). Next open backlog items are in **§8** (real accounts/auth, maker pages,
+Autos top-up, dependency audit) and the README roadmap (CLIP semantic channel).
 
 ---
 
@@ -67,7 +67,7 @@ handoff happened — see **§7** and resolve it with the user before writing cod
 
 ## 4. Current state (verified)
 
-- **Corpus:** 822 pins · **28 topics** · 55 creators · 5 intentional visual duplicates +
+- **Corpus:** 857 pins · **28 topics** · 55 creators · 5 intentional visual duplicates +
   image families so the dedupe invariant has something real to act on.
 - **Topics:** interiors, architecture, ceramics, objects, botanicals, art, fashion,
   portraits, food, ritual, travel, landscapes, water, desert, night, street, wildlife,
@@ -131,56 +131,19 @@ Just raise/keep `PLAN[id].target` and run `node scripts/fetch-more-images.mjs --
 
 ---
 
-## 7. ★ PENDING: Unsplash integration (the open work)
+## 7. DONE: Unsplash integration (thin boards)
 
-**Goal:** fill thin boards — **Makeup (10 → ~30)** and **Jewelry (15 → ~30)** — from
-Unsplash, because the CC0-Unsplash-subset pool is genuinely exhausted there (verified by
-two wide query sweeps: 0 new makeup beyond 10; Commons-wide makeup/jewelry yields only
-~7–11 usable and they're low-res/CC-BY).
-
-**User decision already made:** use **Unsplash**, not Pexels. Do not re-propose alternatives.
-
-**Open fork the user was about to answer (RESOLVE FIRST):**
-
-1. **Serve mode — pick one:**
-   - **(a) Self-host + credit (RECOMMENDED for this app).** Use the API only to discover;
-     download originals; build the usual `p-NNN-480/960.webp`; record photographer + link
-     in `CREDITS.md`. Keeps the feed offline/deterministic; **zero UI/data-model change**.
-     Legal basis: the **Unsplash License** (site) allows free commercial download/use,
-     attribution "appreciated, not required", and only forbids rebuilding Unsplash as a
-     competing image service.
-   - **(b) Hotlink + on-card attribution.** Serve `images.unsplash.com` URLs directly with
-     a visible "Photo by X on Unsplash" credit. This is what the **Unsplash API display
-     Guidelines** literally ask for, BUT the feed then depends on Unsplash's CDN at runtime
-     and needs image-model + UI changes (`image.base` becomes an absolute URL template) and
-     re-tuning of the LCP/CLS contract checks.
-   - ⚠️ Real tension: the API **Guidelines** say use the returned hotlinked `photo.urls` and
-     don't permanently rehost; the **License** says you may download and self-host. Route (a)
-     leans on the License + a one-shot corpus build (treat the API as discovery). If the
-     user wants strict API-display-rule compliance, that's route (b).
-
-2. **Scope:** thin boards only · vs · also add skipped topics from Unsplash (Trains,
-   Aviation, Dance, Weddings) · vs · replenish everything toward ~35–40.
-
-**Key / auth:** user needs a free Unsplash Access Key → put in `.env.local` as
-`UNSPLASH_ACCESS_KEY=…` (that file is gitignored; **never** commit the key). Note `node`
-scripts do NOT auto-load `.env.local` — the fetcher must read it (tiny parse) or take
-`--key=`.
-
-**Endpoints/fields to map:** `GET https://api.unsplash.com/search/photos?query=makeup&per_page=30&orientation=portrait`
-with header `Authorization: Client-ID <key>` (demo = 50 req/hr, plenty for a build).
-Use `photo.id`, `photo.urls.raw` (+ append `&w=1080&fit=max&q=80&fm=jpg`),
-`photo.user.name`/`username`, `photo.links.html`, `photo.alt_description`/`width`/`height`.
-
-**How to build it:** copy `scripts/fetch-more-images.mjs` → `scripts/fetch-unsplash.mjs`,
-swap the Commons search/download for the Unsplash calls, keep the **same** accept gate +
-dHash dedupe + the **same `more.json` manifest schema** (`file,topic,title,creator,license,
-source,landingUrl,width,height`) so `seed.mjs` consumes it with no change. `license` =
-`"Unsplash License"`, `source` = `"Unsplash"`. Then reseed + verify (§9) + commit.
-
-**Note:** the existing `more.json`/CREDITS are already committed (Wikimedia CC0). Mixing in
-Unsplash-license images means the corpus is no longer single-license — record per-entry
-license so it stays auditable.
+- **Resolved decisions:** self-host + credit in `CREDITS.md` (offline/deterministic, zero
+  UI/data-model change); scope = thin boards only (**Makeup 10 → 30**, **Jewelry 15 → 30**).
+- **Implemented:** `scripts/fetch-unsplash.mjs` (`npm run fetch-unsplash`) reads
+  `UNSPLASH_ACCESS_KEY` from `--key=`, env, or `.env.local`, queries Unsplash portrait
+  search, applies the same relevance/dimension/dHash(≤6) dedupe gates, saves into
+  `public/pins/raw/more/`, appends `scripts/corpus/more.json` with `license: "Unsplash
+  License"` and `source: "Unsplash"`, and regenerates `scripts/corpus/CREDITS.md` with
+  per-entry license and source attribution.
+- `scripts/seed.mjs` also falls back to checked-in `public/pins/p-NNN-960.webp` when
+  gitignored `public/pins/raw/` or `scripts/.tmp/download-report.json` is absent, so fresh
+  clones can append images and reseed cleanly.
 
 ---
 
