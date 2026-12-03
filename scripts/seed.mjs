@@ -1,6 +1,6 @@
 // Generates the Visualize prototype dataset: derivative images, visual embeddings,
 // perceptual hashes, LQIPs, creators, and a visually diverse calibration set.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { access, readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -8,7 +8,22 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const RAW = path.join(ROOT, 'public', 'pins', 'raw');
 const OUT = path.join(ROOT, 'public', 'pins');
 const DATA = path.join(ROOT, 'data');
-const report = JSON.parse(await readFile(path.join(ROOT, 'scripts', '.tmp', 'download-report.json'), 'utf8'));
+
+let report = null;
+try {
+  report = JSON.parse(await readFile(path.join(ROOT, 'scripts', '.tmp', 'download-report.json'), 'utf8'));
+} catch {
+  report = null;
+}
+
+async function fileExists(p) {
+  try {
+    await access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 const TITLES = {
   1: 'City Lights, Long Exposure', 2: 'Canopy Geometry', 3: 'Sixth Avenue, 8am', 4: 'Balcony Rhythm',
@@ -506,10 +521,16 @@ const perTopicCount = {};
 let processed = 0;
 
 for (const idx of Object.keys(TITLES).map(Number).sort((a, b) => a - b)) {
-  const entry = report[idx - 1];
-  if (!entry) throw new Error(`missing corpus entry #${idx}`);
-  const file = path.join(RAW, `${entry.id}.jpg`);
-  const visual = await computeVisual(file);
+  const id = 'p-' + String(idx).padStart(3, '0');
+  const entry = report?.[idx - 1];
+  const rawFile = entry ? path.join(RAW, `${entry.id}.jpg`) : null;
+  const hasRaw = rawFile ? await fileExists(rawFile) : false;
+  const fallbackWebp = path.join(OUT, `${id}-960.webp`);
+  const sourceFile = hasRaw ? rawFile : fallbackWebp;
+  if (!hasRaw && !(await fileExists(fallbackWebp))) {
+    throw new Error(`missing corpus entry #${idx} (neither raw nor ${fallbackWebp} exists)`);
+  }
+  const visual = await computeVisual(sourceFile);
   const topic = topicByIndex[idx];
   const rng = mulberry32(hashSeed('pin' + idx));
   const creatorPool = CREATOR_BY_TOPIC[topic];
@@ -520,9 +541,10 @@ for (const idx of Object.keys(TITLES).map(Number).sort((a, b) => a - b)) {
   const width = 960;
   const height = Math.round((visual.meta.height / visual.meta.width) * width);
 
-  const id = 'p-' + String(idx).padStart(3, '0');
-  await sharp(file).resize({ width: 480 }).webp({ quality: 76 }).toFile(path.join(OUT, `${id}-480.webp`));
-  await sharp(file).resize({ width: 960 }).webp({ quality: 82 }).toFile(path.join(OUT, `${id}-960.webp`));
+  if (hasRaw) {
+    await sharp(rawFile).resize({ width: 480 }).webp({ quality: 76 }).toFile(path.join(OUT, `${id}-480.webp`));
+    await sharp(rawFile).resize({ width: 960 }).webp({ quality: 82 }).toFile(path.join(OUT, `${id}-960.webp`));
+  }
 
   const views = Math.round(700 + rng() * 22000);
   const saves = Math.round(views * (0.015 + rng() * 0.06));
@@ -592,8 +614,15 @@ const extraPins = [];
 const extraTopicCount = {};
 let extraIdx = 142;
 for (const entry of moreReport) {
-  const file = path.join(RAW, 'more', entry.file);
-  const visual = await computeVisual(file);
+  const id = 'p-' + String(extraIdx++).padStart(3, '0');
+  const rawFile = path.join(RAW, 'more', entry.file);
+  const hasRaw = await fileExists(rawFile);
+  const fallbackWebp = path.join(OUT, `${id}-960.webp`);
+  const sourceFile = hasRaw ? rawFile : fallbackWebp;
+  if (!hasRaw && !(await fileExists(fallbackWebp))) {
+    throw new Error(`missing more entry ${entry.file} (neither raw nor ${fallbackWebp} exists)`);
+  }
+  const visual = await computeVisual(sourceFile);
   const topic = entry.topic;
   const topicCount = perTopicCount[topic] ?? 0;
   perTopicCount[topic] = topicCount + 1;
@@ -602,13 +631,14 @@ for (const entry of moreReport) {
   const creatorId = pool[topicCount % pool.length];
   const creator = CREATORS.find((c) => c.id === creatorId);
 
-  const id = 'p-' + String(extraIdx++).padStart(3, '0');
   const rng = mulberry32(hashSeed('more' + entry.file));
   const width = 960;
   const height = Math.round((visual.meta.height / visual.meta.width) * width);
 
-  await sharp(file).resize({ width: 480 }).webp({ quality: 74 }).toFile(path.join(OUT, `${id}-480.webp`));
-  await sharp(file).resize({ width: 960 }).webp({ quality: 78 }).toFile(path.join(OUT, `${id}-960.webp`));
+  if (hasRaw) {
+    await sharp(rawFile).resize({ width: 480 }).webp({ quality: 74 }).toFile(path.join(OUT, `${id}-480.webp`));
+    await sharp(rawFile).resize({ width: 960 }).webp({ quality: 78 }).toFile(path.join(OUT, `${id}-960.webp`));
+  }
 
   const views = Math.round(700 + rng() * 22000);
   const saves = Math.round(views * (0.015 + rng() * 0.06));
