@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import TopicBar from '@/components/TopicBar';
 import MasonryFeed from '@/components/MasonryFeed';
@@ -94,6 +95,7 @@ function feedParams(args: {
 }
 
 export default function Home() {
+  const router = useRouter();
   const uidRef = useRef('');
   const sidRef = useRef('');
   const loadedIdsRef = useRef<string[]>([]);
@@ -862,7 +864,10 @@ export default function Home() {
           onHide={hideItem}
           onLessLike={lessLike}
           onOpenSimilar={openItem}
-          onCreator={(item) => pushToast(`${item.creator.name} on the net — maker pages are coming.`)}
+          onCreator={(item) => {
+            setModal(null);
+            router.push(`/maker/${encodeURIComponent(item.creator.handle)}`);
+          }}
         />
       )}
 

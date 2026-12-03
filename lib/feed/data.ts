@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Creator, Pin, StoredPin } from './types';
+import type { Creator, FeedItem, Pin, StoredPin, TopicId } from './types';
+import { TOPIC_LABEL } from './topics';
 import { buildInsight } from './insight';
 
 interface PinsFile {
@@ -69,4 +70,63 @@ export function toPublicPin(pin: StoredPin): Pin {
     insight: buildInsight(pin.image),
     stats: pin.stats
   };
+}
+
+export interface MakerTopicSummary {
+  topic: TopicId;
+  label: string;
+  count: number;
+}
+
+export interface MakerPageData {
+  creator: Creator;
+  topics: MakerTopicSummary[];
+  items: FeedItem[];
+}
+
+export function findCreator(handleOrId: string): Creator | null {
+  const needle = handleOrId.trim().toLowerCase();
+  if (!needle) return null;
+  return (
+    getCreators().find((c) => c.handle.toLowerCase() === needle || c.id.toLowerCase() === needle) ?? null
+  );
+}
+
+export function getMakerPageData(handleOrId: string): MakerPageData | null {
+  const creator = findCreator(handleOrId);
+  if (!creator) return null;
+
+  const seenFamilies = new Set<string>();
+  const makerPins = getPins()
+    .filter((pin) => pin.creatorId === creator.id)
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .filter((pin) => {
+      if (!pin.image.family) return true;
+      if (seenFamilies.has(pin.image.family)) return false;
+      seenFamilies.add(pin.image.family);
+      return true;
+    });
+
+  const topicCounts = new Map<TopicId, number>();
+  for (const pin of makerPins) {
+    topicCounts.set(pin.topic, (topicCounts.get(pin.topic) ?? 0) + 1);
+  }
+  const topics: MakerTopicSummary[] = [...topicCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([topic, count]) => ({
+      topic,
+      label: TOPIC_LABEL[topic] ?? topic,
+      count
+    }));
+
+  const items: FeedItem[] = makerPins.map((pin) => ({
+    pin: toPublicPin(pin),
+    creator: { ...creator, followed: false },
+    reason: { code: 'following', label: `By ${creator.name}`, semantic: true },
+    source: 'following',
+    seen: false,
+    score: 1
+  }));
+
+  return { creator, topics, items };
 }

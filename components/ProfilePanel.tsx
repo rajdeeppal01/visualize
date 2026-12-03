@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import type { FeedItem, ProfileSummary } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
 import { CloseIcon, RefreshIcon, SlidersIcon, UserIcon } from './icons';
@@ -163,7 +164,12 @@ export default function ProfilePanel({
               <h3 className="tune-heading">Following</h3>
               <div className="profile-follows">
                 {followingCreators.map((creator) => (
-                  <div className="profile-follow" key={creator.id}>
+                  <Link
+                    href={`/maker/${encodeURIComponent(creator.handle)}`}
+                    className="profile-follow"
+                    key={creator.id}
+                    onClick={onClose}
+                  >
                     <span
                       className="profile-follow-avatar"
                       style={{
@@ -177,7 +183,7 @@ export default function ProfilePanel({
                       <strong>{creator.name}</strong>
                       <em>@{creator.handle}</em>
                     </span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </section>

@@ -250,7 +250,7 @@ export default function PinModal({
               type="button"
               className="modal-creator-link"
               onClick={() => onCreator(item)}
-              aria-label={`${item.creator.name} on the net`}
+              aria-label={`View maker page for ${item.creator.name}`}
             >
               <span
                 className="avatar avatar-md"
@@ -265,7 +265,7 @@ export default function PinModal({
                 <span>
                   @{item.creator.handle}
                   <em className="creator-net">
-                    <LinkIcon size={10} /> on the net
+                    <LinkIcon size={10} /> Maker page
                   </em>
                 </span>
               </span>
