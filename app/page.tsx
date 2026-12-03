@@ -16,6 +16,7 @@ import Toasts, { type ToastItem } from '@/components/Toasts';
 import { RefreshIcon, SparkIcon } from '@/components/icons';
 import { dotQuip } from '@/lib/agent/dot';
 import { DEFAULT_TUNE, type FeedItem, type FeedResponse, type ProfileSummary, type TuneState } from '@/lib/feed/types';
+import type { PublicAccount } from '@/lib/feed/auth';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
 
 type Tab = 'discover' | 'following';
@@ -34,6 +35,7 @@ const REFUSED_CODES: Record<string, StorageCode | null> = {
 
 interface MeResponse {
   storage?: 'ok' | StorageCode;
+  account?: PublicAccount | null;
   profile?: ProfileSummary;
   calibrationSkipped?: boolean;
   follows?: string[];
@@ -109,6 +111,7 @@ export default function Home() {
   const lastQuipRef = useRef(0);
 
   const [booted, setBooted] = useState(false);
+  const [account, setAccount] = useState<PublicAccount | null>(null);
   const [profile, setProfile] = useState<ProfileSummary | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [follows, setFollows] = useState<Set<string>>(new Set());
@@ -168,6 +171,7 @@ export default function Home() {
       if (!response.ok) return;
       const data = (await response.json()) as MeResponse;
       markStorage(data.storage && data.storage !== 'ok' ? data.storage : null);
+      setAccount(data.account ?? null);
       if (data.profile) setProfile(data.profile);
       if (data.follows) setFollows(new Set(data.follows));
       if (data.savedPinIds) setSavedIds(new Set(data.savedPinIds));
@@ -579,6 +583,32 @@ export default function Home() {
     pushToast('Demo user cleared. Let’s rebuild your taste');
   }, [pushToast]);
 
+  const handleAuthChange = useCallback(
+    (nextAccount: PublicAccount | null) => {
+      setAccount(nextAccount);
+      if (!nextAccount) {
+        const freshUid = randomId('u');
+        uidRef.current = freshUid;
+        try {
+          window.localStorage.setItem('visualize.uid', freshUid);
+        } catch {
+          // ignore storage errors
+        }
+      }
+      impressRef.current = new Set();
+      setItems([]);
+      setMeta(null);
+      setReloadKey((key) => key + 1);
+      void refreshMe();
+      pushToast(
+        nextAccount
+          ? `Signed in as @${nextAccount.handle}`
+          : 'Signed out — browsing anonymously on this device'
+      );
+    },
+    [pushToast, refreshMe]
+  );
+
   const openItem = useCallback((item: FeedItem) => {
     setModal(item);
     setPeek(item);
@@ -899,6 +929,9 @@ export default function Home() {
       <ProfilePanel
         open={profileOpen}
         onClose={() => setProfileOpen(false)}
+        account={account}
+        anonymousUid={uidRef.current}
+        onAuthChange={handleAuthChange}
         profile={profile}
         savedItems={savedItems}
         followingCreators={followingCreators}

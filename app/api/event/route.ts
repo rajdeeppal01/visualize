@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { settle } from '@/lib/api/storage';
+import { resolveRequestIdentity } from '@/lib/feed/auth';
 import { appendEvent, mutateUser, type IncomingEvent } from '@/lib/feed/store';
 import { applyEvent } from '@/lib/feed/state';
 
@@ -17,21 +18,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
-  if (!body.uid || body.uid.length > 80) {
+  const { uid } = resolveRequestIdentity(request, body.uid);
+  if (!uid || uid.length > 80) {
     return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
   }
   if (!ALLOWED.has(body.type)) {
     return NextResponse.json({ error: 'Unsupported event type' }, { status: 400 });
   }
 
+  const normalized: IncomingEvent = { ...body, uid };
   const outcome = await settle(
-    mutateUser(body.uid, (user) => {
-      applyEvent(user, body, Date.now());
+    mutateUser(uid, (user) => {
+      applyEvent(user, normalized, Date.now());
       return null;
     })
   );
   if (!outcome.ok) return outcome.response;
 
-  await appendEvent(body);
+  await appendEvent(normalized);
   return NextResponse.json({ ok: true });
 }

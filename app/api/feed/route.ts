@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveRequestIdentity } from '@/lib/feed/auth';
 import { readUser } from '@/lib/feed/store';
 import { rankFeed } from '@/lib/feed/rank';
 import { DEFAULT_TUNE, type TuneState } from '@/lib/feed/types';
@@ -14,7 +15,7 @@ function numberParam(value: string | null, fallback: number, min: number, max: n
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const uid = (params.get('uid') ?? '').trim();
+  const { uid } = resolveRequestIdentity(request, params.get('uid'));
   if (!uid || uid.length > 80) {
     return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
   }

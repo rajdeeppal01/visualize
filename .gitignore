@@ -5,6 +5,8 @@ out
 public/pins/raw
 data/users.json
 data/users.lock
+data/accounts.json
+data/accounts.lock
 data/*.tmp
 data/events.jsonl
 scripts/.tmp

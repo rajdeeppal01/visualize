@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveRequestIdentity } from '@/lib/feed/auth';
 import { getMakerPageData } from '@/lib/feed/data';
 import { readUser } from '@/lib/feed/store';
 
@@ -14,7 +15,7 @@ export async function GET(
     return NextResponse.json({ error: 'Maker not found' }, { status: 404 });
   }
 
-  const uid = (request.nextUrl.searchParams.get('uid') ?? '').trim();
+  const { uid } = resolveRequestIdentity(request, request.nextUrl.searchParams.get('uid'));
   let following = false;
   let savedIds: string[] = [];
 

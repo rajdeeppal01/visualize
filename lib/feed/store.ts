@@ -604,3 +604,187 @@ export async function appendEvent(event: IncomingEvent): Promise<void> {
   await fs.mkdir(path.dirname(EVENTS_FILE), { recursive: true });
   await fs.appendFile(EVENTS_FILE, JSON.stringify(record) + '\n');
 }
+
+export interface AccountRecord {
+  handle: string;
+  displayName: string;
+  uid: string;
+  salt: string;
+  passwordHash: string;
+  createdAt: number;
+}
+
+const ACCOUNTS_FILE = path.join(process.cwd(), 'data', 'accounts.json');
+const ACCOUNTS_LOCK = path.join(process.cwd(), 'data', 'accounts.lock');
+const accountStateKey = (handle: string) => `account:${handle}`;
+const accountBlobKey = (handle: string) => `accounts/${encodeURIComponent(handle)}.json`;
+
+async function readAccountsFile(): Promise<Record<string, AccountRecord>> {
+  try {
+    const text = await fs.readFile(ACCOUNTS_FILE, 'utf8');
+    return JSON.parse(text) as Record<string, AccountRecord>;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw new StorageError('unreachable', `The local account store could not be read: ${String(error)}`, {
+      cause: error
+    });
+  }
+}
+
+async function writeAccountsFile(accounts: Record<string, AccountRecord>): Promise<void> {
+  const temp = `${ACCOUNTS_FILE}.${process.pid}.tmp`;
+  await fs.mkdir(path.dirname(ACCOUNTS_FILE), { recursive: true });
+  await fs.writeFile(temp, JSON.stringify(accounts, null, 2));
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fs.rename(temp, ACCOUNTS_FILE);
+      return;
+    } catch (error) {
+      if (isLocked(error) && attempt < RENAME_RETRIES) {
+        await backoff(attempt);
+        continue;
+      }
+      await fs.rm(temp, { force: true }).catch(() => undefined);
+      throw new StorageError('unreachable', `The local account store could not be written: ${String(error)}`, {
+        cause: error
+      });
+    }
+  }
+}
+
+async function withAccountsWrite<T>(task: () => Promise<T>): Promise<T> {
+  const started = Date.now();
+  await fs.mkdir(path.dirname(ACCOUNTS_LOCK), { recursive: true });
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fs.writeFile(ACCOUNTS_LOCK, String(process.pid), { flag: 'wx' });
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+        throw new StorageError('unreachable', `Account lock failed: ${String(error)}`, { cause: error });
+      }
+      const held = await fs.stat(ACCOUNTS_LOCK).catch(() => null);
+      if (held && Date.now() - held.mtimeMs > LOCK_STALE) {
+        await fs.rm(ACCOUNTS_LOCK, { force: true }).catch(() => undefined);
+        continue;
+      }
+      if (Date.now() - started > LOCK_WAIT) {
+        throw new StorageError('conflict', 'Another writer holds the local account store.');
+      }
+      await backoff(attempt);
+    }
+  }
+  try {
+    return await task();
+  } finally {
+    await fs.rm(ACCOUNTS_LOCK, { force: true }).catch(() => undefined);
+  }
+}
+
+export async function readAccount(handle: string): Promise<AccountRecord | null> {
+  const normalized = handle.trim().toLowerCase();
+  if (!normalized) return null;
+
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      const [row] = await db`SELECT record FROM feed_state WHERE key = ${accountStateKey(normalized)}`;
+      return row ? (row.record as AccountRecord) : null;
+    } catch (error) {
+      throw storageError(error, 'unreachable');
+    }
+  }
+
+  if (onBlob) {
+    try {
+      const result = await get(accountBlobKey(normalized), {
+        access: 'private',
+        useCache: false,
+        token: BLOB_TOKEN
+      });
+      if (!result || result.statusCode !== 200 || !result.stream) return null;
+      const text = await new Response(result.stream).text();
+      return JSON.parse(text) as AccountRecord;
+    } catch (error) {
+      if (error instanceof BlobNotFoundError) return null;
+      throw storageError(error, 'unreachable');
+    }
+  }
+
+  const accounts = await readAccountsFile();
+  return accounts[normalized] ?? null;
+}
+
+/** Returns false if the handle already exists. */
+export async function createAccount(account: AccountRecord): Promise<boolean> {
+  const normalized = account.handle.trim().toLowerCase();
+  const record: AccountRecord = { ...account, handle: normalized };
+
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      const rows = await db`
+        INSERT INTO feed_state (key, record, version, updated_at)
+        VALUES (${accountStateKey(normalized)}, ${JSON.stringify(record)}::jsonb, 1, now())
+        ON CONFLICT (key) DO NOTHING
+        RETURNING key
+      `;
+      return rows.length > 0;
+    } catch (error) {
+      throw storageError(error, 'unreachable');
+    }
+  }
+
+  if (onBlob) {
+    try {
+      await put(accountBlobKey(normalized), JSON.stringify(record), {
+        access: 'private',
+        addRandomSuffix: false,
+        allowOverwrite: false,
+        contentType: 'application/json',
+        token: BLOB_TOKEN
+      });
+      return true;
+    } catch (error) {
+      if (error instanceof BlobPreconditionFailedError) return false;
+      throw storageError(error, 'unreachable');
+    }
+  }
+
+  return enqueue(() =>
+    withAccountsWrite(async () => {
+      const accounts = await readAccountsFile();
+      if (accounts[normalized]) return false;
+      accounts[normalized] = record;
+      await writeAccountsFile(accounts);
+      return true;
+    })
+  );
+}
+
+/** Copies an anonymous visitor's taste/saves/follows into a newly created account uid. */
+export async function cloneUserRecord(fromUid: string, toUid: string): Promise<void> {
+  if (!fromUid || fromUid === toUid) return;
+  const loaded = await loadUser(fromUid);
+  if (!loaded.user) return;
+  const source = loaded.user;
+  await mutateUser(toUid, (target) => {
+    target.follows = [...source.follows];
+    target.calibration = [...source.calibration];
+    target.calibrationSkipped = source.calibrationSkipped;
+    target.saves = [...source.saves];
+    target.dwell = [...source.dwell];
+    target.hiddenPins = [...source.hiddenPins];
+    target.hiddenCreators = [...source.hiddenCreators];
+    target.hiddenTopics = [...source.hiddenTopics];
+    target.hiddenFamilies = source.hiddenFamilies ? [...source.hiddenFamilies] : [];
+    target.hiddenAt = source.hiddenAt ? { ...source.hiddenAt } : {};
+    target.seen = { ...source.seen };
+    target.feedback = [...source.feedback];
+    return null;
+  });
+}

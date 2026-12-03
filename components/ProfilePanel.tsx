@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import type { PublicAccount } from '@/lib/feed/auth';
 import type { FeedItem, ProfileSummary } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
 import { CloseIcon, RefreshIcon, SlidersIcon, UserIcon } from './icons';
@@ -17,6 +18,9 @@ export interface ProfileCreator {
 interface ProfilePanelProps {
   open: boolean;
   onClose: () => void;
+  account: PublicAccount | null;
+  anonymousUid: string;
+  onAuthChange: (account: PublicAccount | null) => void;
   profile: ProfileSummary | null;
   savedItems: FeedItem[];
   followingCreators: ProfileCreator[];
@@ -28,6 +32,9 @@ interface ProfilePanelProps {
 export default function ProfilePanel({
   open,
   onClose,
+  account,
+  anonymousUid,
+  onAuthChange,
   profile,
   savedItems,
   followingCreators,
@@ -35,6 +42,12 @@ export default function ProfilePanel({
   onTune,
   onRecalibrate
 }: ProfilePanelProps) {
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
+  const [handle, setHandle] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [password, setPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -49,6 +62,49 @@ export default function ProfilePanel({
   const readiness = profile ? Math.round(profile.readiness * 100) : 0;
   const topics = profile?.topTopics ?? [];
   const topWeight = topics[0]?.weight ?? 1;
+  const avatarLetter = account ? account.displayName.charAt(0).toUpperCase() : 'Y';
+
+  const submitAuth = async (event: FormEvent) => {
+    event.preventDefault();
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const payload =
+        authMode === 'register'
+          ? { handle, password, displayName: displayName.trim() || undefined, anonymousUid }
+          : { handle, password };
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = (await response.json()) as { account?: PublicAccount; error?: string };
+      if (!response.ok || !data.account) {
+        setAuthError(data.error ?? 'Something went wrong — try again.');
+        return;
+      }
+      setHandle('');
+      setDisplayName('');
+      setPassword('');
+      onAuthChange(data.account);
+    } catch {
+      setAuthError('Could not reach the server.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      onAuthChange(null);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   return (
     <div className="drawer-overlay" role="presentation" onMouseDown={onClose}>
@@ -63,9 +119,11 @@ export default function ProfilePanel({
               <UserIcon size={13} /> Your profile
             </p>
             <h2>
-              Yours, <em>quietly.</em>
+              {account ? account.displayName : <>Yours, <em>quietly.</em></>}
             </h2>
-            <p className="tune-sub">Anonymous · kept on this device</p>
+            <p className="tune-sub">
+              {account ? `Signed in as @${account.handle} · synced across devices` : 'Anonymous · kept on this device'}
+            </p>
           </div>
           <button type="button" className="icon-btn bordered" onClick={onClose} aria-label="Close profile">
             <CloseIcon size={18} />
@@ -81,11 +139,13 @@ export default function ProfilePanel({
                   background: `conic-gradient(var(--accent) ${Math.max(3, readiness * 3.6)}deg, var(--line) 0)`
                 }}
               >
-                <span className="avatar avatar-you">Y</span>
+                <span className="avatar avatar-you">{avatarLetter}</span>
               </span>
               <div className="profile-identity-copy">
                 <strong>{profile?.calibrated ? 'Taste calibrated' : 'Still learning your taste'}</strong>
-                <span>{readiness}% signal strength · 0 of it shared with anyone</span>
+                <span>
+                  {readiness}% signal strength · {account ? 'durable across browsers' : '0 of it shared with anyone'}
+                </span>
               </div>
             </div>
             <div className="profile-stats">
@@ -188,6 +248,105 @@ export default function ProfilePanel({
               </div>
             </section>
           )}
+
+          <section className="tune-section">
+            <h3 className="tune-heading">Account</h3>
+            {account ? (
+              <div className="auth-signed-in">
+                <p className="tune-empty">
+                  Signed in as <strong>@{account.handle}</strong>. Your saves, follows, and taste vector follow you
+                  to any device.
+                </p>
+                <button type="button" className="btn btn-ghost" disabled={authBusy} onClick={() => void signOut()}>
+                  {authBusy ? 'Signing out…' : 'Sign out'}
+                </button>
+              </div>
+            ) : (
+              <form className="auth-form" onSubmit={(e) => void submitAuth(e)}>
+                <div className="auth-tabs" role="tablist" aria-label="Account mode">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMode === 'register'}
+                    className={`auth-tab${authMode === 'register' ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setAuthMode('register');
+                      setAuthError(null);
+                    }}
+                  >
+                    Create account
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMode === 'login'}
+                    className={`auth-tab${authMode === 'login' ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setAuthMode('login');
+                      setAuthError(null);
+                    }}
+                  >
+                    Sign in
+                  </button>
+                </div>
+                <p className="tune-empty">
+                  {authMode === 'register'
+                    ? 'Keep your current saves, follows, and taste across devices.'
+                    : 'Load your saved profile on this browser.'}
+                </p>
+                <label className="auth-field">
+                  <span>Handle</span>
+                  <input
+                    type="text"
+                    name="handle"
+                    autoComplete="username"
+                    placeholder="e.g. maya"
+                    value={handle}
+                    onChange={(e) => setHandle(e.target.value)}
+                    required
+                    minLength={3}
+                    maxLength={24}
+                  />
+                </label>
+                {authMode === 'register' && (
+                  <label className="auth-field">
+                    <span>Display name (optional)</span>
+                    <input
+                      type="text"
+                      name="displayName"
+                      autoComplete="name"
+                      placeholder="Maya"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      maxLength={40}
+                    />
+                  </label>
+                )}
+                <label className="auth-field">
+                  <span>Password</span>
+                  <input
+                    type="password"
+                    name="password"
+                    autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                    placeholder="At least 6 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    maxLength={128}
+                  />
+                </label>
+                {authError && (
+                  <p className="auth-error" role="alert">
+                    {authError}
+                  </p>
+                )}
+                <button type="submit" className="btn btn-primary" disabled={authBusy}>
+                  {authBusy ? 'Working…' : authMode === 'register' ? 'Save profile to account' : 'Sign in'}
+                </button>
+              </form>
+            )}
+          </section>
 
           <section className="tune-section tune-actions">
             <button type="button" className="btn btn-secondary" onClick={onTune}>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveRequestIdentity } from '@/lib/feed/auth';
 import { readUser } from '@/lib/feed/store';
 import { similarPins } from '@/lib/feed/rank';
 import { getCreators, toPublicPin } from '@/lib/feed/data';
@@ -7,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const uid = (params.get('uid') ?? '').trim();
+  const { uid } = resolveRequestIdentity(request, params.get('uid'));
   const pinId = (params.get('pinId') ?? '').trim();
   const limit = Math.min(12, Math.max(3, Number.parseInt(params.get('limit') ?? '6', 10) || 6));
   if (!uid) return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });

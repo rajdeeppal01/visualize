@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { settle } from '@/lib/api/storage';
+import { resolveRequestIdentity } from '@/lib/feed/auth';
 import { appendEvent, mutateUser, type IncomingEvent } from '@/lib/feed/store';
 import { applyEvent } from '@/lib/feed/state';
 import { buildProfile } from '@/lib/feed/rank';
@@ -14,7 +15,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
-  const uid = (body.uid ?? '').trim();
+  const { uid } = resolveRequestIdentity(request, body.uid);
   if (!uid || uid.length > 80) return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
 
   const pinIds = Array.from(new Set(body.pinIds ?? [])).slice(0, 12);
