@@ -9,10 +9,10 @@ Last updated: 2026-11-30 · HEAD commit: `0787af0` · branch `main` (tracks `ori
 
 ## 1. TL;DR — what to do next
 
-The app is **shipped, deployed, and green**. The thin-board Unsplash top-up (§7) is now
-**complete** (Makeup 10 → 30, Jewelry 15 → 30, self-hosted + credited in `CREDITS.md`,
-857 pins total). Next open backlog items are in **§8** (real accounts/auth, maker pages,
-Autos top-up, dependency audit) and the README roadmap (CLIP semantic channel).
+The app is **shipped, deployed, and green**. The thin-board Unsplash top-up (§7) and
+**Maker pages** (`/maker/[handle]` + `/api/maker/[handle]`) are now **complete**. Next
+open backlog items are in **§8** (real accounts/auth, Autos top-up, dependency audit) and
+the README roadmap (CLIP semantic channel).
 
 ---
 
@@ -151,7 +151,8 @@ Just raise/keep `PLAN[id].target` and run `node scripts/fetch-more-images.mjs --
 
 - **Real accounts / auth** so friends get durable, separate profiles (today it's anonymous
   localStorage `uid`). This is the biggest product gap for sharing.
-- **Maker pages** ("creator pages are coming" is surfaced in the UI but not built).
+- **Maker pages** — **done**: `/maker/[handle]` + `GET /api/maker/[handle]`, linked from
+  `PinModal` and `ProfilePanel` following list, with Follow/Save/topic filter/modal reuse.
 - **Autos** is the thinnest legacy board (24) if you want to grow it.
 - Dependency audit: `npm audit --omit=dev` reports **4 high, 0 critical** — unfixed by
   choice (no breaking upgrade forced yet). Worth a look.
