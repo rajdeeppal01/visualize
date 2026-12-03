@@ -9,10 +9,11 @@ Last updated: 2026-11-30 · HEAD commit: `0787af0` · branch `main` (tracks `ori
 
 ## 1. TL;DR — what to do next
 
-The app is **shipped, deployed, and green**. The thin-board Unsplash top-up (§7) and
-**Maker pages** (`/maker/[handle]` + `/api/maker/[handle]`) are now **complete**. Next
-open backlog items are in **§8** (real accounts/auth, Autos top-up, dependency audit) and
-the README roadmap (CLIP semantic channel).
+The app is **shipped, deployed, and green**. The thin-board Unsplash top-up (§7),
+**Maker pages** (`/maker/[handle]` + `/api/maker/[handle]`), and **real accounts / auth**
+(`/api/auth/{register,login,logout}` with scrypt + signed `HttpOnly` cookies stored in the
+same Postgres/Blob/file backend) are now **complete**. Next open items: **Autos** top-up,
+dependency audit (`npm audit`), and the README roadmap **CLIP semantic channel**.
 
 ---
 
@@ -149,8 +150,12 @@ Just raise/keep `PLAN[id].target` and run `node scripts/fetch-more-images.mjs --
 
 ## 8. Other open backlog (not started)
 
-- **Real accounts / auth** so friends get durable, separate profiles (today it's anonymous
-  localStorage `uid`). This is the biggest product gap for sharing.
+- **Real accounts / auth** — **done**: handle + password accounts (`crypto.scryptSync` +
+  HMAC-SHA256 `HttpOnly` `visualize_session` cookie), stored in `feed_state` (`account:<handle>`)
+  on Neon Postgres / `accounts/<handle>.json` on Blob / `data/accounts.json` locally.
+  Anonymous browsing and `contract-check.mjs` stay 100% compatible; creating an account
+  clones the visitor's existing anonymous saves/follows/calibration into a durable `acct-`
+  profile, and signing out rotates back to a fresh anonymous session.
 - **Maker pages** — **done**: `/maker/[handle]` + `GET /api/maker/[handle]`, linked from
   `PinModal` and `ProfilePanel` following list, with Follow/Save/topic filter/modal reuse.
 - **Autos** is the thinnest legacy board (24) if you want to grow it.
