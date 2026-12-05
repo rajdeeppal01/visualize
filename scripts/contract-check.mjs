@@ -800,19 +800,22 @@ async function main() {
   // older document stayed glued to the end of a shorter one. The store then
   // refused to be read rather than pretending to be empty — the corrupt-file
   // rule in store.ts is what made that loud instead of silent.
-  await seedCheck('concurrent sessions keep the contract and their own writes', async () => {
+  await check('concurrent sessions keep the contract and their own writes', async () => {
     const SESSIONS = 24;
     const REST = 10;
     const tag = 'swarm_' + Math.random().toString(36).slice(2, 8);
     const visitors = Array.from({ length: SESSIONS }, (_, index) => `${tag}_v${index}`);
-    seeded.push(...visitors);
+    if (LOCAL) seeded.push(...visitors);
 
-    const post = (route, body) =>
-      fetch(BASE + route, {
+    const post = async (route, body) => {
+      const res = await fetch(BASE + route, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body)
       });
+      if (!res.ok) broken.push(`${body.uid} ${route} returned ${res.status}`);
+      return res;
+    };
 
     let pages = 0;
     const broken = [];
@@ -834,25 +837,56 @@ async function main() {
       await post('/api/feedback', { uid, action: 'hide', pinId: second[0], scope: 'pin' });
       const third = judge(await feed(uid, { sid }));
       if (third.includes(second[0])) broken.push(`${uid} was served a pin they had just hidden`);
-      return { uid, saved: first[1], hidden: second[0], seen: first.slice(0, REST) };
+      return { uid, sid, saved: first[1], hidden: second[0], seen: first.slice(0, REST), third };
     };
 
-    const outcomes = await Promise.all(visitors.map(session));
-    assert(broken.length === 0, broken.slice(0, 3).join(' | '));
+    try {
+      const outcomes = await Promise.all(visitors.map(session));
+      assert(broken.length === 0, broken.slice(0, 3).join(' | '));
 
-    // Every write above went through the lock a live browser holds too, so the
-    // question is not whether one visitor was served but whether any record won.
-    const users = parseUsers(readUsersText());
-    const lost = (label, missing) => {
-      assert(missing.length === 0, `${missing.length} of ${SESSIONS} sessions lost their ${label}`);
-    };
-    lost('saves', outcomes.filter((o) => !(users[o.uid]?.saves ?? []).some((save) => save.pinId === o.saved)));
-    lost('hides', outcomes.filter((o) => !(users[o.uid]?.hiddenPins ?? []).includes(o.hidden)));
-    lost(
-      'seen entries',
-      outcomes.filter((o) => o.seen.some((pinId) => !users[o.uid]?.seen?.[pinId]))
-    );
-    return `${SESSIONS} sessions, ${pages} pages, ${outcomes.length * (REST + 2)} writes, no lost records`;
+      const lost = (label, missing) => {
+        assert(missing.length === 0, `${missing.length} of ${SESSIONS} sessions lost their ${label}`);
+      };
+
+      if (LOCAL) {
+        // Every write above went through the lock a live browser holds too, so the
+        // question is not whether one visitor was served but whether any record won.
+        const users = parseUsers(readUsersText());
+        lost('saves', outcomes.filter((o) => !(users[o.uid]?.saves ?? []).some((save) => save.pinId === o.saved)));
+        lost('hides', outcomes.filter((o) => !(users[o.uid]?.hiddenPins ?? []).includes(o.hidden)));
+        lost(
+          'seen entries',
+          outcomes.filter((o) => o.seen.some((pinId) => !users[o.uid]?.seen?.[pinId]))
+        );
+      } else {
+        // Against a hosted store, verify persisted saves via /api/me and seen/hide
+        // enforcement via the ranked pages already returned.
+        const checks = await Promise.all(
+          outcomes.map(async (o) => {
+            const res = await fetch(`${BASE}/api/me?uid=${encodeURIComponent(o.uid)}`);
+            const me = res.ok ? await res.json() : null;
+            const savedOk = (me?.savedPinIds ?? []).includes(o.saved);
+            const restRepeated = o.seen.filter((pinId) => o.third.includes(pinId));
+            return { uid: o.uid, savedOk, restRepeated };
+          })
+        );
+        lost('saves', checks.filter((c) => !c.savedOk));
+        lost('seen rest window', checks.filter((c) => c.restRepeated.length > 0));
+      }
+      return `${SESSIONS} sessions, ${pages} pages, ${outcomes.length * (REST + 2)} writes, no lost records`;
+    } finally {
+      if (!LOCAL) {
+        await Promise.all(
+          visitors.map((uid) =>
+            fetch(BASE + '/api/reset', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ uid })
+            }).catch(() => undefined)
+          )
+        );
+      }
+    }
   });
 
   if (FUZZ) await fuzzRound();
