@@ -44,6 +44,15 @@ const PLAN = {
       'pearl bracelet gemstone jewelry',
       'silver jewelry still life'
     ]
+  },
+  autos: {
+    target: 30,
+    queries: [
+      'classic car vintage automotive',
+      'sports car detail chrome',
+      'vintage motorcycle cafe racer',
+      'porsche car aesthetic street'
+    ]
   }
 };
 
@@ -55,6 +64,10 @@ const RULES = {
   jewelry: {
     allow: /jewel|jewelry|jewellery|jeweled|jewelled|necklace|earring|bracelet|bangle|pendant|brooch|gemstone|diamond|anklet|tiara|cufflink|signet|cameo|pearl|ring\b|rings\b|gold\b|silver\b|chain\b|locket|watch\b|wristwatch/i,
     deny: /goldfish|boxing|ring road|\bmine\b|wreath|drain|sink|phone|clock tower|chefchaouen|compass|\bcoast\b|canyon|mount|hill|river|lake|deer|gull|bird|\bdog\b|\bcat\b|kitten|puppy|running|trek|street scene|traffic|wedding couple|bride and groom/i
+  },
+  autos: {
+    allow: /\bcar\b|\bcars\b|auto|automotive|motorcycle|motorbike|vehicle|roadster|coupe|sedan|porsche|ferrari|bmw|mercedes|volkswagen|mustang|steering|dashboard|headlight|wheel|classic|vintage/i,
+    deny: /toy\b|lego|train|airplane|plane|boat|ship|bicycle|bike lane|traffic jam|parking lot|crash|accident/i
   }
 };
 
@@ -63,7 +76,8 @@ const BLOCKED_TITLE =
 
 const TOPIC_HINTS = {
   makeup: /make ?-?up|cosmetic|lipstick|mascara|eye|lip|nail|brush|palette|glow|pigment|beauty|perfume|skincare/i,
-  jewelry: /jewel|necklace|earring|bracelet|gemstone|pearl|gold|silver|pendant|ring|watch/i
+  jewelry: /jewel|necklace|earring|bracelet|gemstone|pearl|gold|silver|pendant|ring|watch/i,
+  autos: /\bcar\b|auto|motorcycle|roadster|coupe|porsche|classic|chrome|headlight|dashboard|wheel/i
 };
 
 const MIN_SHORT_SIDE = 560;

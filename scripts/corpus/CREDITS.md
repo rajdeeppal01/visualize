@@ -490,7 +490,7 @@ Corpus images are sourced from Wikimedia Commons (CC0 / public domain) and Unspl
 - Office desk with computer and music player — Jeff Sheldon ugmonk (CC0, Wikimedia Commons) — https://commons.wikimedia.org/wiki/File:Office_desk_with_computer_and_music_player_(Unsplash).jpg
 - Winter Workspace 2 — Norbert Levajsics levajsics (CC0, Wikimedia Commons) — https://commons.wikimedia.org/wiki/File:Winter_Workspace_2_(Unsplash).jpg
 
-## autos (24)
+## autos (30)
 
 - Man sitting in teal car — Etienne Desclides atn (CC0, Wikimedia Commons) — https://commons.wikimedia.org/wiki/File:Man_sitting_in_teal_car_(Unsplash).jpg
 - Motorcycle light — Abhijeet Somvanshi abhijeets06 (CC0, Wikimedia Commons) — https://commons.wikimedia.org/wiki/File:Motorcycle_light_(Unsplash).jpg
@@ -516,6 +516,12 @@ Corpus images are sourced from Wikimedia Commons (CC0 / public domain) and Unspl
 - Blue car dashboard and wheel — Igor Ovsyannykov igorovsyannykov (CC0, Wikimedia Commons) — https://commons.wikimedia.org/wiki/File:Blue_car_dashboard_and_wheel_(Unsplash).jpg
 - Old Cars — Esmee Holdijk esmeeholdijk (CC0, Wikimedia Commons) — https://commons.wikimedia.org/wiki/File:Old_Cars_(Unsplash).jpg
 - Steering wheel rusty car — Keith Wickramasekara kwickramasekara (CC0, Wikimedia Commons) — https://commons.wikimedia.org/wiki/File:Steering_wheel_rusty_car_(Unsplash).jpg
+- Black car on gray asphalt road during daytime — Nathan Dumlao nate_dumlao (Unsplash License, Unsplash) — https://unsplash.com/photos/black-car-on-gray-asphalt-road-during-daytime-gQYUUn5byyE
+- Black car macro shot — Serge Kutuzov serge_k (Unsplash License, Unsplash) — https://unsplash.com/photos/black-car-macro-shot-TNybYN-LqJo
+- An old red car parked on the side of the road — Mauro Lima limamauro23 (Unsplash License, Unsplash) — https://unsplash.com/photos/an-old-red-car-parked-on-the-side-of-the-road-TR8rggvW3aU
+- A woman sitting in the drivers seat of a green car — Lance Reis lancereis (Unsplash License, Unsplash) — https://unsplash.com/photos/a-woman-sitting-in-the-drivers-seat-of-a-green-car-B13WHVW0uP0
+- Silver mercedes benz car on road during daytime — Tolga Ahmetler t_ahmetler (Unsplash License, Unsplash) — https://unsplash.com/photos/silver-mercedes-benz-car-on-road-during-daytime-VrXIrpPUB0k
+- A white convertible car — Ömer Haktan Bulut omerhaktan (Unsplash License, Unsplash) — https://unsplash.com/photos/a-white-convertible-car-F3_14hBrG1Y
 
 ## music (28)
 
