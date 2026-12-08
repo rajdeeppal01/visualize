@@ -9,11 +9,12 @@ Last updated: 2026-11-30 · HEAD commit: `0787af0` · branch `main` (tracks `ori
 
 ## 1. TL;DR — what to do next
 
-The app is **shipped, deployed, and green**. The thin-board Unsplash top-up (§7),
-**Maker pages** (`/maker/[handle]` + `/api/maker/[handle]`), and **real accounts / auth**
-(`/api/auth/{register,login,logout}` with scrypt + signed `HttpOnly` cookies stored in the
-same Postgres/Blob/file backend) are now **complete**. Next open items: **Autos** top-up,
-dependency audit (`npm audit`), and the README roadmap **CLIP semantic channel**.
+The app is **shipped, deployed, and green**. All §7–§8 operational items are now
+**complete**: Unsplash thin-board top-ups (Makeup, Jewelry, Autos → 30 pins each; 863 pins
+total), **Maker pages** (`/maker/[handle]` + `/api/maker/[handle]`), **real accounts /
+auth** (`/api/auth/{register,login,logout}`), **hosted Postgres concurrency verification**
+(24 sessions / 288 writes / 0 lost), and **0 npm audit vulnerabilities**. The only
+remaining feature on the README roadmap is the **CLIP semantic channel**.
 
 ---
 
@@ -68,7 +69,7 @@ dependency audit (`npm audit`), and the README roadmap **CLIP semantic channel**
 
 ## 4. Current state (verified)
 
-- **Corpus:** 857 pins · **28 topics** · 55 creators · 5 intentional visual duplicates +
+- **Corpus:** 863 pins · **28 topics** · 55 creators · 5 intentional visual duplicates +
   image families so the dedupe invariant has something real to act on.
 - **Topics:** interiors, architecture, ceramics, objects, botanicals, art, fashion,
   portraits, food, ritual, travel, landscapes, water, desert, night, street, wildlife,
@@ -158,9 +159,8 @@ Just raise/keep `PLAN[id].target` and run `node scripts/fetch-more-images.mjs --
   profile, and signing out rotates back to a fresh anonymous session.
 - **Maker pages** — **done**: `/maker/[handle]` + `GET /api/maker/[handle]`, linked from
   `PinModal` and `ProfilePanel` following list, with Follow/Save/topic filter/modal reuse.
-- **Autos** is the thinnest legacy board (24) if you want to grow it.
-- Dependency audit: `npm audit --omit=dev` reports **4 high, 0 critical** — unfixed by
-  choice (no breaking upgrade forced yet). Worth a look.
+- **Autos** — **done**: topped up from 24 → 30 pins via `scripts/fetch-unsplash.mjs --topic=autos`.
+- Dependency audit — **done**: `npm audit` and `npm audit --omit=dev` now report **0 vulnerabilities** (`cross-spawn` updated + `zod >=4.6.6` override).
 - Automated Pexels/Unsplash/Openverse import pipeline (§7 is the first slice of this).
 
 ---
