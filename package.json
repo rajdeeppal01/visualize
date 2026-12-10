@@ -12,6 +12,7 @@
     "fetch-unsplash": "node scripts/fetch-unsplash.mjs",
     "sheet": "node scripts/contact-sheet.mjs",
     "seed": "node scripts/seed.mjs",
+    "embed-clip": "node scripts/embed-clip.mjs",
     "contract": "node scripts/contract-check.mjs",
     "replay": "node scripts/replay.mjs",
     "perf": "node scripts/perf-check.mjs"

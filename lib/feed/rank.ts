@@ -14,8 +14,16 @@ import type {
 import { DEFAULT_TUNE } from './types';
 import { TOPIC_ALIASES, TOPIC_LABEL } from './topics';
 import { getPins, getCreators, getCalibrationIds, toPublicPin } from './data';
+import {
+  buildTasteEmbedding,
+  DEFAULT_EMBEDDING_BLEND,
+  embeddingSimilarity,
+  getPinEmbedding,
+  type ChannelBlend,
+  type DualEmbedding
+} from './embeddings';
 import type { UserRecord } from './store';
-import { clamp, cosine, hashNoise, hammingHex, normalize } from './util';
+import { clamp, cosine, hashNoise, hammingHex } from './util';
 
 const HOUR = 3600000;
 const DAY = 86400000;
@@ -39,7 +47,7 @@ export const DEFAULT_WEIGHTS = {
 export type RankWeights = Partial<typeof DEFAULT_WEIGHTS>;
 
 interface TasteModel {
-  vector: number[] | null;
+  vector: DualEmbedding | null;
   topicAffinity: Map<string, number>;
   seed: StoredPin | null;
   strongDwell: number;
@@ -71,6 +79,7 @@ export interface RankOptions {
   exclude?: string[];
   now?: number;
   weights?: RankWeights;
+  embeddingBlend?: ChannelBlend;
 }
 
 function buildTaste(user: UserRecord, pinsById: Map<string, StoredPin>, now = Date.now()): TasteModel {
@@ -91,8 +100,7 @@ function buildTaste(user: UserRecord, pinsById: Map<string, StoredPin>, now = Da
   }
   for (const pinId of user.calibration) add(pinId, 1.3);
 
-  const dim = pinsById.values().next().value?.image.embedding.length ?? 0;
-  const vector = new Array<number>(dim).fill(0);
+  const weightedPins: { pin: StoredPin; weight: number }[] = [];
   const topicAffinity = new Map<string, number>();
   let total = 0;
 
@@ -100,7 +108,7 @@ function buildTaste(user: UserRecord, pinsById: Map<string, StoredPin>, now = Da
     const pin = pinsById.get(pinId);
     if (!pin) continue;
     total += weight;
-    for (let i = 0; i < dim; i++) vector[i] += pin.image.embedding[i] * weight;
+    weightedPins.push({ pin, weight });
     topicAffinity.set(pin.topic, (topicAffinity.get(pin.topic) ?? 0) + weight);
   }
 
@@ -113,7 +121,7 @@ function buildTaste(user: UserRecord, pinsById: Map<string, StoredPin>, now = Da
   }
   if (!seed && user.calibration.length) seed = pinsById.get(user.calibration[user.calibration.length - 1]) ?? null;
 
-  return { vector: total > 0 ? normalize(vector) : null, topicAffinity, seed, strongDwell };
+  return { vector: buildTasteEmbedding(weightedPins), topicAffinity, seed, strongDwell };
 }
 
 function matchesQuery(pin: StoredPin, q: string): boolean {
@@ -303,6 +311,7 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
   const now = options.now ?? Date.now();
   const w = { ...DEFAULT_WEIGHTS, ...(options.weights ?? {}) };
+  const blend = options.embeddingBlend ?? DEFAULT_EMBEDDING_BLEND;
   const allPins = getPins();
   const creators = getCreators();
   const creatorById = new Map(creators.map((c) => [c.id, c]));
@@ -361,24 +370,28 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
   const seedSims = new Map<string, number>();
   if (seed) {
-    for (const pin of inScope) seedSims.set(pin.id, cosine(seed.image.embedding, pin.image.embedding));
+    const seedEmb = getPinEmbedding(seed);
+    for (const pin of inScope) seedSims.set(pin.id, embeddingSimilarity(seedEmb, getPinEmbedding(pin), blend));
   }
   const sortedSims = [...seedSims.values()].sort((a, b) => b - a);
   const visualCutoff = sortedSims.length ? Math.max(0.2, sortedSims[Math.min(7, sortedSims.length - 1)]) : 1;
 
   const tasteSims = new Map<string, number>();
   if (taste.vector) {
-    for (const pin of inScope) tasteSims.set(pin.id, clamp(cosine(taste.vector, pin.image.embedding), 0, 1));
+    for (const pin of inScope) {
+      tasteSims.set(pin.id, clamp(embeddingSimilarity(taste.vector, getPinEmbedding(pin), blend), 0, 1));
+    }
   }
   const sortedTaste = [...tasteSims.values()].sort((a, b) => a - b);
   const interestCutoff = sortedTaste.length ? sortedTaste[Math.floor(sortedTaste.length * 0.45)] : 0;
 
   // "Less like this" demotes the cluster, not just the one pin.
-  const lessSignals = user.feedback
+  const lessEmbeddings = user.feedback
     .filter((entry) => entry.action === 'less')
     .slice(-50)
     .map((entry) => pinsById.get(entry.pinId))
-    .filter((pin): pin is StoredPin => Boolean(pin));
+    .filter((pin): pin is StoredPin => Boolean(pin))
+    .map((pin) => getPinEmbedding(pin));
 
   const rows: Scored[] = [];
   for (const pin of inScope) {
@@ -414,9 +427,10 @@ export function rankFeed(options: RankOptions): FeedResponse {
 
     if (seen24 && !tune.includeSeen) score *= 0.15;
     if (pin.image.family && oldestByFamily.get(pin.image.family) !== pin.id) score -= 0.06;
-    if (lessSignals.length) {
-      const closest = lessSignals.reduce(
-        (max, signal) => Math.max(max, cosine(signal.image.embedding, pin.image.embedding)),
+    if (lessEmbeddings.length) {
+      const pinEmb = getPinEmbedding(pin);
+      const closest = lessEmbeddings.reduce(
+        (max, signalEmb) => Math.max(max, embeddingSimilarity(signalEmb, pinEmb, blend)),
         0
       );
       score -= 0.18 * closest;
@@ -536,7 +550,10 @@ export function rankFeed(options: RankOptions): FeedResponse {
       let maxSim = 0;
       let sameCreator = 0;
       for (const placed of ordered) {
-        maxSim = Math.max(maxSim, cosine(placed.pin.image.embedding, remaining[i].pin.image.embedding));
+        maxSim = Math.max(
+          maxSim,
+          embeddingSimilarity(getPinEmbedding(placed.pin), getPinEmbedding(remaining[i].pin), blend)
+        );
         if (placed.pin.creatorId === remaining[i].pin.creatorId) sameCreator++;
       }
       const utility =
@@ -649,6 +666,7 @@ export function similarPins(pinId: string, limit: number, user: UserRecord): { p
   const hiddenCreators = new Set(user.hiddenCreators.filter((id) => hideActive(`creator:${id}`)));
   const hiddenTopics = new Set<string>(user.hiddenTopics.filter((id) => hideActive(`topic:${id}`)));
   const hiddenFamilies = new Set((user.hiddenFamilies ?? []).filter((family) => hideActive(`family:${family}`)));
+  const baseEmb = getPinEmbedding(base);
   const scored = allPins
     .filter(
       (pin) =>
@@ -658,7 +676,7 @@ export function similarPins(pinId: string, limit: number, user: UserRecord): { p
         !hiddenTopics.has(pin.topic) &&
         !(pin.image.family && hiddenFamilies.has(pin.image.family))
     )
-    .map((pin) => ({ pin, sim: cosine(base.image.embedding, pin.image.embedding) }))
+    .map((pin) => ({ pin, sim: embeddingSimilarity(baseEmb, getPinEmbedding(pin), DEFAULT_EMBEDDING_BLEND) }))
     .sort((a, b) => b.sim - a.sim)
     .filter(({ pin }) => !isDuplicate(base, pin));
 
