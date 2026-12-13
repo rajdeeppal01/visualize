@@ -162,12 +162,13 @@ function similarAnswer(item: FeedItem): string {
 }
 
 function triviaAnswer(item: FeedItem): string {
+  const insight = item.pin.insight;
   const options = [
-    `${formatCount(item.pin.stats.saves)} saves and ${formatCount(item.pin.stats.likes)} likes on this one.`,
+    `${insight.light} light with ${CONTRAST_PHRASE[insight.contrast]} and a ${insight.warmth} cast.`,
     `It's ${item.pin.image.width}×${item.pin.image.height} — a ${orientation(item)} crop.`,
-    `The average colour is ${item.pin.insight.dominantName}, ${item.pin.image.dominant}.`,
+    `The average colour is ${insight.dominantName}, ${item.pin.image.dominant}.`,
     `Tags: ${item.pin.styleTags.join(', ')}.`,
-    `${formatCount(item.pin.stats.views)} views, and it still reads quiet.`
+    `Colour harmony reads as ${HARMONY_PHRASE[insight.harmony]}.`
   ];
   return pick(options, item.pin.id + 'trivia');
 }
@@ -217,7 +218,7 @@ export function dotQuip(item: FeedItem): string {
     `a ${orientation(item)} crop held together by ${insight.dominantName}.`,
     `${topic} doing exactly what ${topic} should.`,
     `${insight.colorA}${insight.colorB ? ` against ${insight.colorB}` : ''}. that's the tension.`,
-    `${formatCount(item.pin.stats.saves)} saves. it's earning them.`
+    `${CONTRAST_PHRASE[insight.contrast]}, ${insight.warmth} cast — quietly held together.`
   ];
   return pick(quips, item.pin.id);
 }
