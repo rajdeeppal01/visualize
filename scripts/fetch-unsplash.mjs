@@ -53,6 +53,21 @@ const PLAN = {
       'vintage motorcycle cafe racer',
       'porsche car aesthetic street'
     ]
+  },
+  sports: {
+    target: 60,
+    queries: [
+      'basketball court hoop aesthetic',
+      'surfing ocean wave surfer',
+      'tennis court racket player',
+      'road cycling cyclist',
+      'running track athlete sprint',
+      'skateboarding skater street',
+      'rock climbing climber outdoor',
+      'boxing gym training athlete',
+      'swimming pool swimmer',
+      'football soccer pitch stadium'
+    ]
   }
 };
 
@@ -68,6 +83,10 @@ const RULES = {
   autos: {
     allow: /\bcar\b|\bcars\b|auto|automotive|motorcycle|motorbike|vehicle|roadster|coupe|sedan|porsche|ferrari|bmw|mercedes|volkswagen|mustang|steering|dashboard|headlight|wheel|classic|vintage/i,
     deny: /toy\b|lego|train|airplane|plane|boat|ship|bicycle|bike lane|traffic jam|parking lot|crash|accident/i
+  },
+  sports: {
+    allow: /basket ?ball|soccer|football|tennis|surf|surfer|surfing|cycl|bicycle|bike|running|runner|track\b|sprint|marathon|skate ?board|skater|climb|climber|boxing|boxer|swim|swimmer|volleyball|baseball|golf|hockey|ski|snowboard|gym|workout|athlete|athletic|stadium|court\b|pitch\b|hoop\b|racket|ball\b|kayak|paddle|yoga|training|sport/i,
+    deny: /basket weav|wicker|\bchair\b|\begg\b|dog\b|cat\b|puppy|kitten|wildlife|bird|deer|wedding|coffee|cake|food|makeup|lipstick/i
   }
 };
 
@@ -77,7 +96,8 @@ const BLOCKED_TITLE =
 const TOPIC_HINTS = {
   makeup: /make ?-?up|cosmetic|lipstick|mascara|eye|lip|nail|brush|palette|glow|pigment|beauty|perfume|skincare/i,
   jewelry: /jewel|necklace|earring|bracelet|gemstone|pearl|gold|silver|pendant|ring|watch/i,
-  autos: /\bcar\b|auto|motorcycle|roadster|coupe|porsche|classic|chrome|headlight|dashboard|wheel/i
+  autos: /\bcar\b|auto|motorcycle|roadster|coupe|porsche|classic|chrome|headlight|dashboard|wheel/i,
+  sports: /basketball|soccer|football|tennis|surf|cycl|run|track|skate|climb|box|swim|athlete|court|stadium|sport/i
 };
 
 const MIN_SHORT_SIDE = 560;
