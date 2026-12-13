@@ -10,14 +10,14 @@ Last updated: 2026-11-30 · HEAD commit: `0787af0` · branch `main` (tracks `ori
 ## 1. TL;DR — what to do next
 
 The app is **shipped, deployed, and green**. Every planned item from §7, §8, and the
-README roadmap is now **complete**: Unsplash thin-board top-ups (Makeup, Jewelry, Autos →
-30 pins each; 863 pins total), **Maker pages** (`/maker/[handle]` + `/api/maker/[handle]`),
-**real accounts / auth** (`/api/auth/{register,login,logout}`), **hosted Postgres
-concurrency verification** (24 sessions / 288 writes / 0 lost), **0 npm audit
-vulnerabilities**, and the **CLIP semantic channel** (`scripts/embed-clip.mjs` →
-`data/clip.json` + `lib/feed/embeddings.ts`, blending 35% 96-d style + 65% 512-d CLIP
-ViT-B/32 with zero runtime ML dependencies). Only Roadmap #4 (Kafka/Qdrant/microservices)
-remains intentionally deferred until real scale demands it.
+README roadmap is now **complete**: Unsplash top-ups (Makeup 30, Jewelry 30, Autos 30,
+Sports 60; 895 curated pins total), **Maker pages** (`/maker/[handle]`), **real accounts,
+user profile pages (`/u/[handle]`) & live user pin uploads** (`/api/uploads`, `sharp`
+96-d visual indexing, Postgres + local persistence), **hosted Postgres concurrency
+verification** (24 sessions / 288 writes / 0 lost), **0 npm audit vulnerabilities**, and
+the **CLIP semantic channel** (`scripts/embed-clip.mjs` → `data/clip.json` +
+`lib/feed/embeddings.ts`). Only Roadmap #4 (Kafka/Qdrant/microservices) remains
+intentionally deferred until real scale demands it.
 
 ---
 
@@ -72,7 +72,7 @@ remains intentionally deferred until real scale demands it.
 
 ## 4. Current state (verified)
 
-- **Corpus:** 863 pins · **28 topics** · 55 creators · 5 intentional visual duplicates +
+- **Corpus:** 895 pins · **28 topics** · 55 creators · 5 intentional visual duplicates +
   image families so the dedupe invariant has something real to act on.
 - **Topics:** interiors, architecture, ceramics, objects, botanicals, art, fashion,
   portraits, food, ritual, travel, landscapes, water, desert, night, street, wildlife,
