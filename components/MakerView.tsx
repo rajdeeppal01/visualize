@@ -379,7 +379,9 @@ export default function MakerView({ creator, topics, initialItems }: MakerViewPr
           onOpenSimilar={setModal}
           onCreator={(item) => {
             setModal(null);
-            if (item.creator.handle !== creator.handle) {
+            if (item.creator.id.startsWith('user:')) {
+              router.push(`/u/${encodeURIComponent(item.creator.handle)}`);
+            } else if (item.creator.handle !== creator.handle) {
               router.push(`/maker/${encodeURIComponent(item.creator.handle)}`);
             }
           }}

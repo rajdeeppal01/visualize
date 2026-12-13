@@ -80,6 +80,8 @@ export interface RankOptions {
   now?: number;
   weights?: RankWeights;
   embeddingBlend?: ChannelBlend;
+  extraPins?: StoredPin[];
+  extraCreators?: Creator[];
 }
 
 function buildTaste(user: UserRecord, pinsById: Map<string, StoredPin>, now = Date.now()): TasteModel {
@@ -312,8 +314,8 @@ export function rankFeed(options: RankOptions): FeedResponse {
   const now = options.now ?? Date.now();
   const w = { ...DEFAULT_WEIGHTS, ...(options.weights ?? {}) };
   const blend = options.embeddingBlend ?? DEFAULT_EMBEDDING_BLEND;
-  const allPins = getPins();
-  const creators = getCreators();
+  const allPins = options.extraPins?.length ? [...options.extraPins, ...getPins()] : getPins();
+  const creators = options.extraCreators?.length ? [...getCreators(), ...options.extraCreators] : getCreators();
   const creatorById = new Map(creators.map((c) => [c.id, c]));
   const pinsById = new Map(allPins.map((p) => [p.id, p]));
   // A library that stops publishing cannot hold a rolling seventy-two hour
@@ -653,8 +655,13 @@ export function buildProfile(user: UserRecord, taste?: TasteModel): ProfileSumma
   };
 }
 
-export function similarPins(pinId: string, limit: number, user: UserRecord): { pin: Pin; like: StoredPin[] } | null {
-  const allPins = getPins();
+export function similarPins(
+  pinId: string,
+  limit: number,
+  user: UserRecord,
+  extraPins?: StoredPin[]
+): { pin: Pin; like: StoredPin[] } | null {
+  const allPins = extraPins?.length ? [...extraPins, ...getPins()] : getPins();
   const base = allPins.find((pin) => pin.id === pinId);
   if (!base) return null;
   const now = Date.now();

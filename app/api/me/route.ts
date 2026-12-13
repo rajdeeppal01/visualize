@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveRequestIdentity } from '@/lib/feed/auth';
-import { readUser } from '@/lib/feed/store';
+import { resolveRequestIdentity, toPublicAccount } from '@/lib/feed/auth';
+import { listUploadedPins, readAccount, readUser } from '@/lib/feed/store';
 import { buildProfile } from '@/lib/feed/rank';
 import { creatorMap, getPins, toPublicPin } from '@/lib/feed/data';
 import type { FeedCreator, FeedItem } from '@/lib/feed/types';
@@ -8,13 +8,19 @@ import type { FeedCreator, FeedItem } from '@/lib/feed/types';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
-  const { uid, account } = resolveRequestIdentity(request, request.nextUrl.searchParams.get('uid'));
+  const { uid, account: sessionAccount } = resolveRequestIdentity(request, request.nextUrl.searchParams.get('uid'));
   if (!uid || uid.length > 80) return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
-  const { user, storage } = await readUser(uid);
+  const [{ user, storage }, uploads] = await Promise.all([readUser(uid), listUploadedPins()]);
+  const freshAccount = sessionAccount
+    ? await readAccount(sessionAccount.handle)
+        .then((rec) => (rec ? toPublicAccount(rec) : sessionAccount))
+        .catch(() => sessionAccount)
+    : null;
 
-  const pins = getPins();
+  const pins = [...uploads.map((u) => u.pin), ...getPins()];
   const pinsById = new Map(pins.map((pin) => [pin.id, pin]));
   const creators = creatorMap();
+  for (const u of uploads) creators.set(u.creator.id, u.creator);
   const followed = new Set(user.follows);
 
   const savedItems: FeedItem[] = [...user.saves]
@@ -38,7 +44,7 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     storage,
-    account,
+    account: freshAccount,
     profile: buildProfile(user),
     calibrationSkipped: user.calibrationSkipped,
     follows: user.follows,

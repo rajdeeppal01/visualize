@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { PublicAccount } from '@/lib/feed/auth';
 import type { ProfileSummary } from '@/lib/feed/types';
 import { CloseIcon, CompassIcon, SearchIcon, SlidersIcon, UsersIcon } from './icons';
 import KineticText from './KineticText';
@@ -13,12 +14,13 @@ interface HeaderProps {
   onQuery: (query: string) => void;
   onTune: () => void;
   onProfile: () => void;
+  account: PublicAccount | null;
   profile: ProfileSummary | null;
   followingCount: number;
   onHome: () => void;
 }
 
-export default function Header({ tab, onTab, query, onQuery, onTune, onProfile, profile, followingCount, onHome }: HeaderProps) {
+export default function Header({ tab, onTab, query, onQuery, onTune, onProfile, account, profile, followingCount, onHome }: HeaderProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -94,17 +96,38 @@ export default function Header({ tab, onTab, query, onQuery, onTune, onProfile, 
             <span>Tune feed</span>
           </button>
           <ThemeToggle />
+          {!account && (
+            <button type="button" className="header-signin-btn" onClick={onProfile}>
+              Sign in
+            </button>
+          )}
           <button
             type="button"
             className="avatar-ring"
             onClick={onProfile}
-            aria-label={`Open your profile. ${Math.round(readiness * 100)} percent calibrated.`}
-            title="Your profile"
+            aria-label={
+              account
+                ? `Open profile for ${account.displayName} (@${account.handle})`
+                : `Open your profile. ${Math.round(readiness * 100)} percent calibrated.`
+            }
+            title={account ? `${account.displayName} (@${account.handle})` : 'Your profile'}
             style={{
               background: `conic-gradient(var(--accent) ${Math.max(3, readiness * 360)}deg, var(--line) 0)`
             }}
           >
-            <span className="avatar avatar-lg avatar-you">Y</span>
+            <span
+              className="avatar avatar-lg avatar-you"
+              style={
+                account
+                  ? {
+                      background: `linear-gradient(135deg, hsl(${account.hue} 44% 48%), hsl(${(account.hue + 26) % 360} 34% 30%))`,
+                      color: '#ffffff'
+                    }
+                  : undefined
+              }
+            >
+              {account ? account.displayName.charAt(0).toUpperCase() : 'Y'}
+            </span>
           </button>
         </div>
       </div>

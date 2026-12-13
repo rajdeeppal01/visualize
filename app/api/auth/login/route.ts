@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { normalizeHandle, setSessionCookie, verifyPassword } from '@/lib/feed/auth';
+import { normalizeHandle, setSessionCookie, toPublicAccount, verifyPassword } from '@/lib/feed/auth';
 import { readAccount, StorageError, STORAGE_MESSAGES } from '@/lib/feed/store';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Incorrect handle or password.' }, { status: 401 });
     }
 
-    const account = { handle: record.handle, displayName: record.displayName, uid: record.uid };
+    const account = toPublicAccount(record);
     const response = NextResponse.json({ account });
     setSessionCookie(response, account);
     return response;

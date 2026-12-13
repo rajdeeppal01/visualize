@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveRequestIdentity } from '@/lib/feed/auth';
-import { readUser } from '@/lib/feed/store';
+import { listUploadedPins, readUser } from '@/lib/feed/store';
 import { similarPins } from '@/lib/feed/rank';
 import { getCreators, toPublicPin } from '@/lib/feed/data';
 
@@ -14,11 +14,19 @@ export async function GET(request: NextRequest) {
   if (!uid) return NextResponse.json({ error: 'A valid uid is required' }, { status: 400 });
   if (!pinId) return NextResponse.json({ error: 'pinId is required' }, { status: 400 });
 
-  const { user } = await readUser(uid);
-  const result = similarPins(pinId, limit, user);
+  const [{ user }, uploads] = await Promise.all([readUser(uid), listUploadedPins()]);
+  const result = similarPins(
+    pinId,
+    limit,
+    user,
+    uploads.map((u) => u.pin)
+  );
   if (!result) return NextResponse.json({ error: 'Pin not found' }, { status: 404 });
 
-  const creatorById = new Map(getCreators().map((c) => [c.id, c]));
+  const creatorById = new Map([
+    ...getCreators().map((c) => [c.id, c] as const),
+    ...uploads.map((u) => [u.creator.id, u.creator] as const)
+  ]);
   const followed = new Set(user.follows);
   return NextResponse.json({
     pin: result.pin,

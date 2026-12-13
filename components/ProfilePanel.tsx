@@ -132,22 +132,157 @@ export default function ProfilePanel({
 
         <div className="tune-scroll">
           <section className="tune-section">
-            <div className="profile-identity">
-              <span
-                className="profile-avatar"
-                style={{
-                  background: `conic-gradient(var(--accent) ${Math.max(3, readiness * 3.6)}deg, var(--line) 0)`
-                }}
-              >
-                <span className="avatar avatar-you">{avatarLetter}</span>
-              </span>
-              <div className="profile-identity-copy">
-                <strong>{profile?.calibrated ? 'Taste calibrated' : 'Still learning your taste'}</strong>
-                <span>
-                  {readiness}% signal strength · {account ? 'durable across browsers' : '0 of it shared with anyone'}
-                </span>
+            {account ? (
+              <div className="auth-signed-in">
+                <div className="profile-identity">
+                  <span
+                    className="profile-avatar"
+                    style={{
+                      background: `conic-gradient(var(--accent) ${Math.max(3, readiness * 3.6)}deg, var(--line) 0)`
+                    }}
+                  >
+                    <span
+                      className="avatar avatar-you"
+                      style={{
+                        background: `linear-gradient(135deg, hsl(${account.hue} 44% 48%), hsl(${(account.hue + 26) % 360} 34% 30%))`,
+                        color: '#ffffff'
+                      }}
+                    >
+                      {avatarLetter}
+                    </span>
+                  </span>
+                  <div className="profile-identity-copy">
+                    <strong>{account.displayName}</strong>
+                    <span>
+                      @{account.handle} · {readiness}% signal strength
+                    </span>
+                  </div>
+                </div>
+                {account.bio && <p className="tune-empty">{account.bio}</p>}
+                <div className="profile-account-links">
+                  <Link
+                    href={`/u/${encodeURIComponent(account.handle)}`}
+                    className="btn btn-primary profile-open-link"
+                    onClick={onClose}
+                  >
+                    Full profile →
+                  </Link>
+                  <Link
+                    href={`/u/${encodeURIComponent(account.handle)}?upload=1`}
+                    className="btn btn-secondary"
+                    onClick={onClose}
+                  >
+                    + Upload
+                  </Link>
+                  <button type="button" className="btn btn-ghost" disabled={authBusy} onClick={() => void signOut()}>
+                    {authBusy ? 'Signing out…' : 'Sign out'}
+                  </button>
+                </div>
               </div>
-            </div>
+            ) : (
+              <form className="auth-form" onSubmit={(e) => void submitAuth(e)}>
+                <div className="auth-tabs" role="tablist" aria-label="Account mode">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMode === 'register'}
+                    className={`auth-tab${authMode === 'register' ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setAuthMode('register');
+                      setAuthError(null);
+                    }}
+                  >
+                    Create account
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMode === 'login'}
+                    className={`auth-tab${authMode === 'login' ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setAuthMode('login');
+                      setAuthError(null);
+                    }}
+                  >
+                    Sign in
+                  </button>
+                </div>
+                <p className="tune-empty">
+                  {authMode === 'register'
+                    ? 'Claim a @handle for a full profile page and keep your saves, follows, and taste across devices.'
+                    : 'Load your saved profile on this browser.'}
+                </p>
+                <label className="auth-field">
+                  <span>Handle</span>
+                  <input
+                    type="text"
+                    name="handle"
+                    autoComplete="username"
+                    placeholder="e.g. maya"
+                    value={handle}
+                    onChange={(e) => setHandle(e.target.value)}
+                    required
+                    minLength={3}
+                    maxLength={24}
+                  />
+                </label>
+                {authMode === 'register' && (
+                  <label className="auth-field">
+                    <span>Display name (optional)</span>
+                    <input
+                      type="text"
+                      name="displayName"
+                      autoComplete="name"
+                      placeholder="Maya"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      maxLength={40}
+                    />
+                  </label>
+                )}
+                <label className="auth-field">
+                  <span>Password</span>
+                  <input
+                    type="password"
+                    name="password"
+                    autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                    placeholder="At least 6 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    maxLength={128}
+                  />
+                </label>
+                {authError && (
+                  <p className="auth-error" role="alert">
+                    {authError}
+                  </p>
+                )}
+                <button type="submit" className="btn btn-primary" disabled={authBusy}>
+                  {authBusy ? 'Working…' : authMode === 'register' ? 'Create profile & save taste' : 'Sign in'}
+                </button>
+              </form>
+            )}
+          </section>
+
+          <section className="tune-section">
+            {!account && (
+              <div className="profile-identity">
+                <span
+                  className="profile-avatar"
+                  style={{
+                    background: `conic-gradient(var(--accent) ${Math.max(3, readiness * 3.6)}deg, var(--line) 0)`
+                  }}
+                >
+                  <span className="avatar avatar-you">{avatarLetter}</span>
+                </span>
+                <div className="profile-identity-copy">
+                  <strong>{profile?.calibrated ? 'Taste calibrated' : 'Still learning your taste'}</strong>
+                  <span>{readiness}% signal strength · kept on this device</span>
+                </div>
+              </div>
+            )}
             <div className="profile-stats">
               <div>
                 <strong>{profile?.saves ?? 0}</strong>
@@ -248,105 +383,6 @@ export default function ProfilePanel({
               </div>
             </section>
           )}
-
-          <section className="tune-section">
-            <h3 className="tune-heading">Account</h3>
-            {account ? (
-              <div className="auth-signed-in">
-                <p className="tune-empty">
-                  Signed in as <strong>@{account.handle}</strong>. Your saves, follows, and taste vector follow you
-                  to any device.
-                </p>
-                <button type="button" className="btn btn-ghost" disabled={authBusy} onClick={() => void signOut()}>
-                  {authBusy ? 'Signing out…' : 'Sign out'}
-                </button>
-              </div>
-            ) : (
-              <form className="auth-form" onSubmit={(e) => void submitAuth(e)}>
-                <div className="auth-tabs" role="tablist" aria-label="Account mode">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={authMode === 'register'}
-                    className={`auth-tab${authMode === 'register' ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setAuthMode('register');
-                      setAuthError(null);
-                    }}
-                  >
-                    Create account
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={authMode === 'login'}
-                    className={`auth-tab${authMode === 'login' ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setAuthMode('login');
-                      setAuthError(null);
-                    }}
-                  >
-                    Sign in
-                  </button>
-                </div>
-                <p className="tune-empty">
-                  {authMode === 'register'
-                    ? 'Keep your current saves, follows, and taste across devices.'
-                    : 'Load your saved profile on this browser.'}
-                </p>
-                <label className="auth-field">
-                  <span>Handle</span>
-                  <input
-                    type="text"
-                    name="handle"
-                    autoComplete="username"
-                    placeholder="e.g. maya"
-                    value={handle}
-                    onChange={(e) => setHandle(e.target.value)}
-                    required
-                    minLength={3}
-                    maxLength={24}
-                  />
-                </label>
-                {authMode === 'register' && (
-                  <label className="auth-field">
-                    <span>Display name (optional)</span>
-                    <input
-                      type="text"
-                      name="displayName"
-                      autoComplete="name"
-                      placeholder="Maya"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      maxLength={40}
-                    />
-                  </label>
-                )}
-                <label className="auth-field">
-                  <span>Password</span>
-                  <input
-                    type="password"
-                    name="password"
-                    autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
-                    placeholder="At least 6 characters"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={6}
-                    maxLength={128}
-                  />
-                </label>
-                {authError && (
-                  <p className="auth-error" role="alert">
-                    {authError}
-                  </p>
-                )}
-                <button type="submit" className="btn btn-primary" disabled={authBusy}>
-                  {authBusy ? 'Working…' : authMode === 'register' ? 'Save profile to account' : 'Sign in'}
-                </button>
-              </form>
-            )}
-          </section>
 
           <section className="tune-section tune-actions">
             <button type="button" className="btn btn-secondary" onClick={onTune}>

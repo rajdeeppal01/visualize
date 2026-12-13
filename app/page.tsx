@@ -722,6 +722,7 @@ export default function Home() {
           setProfileOpen(true);
           void refreshMe();
         }}
+        account={account}
         profile={profile}
         followingCount={follows.size}
         onHome={() => {
@@ -896,7 +897,10 @@ export default function Home() {
           onOpenSimilar={openItem}
           onCreator={(item) => {
             setModal(null);
-            router.push(`/maker/${encodeURIComponent(item.creator.handle)}`);
+            const target = item.creator.id.startsWith('user:')
+              ? `/u/${encodeURIComponent(item.creator.handle)}`
+              : `/maker/${encodeURIComponent(item.creator.handle)}`;
+            router.push(target);
           }}
         />
       )}

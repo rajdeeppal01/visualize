@@ -7,7 +7,34 @@ const SESSION_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
 export interface PublicAccount {
   handle: string;
   displayName: string;
+  bio: string;
+  hue: number;
   uid: string;
+}
+
+export function defaultHueForHandle(handle: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < handle.length; i++) {
+    hash ^= handle.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % 360;
+}
+
+export function toPublicAccount(record: {
+  handle: string;
+  displayName: string;
+  bio?: string;
+  hue?: number;
+  uid: string;
+}): PublicAccount {
+  return {
+    handle: record.handle,
+    displayName: record.displayName || record.handle,
+    bio: record.bio ?? '',
+    hue: typeof record.hue === 'number' && Number.isFinite(record.hue) ? record.hue : defaultHueForHandle(record.handle),
+    uid: record.uid
+  };
 }
 
 interface SessionPayload extends PublicAccount {
@@ -67,6 +94,8 @@ export function createSessionToken(account: PublicAccount): string {
     uid: account.uid,
     handle: account.handle,
     displayName: account.displayName,
+    bio: account.bio,
+    hue: account.hue,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC
   };
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
@@ -85,14 +114,16 @@ export function verifySessionToken(token: string | undefined | null): PublicAcco
   if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
 
   try {
-    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionPayload;
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as Partial<SessionPayload>;
     if (!parsed?.uid || !parsed?.handle || typeof parsed.exp !== 'number') return null;
     if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
-    return {
+    return toPublicAccount({
       uid: parsed.uid,
       handle: parsed.handle,
-      displayName: parsed.displayName || parsed.handle
-    };
+      displayName: parsed.displayName || parsed.handle,
+      bio: parsed.bio,
+      hue: parsed.hue
+    });
   } catch {
     return null;
   }

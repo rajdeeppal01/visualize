@@ -11,7 +11,7 @@ import {
 import { neon } from '@neondatabase/serverless';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { TopicId } from './types';
+import type { Creator, StoredPin, TopicId } from './types';
 
 export interface DwellRecord {
   pinId: string;
@@ -608,6 +608,8 @@ export async function appendEvent(event: IncomingEvent): Promise<void> {
 export interface AccountRecord {
   handle: string;
   displayName: string;
+  bio?: string;
+  hue?: number;
   uid: string;
   salt: string;
   passwordHash: string;
@@ -766,6 +768,70 @@ export async function createAccount(account: AccountRecord): Promise<boolean> {
   );
 }
 
+export async function updateAccount(
+  handle: string,
+  patch: { displayName?: string; bio?: string; hue?: number }
+): Promise<AccountRecord | null> {
+  const normalized = handle.trim().toLowerCase();
+  if (!normalized) return null;
+
+  const applyPatch = (current: AccountRecord): AccountRecord => ({
+    ...current,
+    ...(patch.displayName !== undefined ? { displayName: patch.displayName } : {}),
+    ...(patch.bio !== undefined ? { bio: patch.bio } : {}),
+    ...(patch.hue !== undefined ? { hue: patch.hue } : {})
+  });
+
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      const [row] = await db`SELECT record, version FROM feed_state WHERE key = ${accountStateKey(normalized)}`;
+      if (!row) return null;
+      const next = applyPatch(row.record as AccountRecord);
+      await db`
+        UPDATE feed_state
+        SET record = ${JSON.stringify(next)}::jsonb, version = version + 1, updated_at = now()
+        WHERE key = ${accountStateKey(normalized)}
+      `;
+      return next;
+    } catch (error) {
+      throw storageError(error, 'unreachable');
+    }
+  }
+
+  if (onBlob) {
+    try {
+      const existing = await readAccount(normalized);
+      if (!existing) return null;
+      const next = applyPatch(existing);
+      await put(accountBlobKey(normalized), JSON.stringify(next), {
+        access: 'private',
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: 'application/json',
+        token: BLOB_TOKEN
+      });
+      return next;
+    } catch (error) {
+      throw storageError(error, 'unreachable');
+    }
+  }
+
+  return enqueue(() =>
+    withAccountsWrite(async () => {
+      const accounts = await readAccountsFile();
+      const existing = accounts[normalized];
+      if (!existing) return null;
+      const next = applyPatch(existing);
+      accounts[normalized] = next;
+      await writeAccountsFile(accounts);
+      return next;
+    })
+  );
+}
+
 /** Copies an anonymous visitor's taste/saves/follows into a newly created account uid. */
 export async function cloneUserRecord(fromUid: string, toUid: string): Promise<void> {
   if (!fromUid || fromUid === toUid) return;
@@ -787,4 +853,240 @@ export async function cloneUserRecord(fromUid: string, toUid: string): Promise<v
     target.feedback = [...source.feedback];
     return null;
   });
+}
+
+export interface UploadedPinRecord {
+  pin: StoredPin;
+  creator: Creator;
+  ownerHandle: string;
+}
+
+const UPLOADS_FILE = path.join(process.cwd(), 'data', 'uploads.json');
+const UPLOADS_LOCK = path.join(process.cwd(), 'data', 'uploads.lock');
+const UPLOADS_DIR = path.join(process.cwd(), 'data', 'uploads');
+const uploadPinKey = (pinId: string) => `upload_pin:${pinId}`;
+const uploadMediaKey = (pinId: string, width: 480 | 960) => `upload_media:${pinId}:${width}`;
+
+let uploadsCache: { at: number; items: UploadedPinRecord[] } | null = null;
+const UPLOADS_CACHE_TTL = 8000;
+
+async function readUploadsFile(): Promise<Record<string, UploadedPinRecord>> {
+  try {
+    const text = await fs.readFile(UPLOADS_FILE, 'utf8');
+    return JSON.parse(text) as Record<string, UploadedPinRecord>;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw new StorageError('unreachable', `The local upload store could not be read: ${String(error)}`, {
+      cause: error
+    });
+  }
+}
+
+async function writeUploadsFile(uploads: Record<string, UploadedPinRecord>): Promise<void> {
+  const temp = `${UPLOADS_FILE}.${process.pid}.tmp`;
+  await fs.mkdir(path.dirname(UPLOADS_FILE), { recursive: true });
+  await fs.writeFile(temp, JSON.stringify(uploads));
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fs.rename(temp, UPLOADS_FILE);
+      return;
+    } catch (error) {
+      if (isLocked(error) && attempt < RENAME_RETRIES) {
+        await backoff(attempt);
+        continue;
+      }
+      await fs.rm(temp, { force: true }).catch(() => undefined);
+      throw new StorageError('unreachable', `The local upload store could not be written: ${String(error)}`, {
+        cause: error
+      });
+    }
+  }
+}
+
+async function withUploadsWrite<T>(task: () => Promise<T>): Promise<T> {
+  const started = Date.now();
+  await fs.mkdir(path.dirname(UPLOADS_LOCK), { recursive: true });
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fs.writeFile(UPLOADS_LOCK, String(process.pid), { flag: 'wx' });
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+        throw new StorageError('unreachable', `Upload lock failed: ${String(error)}`, { cause: error });
+      }
+      const held = await fs.stat(UPLOADS_LOCK).catch(() => null);
+      if (held && Date.now() - held.mtimeMs > LOCK_STALE) {
+        await fs.rm(UPLOADS_LOCK, { force: true }).catch(() => undefined);
+        continue;
+      }
+      if (Date.now() - started > LOCK_WAIT) {
+        throw new StorageError('conflict', 'Another writer holds the local upload store.');
+      }
+      await backoff(attempt);
+    }
+  }
+  try {
+    return await task();
+  } finally {
+    await fs.rm(UPLOADS_LOCK, { force: true }).catch(() => undefined);
+  }
+}
+
+export async function listUploadedPins(): Promise<UploadedPinRecord[]> {
+  if (uploadsCache && Date.now() - uploadsCache.at < UPLOADS_CACHE_TTL) {
+    return uploadsCache.items;
+  }
+
+  let items: UploadedPinRecord[] = [];
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      const rows = await db`
+        SELECT record FROM feed_state
+        WHERE key LIKE 'upload_pin:%'
+        ORDER BY updated_at DESC
+        LIMIT 500
+      `;
+      items = rows.map((row) => row.record as UploadedPinRecord);
+    } catch {
+      return uploadsCache?.items ?? [];
+    }
+  } else if (onBlob) {
+    items = [];
+  } else {
+    try {
+      const map = await readUploadsFile();
+      items = Object.values(map).sort((a, b) => b.pin.createdAt - a.pin.createdAt);
+    } catch {
+      items = [];
+    }
+  }
+
+  uploadsCache = { at: Date.now(), items };
+  return items;
+}
+
+export async function listUploadedPinsByHandle(handle: string): Promise<UploadedPinRecord[]> {
+  const normalized = handle.trim().toLowerCase();
+  if (!normalized) return [];
+  const all = await listUploadedPins();
+  return all.filter((entry) => entry.ownerHandle.toLowerCase() === normalized);
+}
+
+export async function saveUploadedPin(
+  record: UploadedPinRecord,
+  webp480: Buffer,
+  webp960: Buffer
+): Promise<void> {
+  const pinId = record.pin.id;
+
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      const media480 = JSON.stringify({ data: webp480.toString('base64') });
+      const media960 = JSON.stringify({ data: webp960.toString('base64') });
+      await db`
+        INSERT INTO feed_state (key, record, version, updated_at)
+        VALUES (${uploadMediaKey(pinId, 480)}, ${media480}::jsonb, 1, now())
+        ON CONFLICT (key) DO UPDATE SET record = EXCLUDED.record, version = feed_state.version + 1, updated_at = now()
+      `;
+      await db`
+        INSERT INTO feed_state (key, record, version, updated_at)
+        VALUES (${uploadMediaKey(pinId, 960)}, ${media960}::jsonb, 1, now())
+        ON CONFLICT (key) DO UPDATE SET record = EXCLUDED.record, version = feed_state.version + 1, updated_at = now()
+      `;
+      await db`
+        INSERT INTO feed_state (key, record, version, updated_at)
+        VALUES (${uploadPinKey(pinId)}, ${JSON.stringify(record)}::jsonb, 1, now())
+        ON CONFLICT (key) DO UPDATE SET record = EXCLUDED.record, version = feed_state.version + 1, updated_at = now()
+      `;
+      uploadsCache = null;
+      return;
+    } catch (error) {
+      throw storageError(error, 'unreachable');
+    }
+  }
+
+  if (onBlob) {
+    throw new StorageError('unreachable', 'Uploads require Postgres or local file storage.');
+  }
+
+  await enqueue(() =>
+    withUploadsWrite(async () => {
+      await fs.mkdir(UPLOADS_DIR, { recursive: true });
+      await fs.writeFile(path.join(UPLOADS_DIR, `${pinId}-480.webp`), webp480);
+      await fs.writeFile(path.join(UPLOADS_DIR, `${pinId}-960.webp`), webp960);
+      const uploads = await readUploadsFile();
+      uploads[pinId] = record;
+      await writeUploadsFile(uploads);
+    })
+  );
+  uploadsCache = null;
+}
+
+export async function readUploadedMedia(pinId: string, width: 480 | 960): Promise<Buffer | null> {
+  if (!/^u-[a-z0-9-]+$/i.test(pinId)) return null;
+
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) return null;
+      const [row] = await db`SELECT record FROM feed_state WHERE key = ${uploadMediaKey(pinId, width)}`;
+      const encoded = (row?.record as { data?: string } | undefined)?.data;
+      return typeof encoded === 'string' ? Buffer.from(encoded, 'base64') : null;
+    } catch {
+      return null;
+    }
+  }
+
+  if (onBlob) return null;
+
+  try {
+    return await fs.readFile(path.join(UPLOADS_DIR, `${pinId}-${width}.webp`));
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteUploadedPin(pinId: string, ownerHandle: string): Promise<boolean> {
+  const normalized = ownerHandle.trim().toLowerCase();
+  if (!/^u-[a-z0-9-]+$/i.test(pinId) || !normalized) return false;
+
+  if (onPostgres) {
+    try {
+      await ensurePostgresSchema();
+      const db = database;
+      if (!db) throw new Error('DATABASE_URL is not configured.');
+      const [row] = await db`SELECT record FROM feed_state WHERE key = ${uploadPinKey(pinId)}`;
+      const existing = row?.record as UploadedPinRecord | undefined;
+      if (!existing || existing.ownerHandle.toLowerCase() !== normalized) return false;
+      await db`DELETE FROM feed_state WHERE key IN (${uploadPinKey(pinId)}, ${uploadMediaKey(pinId, 480)}, ${uploadMediaKey(pinId, 960)})`;
+      uploadsCache = null;
+      return true;
+    } catch (error) {
+      throw storageError(error, 'unreachable');
+    }
+  }
+
+  if (onBlob) return false;
+
+  const deleted = await enqueue(() =>
+    withUploadsWrite(async () => {
+      const uploads = await readUploadsFile();
+      const existing = uploads[pinId];
+      if (!existing || existing.ownerHandle.toLowerCase() !== normalized) return false;
+      delete uploads[pinId];
+      await writeUploadsFile(uploads);
+      await fs.rm(path.join(UPLOADS_DIR, `${pinId}-480.webp`), { force: true }).catch(() => undefined);
+      await fs.rm(path.join(UPLOADS_DIR, `${pinId}-960.webp`), { force: true }).catch(() => undefined);
+      return true;
+    })
+  );
+  uploadsCache = null;
+  return deleted;
 }

@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   createAccountUid,
+  defaultHueForHandle,
   hashPassword,
   normalizeHandle,
   setSessionCookie,
+  toPublicAccount,
   validateHandle,
   validatePassword
 } from '@/lib/feed/auth';
@@ -29,12 +31,15 @@ export async function POST(request: NextRequest) {
 
   const displayName = String(body.displayName ?? '').trim().slice(0, 40) || handle;
   const uid = createAccountUid();
+  const hue = defaultHueForHandle(handle);
   const { salt, passwordHash } = hashPassword(password);
 
   try {
     const created = await createAccount({
       handle,
       displayName,
+      bio: '',
+      hue,
       uid,
       salt,
       passwordHash,
@@ -49,7 +54,7 @@ export async function POST(request: NextRequest) {
       await cloneUserRecord(anonymousUid, uid).catch(() => undefined);
     }
 
-    const account = { handle, displayName, uid };
+    const account = toPublicAccount({ handle, displayName, bio: '', hue, uid });
     const response = NextResponse.json({ account }, { status: 201 });
     setSessionCookie(response, account);
     return response;

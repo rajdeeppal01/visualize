@@ -7,6 +7,9 @@ data/users.json
 data/users.lock
 data/accounts.json
 data/accounts.lock
+data/uploads.json
+data/uploads.lock
+data/uploads
 data/*.tmp
 data/events.jsonl
 scripts/.tmp

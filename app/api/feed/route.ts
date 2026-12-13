@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveRequestIdentity } from '@/lib/feed/auth';
-import { readUser } from '@/lib/feed/store';
+import { listUploadedPins, readUser } from '@/lib/feed/store';
 import { rankFeed } from '@/lib/feed/rank';
 import { DEFAULT_TUNE, type TuneState } from '@/lib/feed/types';
 import { clamp } from '@/lib/feed/util';
@@ -41,10 +41,12 @@ export async function GET(request: NextRequest) {
   // its own time instead of leaving the suite to guess it from a round trip.
   // Read and rank together, because both are the feed's work.
   const started = performance.now();
-  const { user } = await readUser(uid);
+  const [{ user }, uploads] = await Promise.all([readUser(uid), listUploadedPins()]);
   user.sessionId = params.get('sid') ?? user.sessionId;
 
-  const response = rankFeed({ user, cursor, limit, tune, q, topic, mode, exclude });
+  const extraPins = uploads.map((u) => u.pin);
+  const extraCreators = uploads.map((u) => u.creator);
+  const response = rankFeed({ user, cursor, limit, tune, q, topic, mode, exclude, extraPins, extraCreators });
   return NextResponse.json(response, {
     headers: { 'cache-control': 'no-store', 'server-timing': `feed;dur=${(performance.now() - started).toFixed(1)}` }
   });
