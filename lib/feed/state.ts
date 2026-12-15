@@ -2,7 +2,7 @@
 // through here as they write, and the offline replay folds twenty thousand
 // past events through the same function — so a measured replay cannot drift
 // from the product it claims to describe.
-import { creatorMap, getPins } from './data';
+import { getPins } from './data';
 import type { IncomingEvent, UserRecord } from './store';
 import type { StoredPin, TopicId } from './types';
 
@@ -18,16 +18,10 @@ interface EventMeta {
 const FEEDBACK_ACTIONS = new Set(['save', 'unsave', 'hide', 'more', 'less', 'follow', 'unfollow']);
 
 let pinTable: Map<string, StoredPin> | undefined;
-let creatorIds: Set<string> | undefined;
 
 function pinsById() {
   if (!pinTable) pinTable = new Map(getPins().map((pin) => [pin.id, pin]));
   return pinTable;
-}
-
-function knownCreators() {
-  if (!creatorIds) creatorIds = new Set(creatorMap().keys());
-  return creatorIds;
 }
 
 const markHidden = (user: UserRecord, key: string, now: number) => {
@@ -152,14 +146,6 @@ export function applyEvent(user: UserRecord, event: IncomingEvent, now = Date.no
       if (picked.length < 3) return;
       user.calibration = picked;
       user.calibrationSkipped = false;
-      const creators = knownCreators();
-      for (const id of picked) {
-        const creatorId = pinsById().get(id)?.creatorId;
-        if (creatorId && creators.has(creatorId) && !user.follows.includes(creatorId)) {
-          user.follows.push(creatorId);
-        }
-      }
-      user.follows = user.follows.slice(0, 8);
       return;
     }
     default:
