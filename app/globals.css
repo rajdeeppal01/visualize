@@ -4165,3 +4165,7 @@ a.profile-follow:hover {
   flex: 1;
   min-width: 0;
 }
+
+.profile-stats-two {
+  grid-template-columns: repeat(2, 1fr);
+}

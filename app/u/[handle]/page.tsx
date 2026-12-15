@@ -39,7 +39,6 @@ export default async function UserProfilePage(context: {
       profile={data.profile}
       initialSavedItems={data.savedItems}
       initialUploadedItems={data.uploadedItems}
-      initialFollowingCreators={data.followingCreators}
     />
   );
 }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { PublicAccount } from '@/lib/feed/auth';
-import type { Creator, FeedItem, ProfileSummary, TopicId } from '@/lib/feed/types';
+import type { FeedItem, ProfileSummary, TopicId } from '@/lib/feed/types';
 import { TOPIC_LABEL, TOPICS } from '@/lib/feed/topics';
 import MasonryFeed from './MasonryFeed';
 import PinModal from './PinModal';
@@ -26,7 +26,6 @@ interface UserProfileViewProps {
   profile: ProfileSummary;
   initialSavedItems: FeedItem[];
   initialUploadedItems: FeedItem[];
-  initialFollowingCreators: Creator[];
 }
 
 const HUE_SWATCHES = [
@@ -65,8 +64,7 @@ export default function UserProfileView({
   isOwner,
   profile,
   initialSavedItems,
-  initialUploadedItems,
-  initialFollowingCreators
+  initialUploadedItems
 }: UserProfileViewProps) {
   const router = useRouter();
   const uidRef = useRef('');
@@ -74,12 +72,11 @@ export default function UserProfileView({
   const toastIdRef = useRef(0);
 
   const [user, setUser] = useState<ProfileUser>(initialUser);
-  const [activeTab, setActiveTab] = useState<'uploads' | 'saved' | 'following'>(
+  const [activeTab, setActiveTab] = useState<'uploads' | 'saved'>(
     initialUploadedItems.length > 0 ? 'uploads' : 'saved'
   );
   const [uploadedItems, setUploadedItems] = useState<FeedItem[]>(initialUploadedItems);
   const [savedItems, setSavedItems] = useState<FeedItem[]>(initialSavedItems);
-  const [followingCreators, setFollowingCreators] = useState<Creator[]>(initialFollowingCreators);
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -92,9 +89,6 @@ export default function UserProfileView({
   const [viewerProfile, setViewerProfile] = useState<ProfileSummary | null>(isOwner ? profile : null);
   const [viewerSavedIds, setViewerSavedIds] = useState<Set<string>>(
     () => new Set(isOwner ? initialSavedItems.map((i) => i.pin.id) : [])
-  );
-  const [viewerFollows, setViewerFollows] = useState<Set<string>>(
-    () => new Set(isOwner ? initialFollowingCreators.map((c) => c.id) : [])
   );
 
   const [editing, setEditing] = useState(false);
@@ -119,11 +113,10 @@ export default function UserProfileView({
     uidRef.current = uid;
     fetch(`/api/me?uid=${encodeURIComponent(uid)}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { profile?: ProfileSummary; savedPinIds?: string[]; follows?: string[] } | null) => {
+      .then((data: { profile?: ProfileSummary; savedPinIds?: string[] } | null) => {
         if (!data) return;
         if (data.profile) setViewerProfile(data.profile);
         if (data.savedPinIds) setViewerSavedIds(new Set(data.savedPinIds));
-        if (data.follows) setViewerFollows(new Set(data.follows));
       })
       .catch(() => undefined);
   }, []);
@@ -166,23 +159,6 @@ export default function UserProfileView({
       void feedback({ action: wasSaved ? 'unsave' : 'save', pinId: item.pin.id });
     },
     [feedback, isOwner, pushToast, viewerSavedIds]
-  );
-
-  const toggleFollow = useCallback(
-    (item: FeedItem, next: boolean) => {
-      setViewerFollows((current) => {
-        const set = new Set(current);
-        if (next) set.add(item.creator.id);
-        else set.delete(item.creator.id);
-        return set;
-      });
-      if (isOwner && !next) {
-        setFollowingCreators((current) => current.filter((c) => c.id !== item.creator.id));
-      }
-      pushToast(next ? `Following ${item.creator.name}` : `Unfollowed ${item.creator.name}`);
-      void feedback({ action: next ? 'follow' : 'unfollow', creatorId: item.creator.id, pinId: item.pin.id });
-    },
-    [feedback, isOwner, pushToast]
   );
 
   const moreLike = useCallback(
@@ -390,8 +366,8 @@ export default function UserProfileView({
               <p className="eyebrow">{isOwner ? 'Your profile' : 'Member profile'}</p>
               <h1 className="maker-name">{user.displayName}</h1>
               <p className="maker-handle">
-                @{user.handle} · {uploadedItems.length} uploads · {savedItems.length} saved · {followingCreators.length}{' '}
-                following · {readiness}% taste signal{joined ? ` · joined ${joined}` : ''}
+                @{user.handle} · {uploadedItems.length} uploads · {savedItems.length} saved · {readiness}% taste signal
+                {joined ? ` · joined ${joined}` : ''}
               </p>
               {user.bio ? (
                 <p className="maker-bio">{user.bio}</p>
@@ -625,15 +601,6 @@ export default function UserProfileView({
           >
             Saved ({savedItems.length})
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'following'}
-            className={`topic-chip${activeTab === 'following' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('following')}
-          >
-            Following ({followingCreators.length})
-          </button>
         </div>
 
         {activeTab === 'uploads' ? (
@@ -689,90 +656,31 @@ export default function UserProfileView({
               )}
             </div>
           )
-        ) : activeTab === 'saved' ? (
-          savedItems.length > 0 ? (
-            <MasonryFeed
-              items={savedItems}
-              loading={false}
-              savedIds={viewerSavedIds}
-              onOpen={setModal}
-              onSave={toggleSave}
-              onMoreLike={moreLike}
-              onHide={hideItem}
-              onImpression={onImpression}
-            />
-          ) : (
-            <div className="end-card">
-              <p className="eyebrow">
-                <SparkIcon size={13} /> Empty shelf
-              </p>
-              <h2>{isOwner ? 'No saved pins yet.' : `${user.displayName} hasn't saved pins yet.`}</h2>
-              <p>
-                {isOwner
-                  ? 'Tap Save on any image in the feed and it lands here, synced to your account.'
-                  : 'Check back once they start collecting.'}
-              </p>
-              <div className="empty-actions">
-                <Link href="/" className="btn btn-primary">
-                  Explore the feed
-                </Link>
-              </div>
-            </div>
-          )
-        ) : followingCreators.length > 0 ? (
-          <div className="user-following-grid">
-            {followingCreators.map((creator) => (
-              <div key={creator.id} className="user-maker-card">
-                <Link
-                  href={`/maker/${encodeURIComponent(creator.handle)}`}
-                  className="user-maker-link"
-                >
-                  <span
-                    className="avatar avatar-md"
-                    style={{
-                      background: `linear-gradient(135deg, hsl(${creator.hue} 38% 46%), hsl(${creator.hue + 24} 30% 30%))`
-                    }}
-                    aria-hidden="true"
-                  >
-                    {creator.name.charAt(0)}
-                  </span>
-                  <div className="user-maker-copy">
-                    <strong>{creator.name}</strong>
-                    <span>@{creator.handle}</span>
-                    {creator.bio && <p>{creator.bio}</p>}
-                  </div>
-                </Link>
-                {isOwner && (
-                  <button
-                    type="button"
-                    className="profile-unfollow-btn"
-                    onClick={() => {
-                      setViewerFollows((current) => {
-                        const set = new Set(current);
-                        set.delete(creator.id);
-                        return set;
-                      });
-                      setFollowingCreators((current) => current.filter((c) => c.id !== creator.id));
-                      pushToast(`Unfollowed ${creator.name}`);
-                      void feedback({ action: 'unfollow', creatorId: creator.id });
-                    }}
-                  >
-                    Unfollow
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
+        ) : savedItems.length > 0 ? (
+          <MasonryFeed
+            items={savedItems}
+            loading={false}
+            savedIds={viewerSavedIds}
+            onOpen={setModal}
+            onSave={toggleSave}
+            onMoreLike={moreLike}
+            onHide={hideItem}
+            onImpression={onImpression}
+          />
         ) : (
           <div className="end-card">
             <p className="eyebrow">
-              <SparkIcon size={13} /> Following
+              <SparkIcon size={13} /> Empty shelf
             </p>
-            <h2>{isOwner ? 'You are not following any makers yet.' : 'Not following anyone yet.'}</h2>
-            <p>Follow makers you like from any pin or maker page to keep them in your mix.</p>
+            <h2>{isOwner ? 'No saved pins yet.' : `${user.displayName} hasn't saved pins yet.`}</h2>
+            <p>
+              {isOwner
+                ? 'Tap Save on any image in the feed and it lands here, synced to your account.'
+                : 'Check back once they start collecting.'}
+            </p>
             <div className="empty-actions">
               <Link href="/" className="btn btn-primary">
-                Find makers in the feed
+                Explore the feed
               </Link>
             </div>
           </div>
@@ -791,12 +699,10 @@ export default function UserProfileView({
           item={modal}
           profile={viewerProfile}
           saved={viewerSavedIds.has(modal.pin.id)}
-          following={viewerFollows.has(modal.creator.id)}
           uid={uidRef.current}
           sessionId={sidRef.current}
           onClose={() => setModal(null)}
           onSave={toggleSave}
-          onFollow={toggleFollow}
           onHide={hideItem}
           onLessLike={lessLike}
           onOpenSimilar={setModal}
