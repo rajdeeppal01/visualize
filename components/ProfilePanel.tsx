@@ -24,6 +24,7 @@ interface ProfilePanelProps {
   profile: ProfileSummary | null;
   savedItems: FeedItem[];
   followingCreators: ProfileCreator[];
+  onUnfollowCreator?: (creator: ProfileCreator) => void;
   onOpenPin: (item: FeedItem) => void;
   onTune: () => void;
   onRecalibrate: () => void;
@@ -38,6 +39,7 @@ export default function ProfilePanel({
   profile,
   savedItems,
   followingCreators,
+  onUnfollowCreator,
   onOpenPin,
   onTune,
   onRecalibrate
@@ -359,26 +361,37 @@ export default function ProfilePanel({
               <h3 className="tune-heading">Following</h3>
               <div className="profile-follows">
                 {followingCreators.map((creator) => (
-                  <Link
-                    href={`/maker/${encodeURIComponent(creator.handle)}`}
-                    className="profile-follow"
-                    key={creator.id}
-                    onClick={onClose}
-                  >
-                    <span
-                      className="profile-follow-avatar"
-                      style={{
-                        background: `linear-gradient(135deg, hsl(${creator.hue} 38% 46%), hsl(${creator.hue + 24} 30% 30%))`
-                      }}
-                      aria-hidden="true"
+                  <div className="profile-follow-row" key={creator.id}>
+                    <Link
+                      href={`/maker/${encodeURIComponent(creator.handle)}`}
+                      className="profile-follow"
+                      onClick={onClose}
                     >
-                      {creator.name.slice(0, 1)}
-                    </span>
-                    <span className="profile-follow-copy">
-                      <strong>{creator.name}</strong>
-                      <em>@{creator.handle}</em>
-                    </span>
-                  </Link>
+                      <span
+                        className="profile-follow-avatar"
+                        style={{
+                          background: `linear-gradient(135deg, hsl(${creator.hue} 38% 46%), hsl(${creator.hue + 24} 30% 30%))`
+                        }}
+                        aria-hidden="true"
+                      >
+                        {creator.name.slice(0, 1)}
+                      </span>
+                      <span className="profile-follow-copy">
+                        <strong>{creator.name}</strong>
+                        <em>@{creator.handle}</em>
+                      </span>
+                    </Link>
+                    {onUnfollowCreator && (
+                      <button
+                        type="button"
+                        className="profile-unfollow-btn"
+                        onClick={() => onUnfollowCreator(creator)}
+                        aria-label={`Unfollow ${creator.name}`}
+                      >
+                        Unfollow
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
             </section>

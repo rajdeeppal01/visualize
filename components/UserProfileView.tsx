@@ -722,26 +722,45 @@ export default function UserProfileView({
         ) : followingCreators.length > 0 ? (
           <div className="user-following-grid">
             {followingCreators.map((creator) => (
-              <Link
-                key={creator.id}
-                href={`/maker/${encodeURIComponent(creator.handle)}`}
-                className="user-maker-card"
-              >
-                <span
-                  className="avatar avatar-md"
-                  style={{
-                    background: `linear-gradient(135deg, hsl(${creator.hue} 38% 46%), hsl(${creator.hue + 24} 30% 30%))`
-                  }}
-                  aria-hidden="true"
+              <div key={creator.id} className="user-maker-card">
+                <Link
+                  href={`/maker/${encodeURIComponent(creator.handle)}`}
+                  className="user-maker-link"
                 >
-                  {creator.name.charAt(0)}
-                </span>
-                <div className="user-maker-copy">
-                  <strong>{creator.name}</strong>
-                  <span>@{creator.handle}</span>
-                  {creator.bio && <p>{creator.bio}</p>}
-                </div>
-              </Link>
+                  <span
+                    className="avatar avatar-md"
+                    style={{
+                      background: `linear-gradient(135deg, hsl(${creator.hue} 38% 46%), hsl(${creator.hue + 24} 30% 30%))`
+                    }}
+                    aria-hidden="true"
+                  >
+                    {creator.name.charAt(0)}
+                  </span>
+                  <div className="user-maker-copy">
+                    <strong>{creator.name}</strong>
+                    <span>@{creator.handle}</span>
+                    {creator.bio && <p>{creator.bio}</p>}
+                  </div>
+                </Link>
+                {isOwner && (
+                  <button
+                    type="button"
+                    className="profile-unfollow-btn"
+                    onClick={() => {
+                      setViewerFollows((current) => {
+                        const set = new Set(current);
+                        set.delete(creator.id);
+                        return set;
+                      });
+                      setFollowingCreators((current) => current.filter((c) => c.id !== creator.id));
+                      pushToast(`Unfollowed ${creator.name}`);
+                      void feedback({ action: 'unfollow', creatorId: creator.id });
+                    }}
+                  >
+                    Unfollow
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         ) : (

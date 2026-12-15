@@ -939,6 +939,18 @@ export default function Home() {
         profile={profile}
         savedItems={savedItems}
         followingCreators={followingCreators}
+        onUnfollowCreator={(creator) => {
+          setFollows((current) => {
+            const set = new Set(current);
+            set.delete(creator.id);
+            return set;
+          });
+          setFollowingCreators((current) => current.filter((c) => c.id !== creator.id));
+          pushToast(`Unfollowed ${creator.name}`);
+          void feedback({ action: 'unfollow', creatorId: creator.id }).then((next) => {
+            if (!next) void refreshMe();
+          });
+        }}
         onOpenPin={(item) => {
           setProfileOpen(false);
           setModal(item);
