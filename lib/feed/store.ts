@@ -240,7 +240,7 @@ async function acquireLock(): Promise<void> {
       await fs.writeFile(USERS_LOCK, String(process.pid), { flag: 'wx' });
       return;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST' && !isLocked(error)) {
         throw new StorageError('unreachable', `The user store lock could not be taken: ${String(error)}`, {
           cause: error
         });
@@ -662,7 +662,7 @@ async function withAccountsWrite<T>(task: () => Promise<T>): Promise<T> {
       await fs.writeFile(ACCOUNTS_LOCK, String(process.pid), { flag: 'wx' });
       break;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST' && !isLocked(error)) {
         throw new StorageError('unreachable', `Account lock failed: ${String(error)}`, { cause: error });
       }
       const held = await fs.stat(ACCOUNTS_LOCK).catch(() => null);
@@ -911,7 +911,7 @@ async function withUploadsWrite<T>(task: () => Promise<T>): Promise<T> {
       await fs.writeFile(UPLOADS_LOCK, String(process.pid), { flag: 'wx' });
       break;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST' && !isLocked(error)) {
         throw new StorageError('unreachable', `Upload lock failed: ${String(error)}`, { cause: error });
       }
       const held = await fs.stat(UPLOADS_LOCK).catch(() => null);

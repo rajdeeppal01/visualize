@@ -117,7 +117,7 @@ function withUsersLock(task) {
       fs.writeFileSync(USERS_LOCK, String(process.pid), { flag: 'wx' });
       break;
     } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
+      if (error.code !== 'EEXIST' && !busy(error)) throw error;
       const held = fs.statSync(USERS_LOCK, { throwIfNoEntry: false });
       if (held && Date.now() - held.mtimeMs > LOCK_STALE) {
         fs.rmSync(USERS_LOCK, { force: true });
