@@ -26,9 +26,9 @@ export default function AboutPanel({ open, onClose, onTune, contract, readiness 
 
   const stats = [
     { label: 'Taste signal', value: readiness === null ? '—' : `${readiness}%`, fill: (readiness ?? 0) / 100 },
-    { label: 'Following', value: contract ? `${Math.round(contract.followPct * 100)}%` : '—', fill: contract?.followPct ?? 0 },
     { label: 'Fresh', value: contract ? `${Math.round(contract.freshPct * 100)}%` : '—', fill: contract?.freshPct ?? 0 },
-    { label: 'Surprise', value: contract ? `${Math.round(contract.explorationPct * 100)}%` : '—', fill: contract?.explorationPct ?? 0 }
+    { label: 'Surprise', value: contract ? `${Math.round(contract.explorationPct * 100)}%` : '—', fill: contract?.explorationPct ?? 0 },
+    { label: 'Explained', value: contract ? `${Math.round(contract.semanticPct * 100)}%` : '—', fill: contract?.semanticPct ?? 0 }
   ];
 
   return (
@@ -100,9 +100,9 @@ export default function AboutPanel({ open, onClose, onTune, contract, readiness 
           </section>
 
           <p className="about-note">
-            Feed contract v1 · duplicate families always suppressed · on Discover, at most two pins per creator and 30%
-            per topic · a topic, a search or the Following tab drops those variety caps because you asked for that
-            slice · seen this session rests, seen today ranks lower.
+            Feed contract v1 · duplicate families always suppressed · at most two pins per creator and 30% per topic on
+            your main mix · picking a topic or searching lifts those variety caps because you asked for that slice ·
+            seen this session rests, seen today ranks lower.
           </p>
         </div>
       </aside>

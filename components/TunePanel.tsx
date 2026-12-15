@@ -127,14 +127,6 @@ export default function TunePanel({
                 onChange={(value) => update({ interest: value })}
               />
               <TuneSlider
-                label="People you follow"
-                note="How much the follow graph shapes the page."
-                low="Less"
-                high="More"
-                value={tune.following}
-                onChange={(value) => update({ following: value })}
-              />
-              <TuneSlider
                 label="Freshness"
                 note="Pins published in the last 72 hours carry a bonus."
                 low="Evergreen"
@@ -201,9 +193,6 @@ export default function TunePanel({
                 </div>
                 <div className="tune-stats">
                   <span>
-                    <strong>{profile.follows}</strong> following
-                  </span>
-                  <span>
                     <strong>{profile.saves}</strong> saved
                   </span>
                   <span>
@@ -227,10 +216,6 @@ export default function TunePanel({
               {contract ? (
                 <>
                   <div className="contract-metrics">
-                    <div>
-                      <span>Following floor</span>
-                      <strong>{Math.round(contract.followPct * 100)}%</strong>
-                    </div>
                     <div>
                       <span>Fresh floor</span>
                       <strong>{Math.round(contract.freshPct * 100)}%</strong>

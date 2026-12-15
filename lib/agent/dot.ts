@@ -139,9 +139,7 @@ function whereAnswer(item: FeedItem): string {
 
 function whoAnswer(item: FeedItem): string {
   const creator = item.creator;
-  return `${creator.name} (@${creator.handle}). ${creator.bio} ${formatCount(
-    creator.followers
-  )} followers; ${creator.followed ? 'you follow them' : 'you don’t follow them yet'}.`;
+  return `${creator.name} (@${creator.handle}). ${creator.bio}`;
 }
 
 function paletteAnswer(item: FeedItem): string {

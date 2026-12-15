@@ -16,12 +16,10 @@ interface PinModalProps {
   item: FeedItem;
   profile: ProfileSummary | null;
   saved: boolean;
-  following: boolean;
   uid: string;
   sessionId: string;
   onClose: () => void;
   onSave: (item: FeedItem) => void;
-  onFollow: (item: FeedItem, next: boolean) => void;
   onHide: (item: FeedItem, scope: 'pin' | 'creator' | 'topic') => void;
   onLessLike: (item: FeedItem) => void;
   onOpenSimilar: (item: FeedItem) => void;
@@ -32,12 +30,10 @@ export default function PinModal({
   item,
   profile,
   saved,
-  following,
   uid,
   sessionId,
   onClose,
   onSave,
-  onFollow,
   onHide,
   onLessLike,
   onOpenSimilar,
@@ -265,17 +261,10 @@ export default function PinModal({
                 <span>
                   @{item.creator.handle}
                   <em className="creator-net">
-                    <LinkIcon size={10} /> Maker page
+                    <LinkIcon size={10} /> View work
                   </em>
                 </span>
               </span>
-            </button>
-            <button
-              type="button"
-              className={`follow-btn${following ? ' is-following' : ''}`}
-              onClick={() => onFollow(item, !following)}
-            >
-              {following ? 'Following' : 'Follow'}
             </button>
           </div>
 

@@ -30,14 +30,6 @@ function getOrCreateUid(): string {
   }
 }
 
-function formatFollowers(count: number): string {
-  if (count >= 1000) {
-    const k = count / 1000;
-    return `${k >= 10 ? Math.round(k) : k.toFixed(1)}k`;
-  }
-  return String(count);
-}
-
 export default function MakerView({ creator, topics, initialItems }: MakerViewProps) {
   const router = useRouter();
   const uidRef = useRef('');
@@ -48,7 +40,6 @@ export default function MakerView({ creator, topics, initialItems }: MakerViewPr
   const [selectedTopic, setSelectedTopic] = useState<TopicId | null>(null);
   const [profile, setProfile] = useState<ProfileSummary | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
-  const [follows, setFollows] = useState<Set<string>>(new Set());
   const [modal, setModal] = useState<FeedItem | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -65,11 +56,10 @@ export default function MakerView({ creator, topics, initialItems }: MakerViewPr
     uidRef.current = uid;
     fetch(`/api/me?uid=${encodeURIComponent(uid)}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { profile?: ProfileSummary; savedPinIds?: string[]; follows?: string[] } | null) => {
+      .then((data: { profile?: ProfileSummary; savedPinIds?: string[] } | null) => {
         if (!data) return;
         if (data.profile) setProfile(data.profile);
         if (data.savedPinIds) setSavedIds(new Set(data.savedPinIds));
-        if (data.follows) setFollows(new Set(data.follows));
       })
       .catch(() => undefined);
   }, []);
@@ -91,36 +81,6 @@ export default function MakerView({ creator, topics, initialItems }: MakerViewPr
       return null;
     }
   }, []);
-
-  const isFollowingMaker = follows.has(creator.id);
-
-  const toggleFollowCreator = useCallback(
-    (targetCreator: { id: string; name: string }, next: boolean, pinId?: string) => {
-      setFollows((current) => {
-        const set = new Set(current);
-        if (next) set.add(targetCreator.id);
-        else set.delete(targetCreator.id);
-        return set;
-      });
-      pushToast(next ? `Following ${targetCreator.name}` : `Unfollowed ${targetCreator.name}`);
-      void feedback({
-        action: next ? 'follow' : 'unfollow',
-        creatorId: targetCreator.id,
-        ...(pinId ? { pinId } : {})
-      }).then((nextProfile) => {
-        if (nextProfile) return;
-        setFollows((current) => {
-          const set = new Set(current);
-          if (next) set.delete(targetCreator.id);
-          else set.add(targetCreator.id);
-          return set;
-        });
-        setToasts([]);
-        pushToast('That change did not stick — try again');
-      });
-    },
-    [feedback, pushToast]
-  );
 
   const toggleSave = useCallback(
     (item: FeedItem) => {
@@ -215,12 +175,8 @@ export default function MakerView({ creator, topics, initialItems }: MakerViewPr
   }, []);
 
   const visibleItems = useMemo(() => {
-    const base = selectedTopic ? items.filter((item) => item.pin.topic === selectedTopic) : items;
-    return base.map((item) => ({
-      ...item,
-      creator: { ...item.creator, followed: follows.has(item.creator.id) }
-    }));
-  }, [items, selectedTopic, follows]);
+    return selectedTopic ? items.filter((item) => item.pin.topic === selectedTopic) : items;
+  }, [items, selectedTopic]);
 
   return (
     <div className="app-shell">
@@ -252,21 +208,10 @@ export default function MakerView({ creator, topics, initialItems }: MakerViewPr
               <p className="eyebrow">Maker</p>
               <h1 className="maker-name">{creator.name}</h1>
               <p className="maker-handle">
-                @{creator.handle} · {formatFollowers(creator.followers + (isFollowingMaker ? 1 : 0))} followers ·{' '}
-                {items.length} {items.length === 1 ? 'pin' : 'pins'}
+                @{creator.handle} · {items.length} {items.length === 1 ? 'pin' : 'pins'}
               </p>
               {creator.bio && <p className="maker-bio">{creator.bio}</p>}
             </div>
-          </div>
-
-          <div className="maker-actions">
-            <button
-              type="button"
-              className={`follow-btn${isFollowingMaker ? ' is-following' : ''}`}
-              onClick={() => toggleFollowCreator(creator, !isFollowingMaker)}
-            >
-              {isFollowingMaker ? 'Following' : 'Follow'}
-            </button>
           </div>
         </section>
 
@@ -333,21 +278,8 @@ export default function MakerView({ creator, topics, initialItems }: MakerViewPr
               <SparkIcon size={13} /> End of maker archive
             </p>
             <h2>That&apos;s everything from {creator.name}.</h2>
-            <p>
-              {isFollowingMaker
-                ? 'Their work stays in your Following mix when you head back.'
-                : 'Follow to weave their work into your five-minute feed.'}
-            </p>
+            <p>Save what resonates to sharpen your feed with more like this.</p>
             <div className="empty-actions">
-              {!isFollowingMaker && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => toggleFollowCreator(creator, true)}
-                >
-                  Follow {creator.name}
-                </button>
-              )}
               <Link href="/" className="btn btn-primary">
                 Back to feed
               </Link>
@@ -368,12 +300,10 @@ export default function MakerView({ creator, topics, initialItems }: MakerViewPr
           item={modal}
           profile={profile}
           saved={savedIds.has(modal.pin.id)}
-          following={follows.has(modal.creator.id)}
           uid={uidRef.current}
           sessionId={sidRef.current}
           onClose={() => setModal(null)}
           onSave={toggleSave}
-          onFollow={(item, next) => toggleFollowCreator(item.creator, next, item.pin.id)}
           onHide={hideItem}
           onLessLike={lessLike}
           onOpenSimilar={setModal}

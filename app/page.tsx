@@ -710,11 +710,6 @@ export default function Home() {
       )}
 
       <Header
-        tab={tab}
-        onTab={(next) => {
-          setTab(next);
-          setModal(null);
-        }}
         query={query}
         onQuery={setQuery}
         onTune={() => setTuneOpen(true)}
@@ -724,7 +719,6 @@ export default function Home() {
         }}
         account={account}
         profile={profile}
-        followingCount={follows.size}
         onHome={() => {
           setTab('discover');
           setTopic(null);
@@ -886,12 +880,10 @@ export default function Home() {
           item={modal}
           profile={profile}
           saved={savedIds.has(modal.pin.id)}
-          following={follows.has(modal.creator.id)}
           uid={uidRef.current}
           sessionId={sidRef.current}
           onClose={() => setModal(null)}
           onSave={toggleSave}
-          onFollow={toggleFollow}
           onHide={hideItem}
           onLessLike={lessLike}
           onOpenSimilar={openItem}
@@ -938,19 +930,6 @@ export default function Home() {
         onAuthChange={handleAuthChange}
         profile={profile}
         savedItems={savedItems}
-        followingCreators={followingCreators}
-        onUnfollowCreator={(creator) => {
-          setFollows((current) => {
-            const set = new Set(current);
-            set.delete(creator.id);
-            return set;
-          });
-          setFollowingCreators((current) => current.filter((c) => c.id !== creator.id));
-          pushToast(`Unfollowed ${creator.name}`);
-          void feedback({ action: 'unfollow', creatorId: creator.id }).then((next) => {
-            if (!next) void refreshMe();
-          });
-        }}
         onOpenPin={(item) => {
           setProfileOpen(false);
           setModal(item);
