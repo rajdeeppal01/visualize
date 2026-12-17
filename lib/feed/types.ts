@@ -26,7 +26,11 @@ export type TopicId =
   | 'books'
   | 'winter'
   | 'drinks'
-  | 'jewelry';
+  | 'jewelry'
+  | 'wallpapers'
+  | 'tattoos'
+  | 'weddings'
+  | 'crafts';
 
 export type SourceId =
   | 'interest'

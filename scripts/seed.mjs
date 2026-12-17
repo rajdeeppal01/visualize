@@ -249,6 +249,30 @@ const DESCRIPTIONS = {
     'A jewelry study in weight and reflection.',
     'Small, precious, made to be kept.',
     'Saved for the vault board: rings, pearls, and heirloom detail.'
+  ],
+  wallpapers: [
+    'Quiet colour and breathing room for a lockscreen.',
+    'A wallpaper study in gradient, sky, and calm.',
+    'Made to sit behind icons without shouting.',
+    'Saved for the screens board: minimal light, horizon, and tone.'
+  ],
+  tattoos: [
+    'Fine line, ink, and skin as a quiet canvas.',
+    'A tattoo study in placement and restraint.',
+    'Small botanical and geometric marks made to age well.',
+    'Saved for the ink board: line work, shadow, and detail.'
+  ],
+  weddings: [
+    'Linen, florals, and daylight on a long table.',
+    'A ceremony study in veil, bouquet, and soft light.',
+    'Quiet wedding detail, unhurried.',
+    'Saved for the wedding board: bridal texture, stems, and celebration.'
+  ],
+  crafts: [
+    'Thread, paper, wood, and patient hands.',
+    'A handmade study in stitch, grain, and craft.',
+    'Made slowly on a studio table.',
+    'Saved for the DIY board: crochet, embroidery, and tactile craft.'
   ]
 };
 
@@ -280,7 +304,11 @@ const TOPIC_TAGS = {
   books: ['quiet', 'paper', 'lived-in'],
   winter: ['cool', 'still', 'minimal'],
   drinks: ['poured', 'garnished', 'reflective'],
-  jewelry: ['precious', 'metal', 'detail']
+  jewelry: ['precious', 'metal', 'detail'],
+  wallpapers: ['minimal', 'atmospheric', 'calm'],
+  tattoos: ['fine-line', 'ink', 'monochrome'],
+  weddings: ['romantic', 'floral', 'soft-light'],
+  crafts: ['handmade', 'tactile', 'woven']
 };
 
 const CREATORS = [
@@ -338,7 +366,15 @@ const CREATORS = [
   { id: 'c52', name: 'Last Round', handle: 'lastround', hue: 18, bio: 'Cocktails, glass, and low bar light.' },
   { id: 'c53', name: 'Steep & Stir', handle: 'steepandstir', hue: 150, bio: 'Coffee, tea, and the small pour.' },
   { id: 'c54', name: 'Carat', handle: 'caratstudio', hue: 48, bio: 'Jewelry and metal, close-lit.' },
-  { id: 'c55', name: 'Heirloom', handle: 'heirloomco', hue: 336, bio: 'Stones, pearls, and kept detail.' }
+  { id: 'c55', name: 'Heirloom', handle: 'heirloomco', hue: 336, bio: 'Stones, pearls, and kept detail.' },
+  { id: 'c56', name: 'Quiet Screen', handle: 'quietscreen', hue: 218, bio: 'Minimal skies, gradients, and calm backdrops.' },
+  { id: 'c57', name: 'Tone Field', handle: 'tonefield', hue: 266, bio: 'Colour washes and atmospheric wallpapers.' },
+  { id: 'c58', name: 'Fine Needle', handle: 'fineneedle', hue: 14, bio: 'Fine-line ink, botanicals, and blackwork.' },
+  { id: 'c59', name: 'Ink Archive', handle: 'inkarchive', hue: 200, bio: 'Tattoo studies in placement and restraint.' },
+  { id: 'c60', name: 'Aisle & Linen', handle: 'aisleandlinen', hue: 34, bio: 'Bridal light, florals, and quiet ceremonies.' },
+  { id: 'c61', name: 'White Stem', handle: 'whitestem', hue: 350, bio: 'Bouquets, veils, and long dinner tables.' },
+  { id: 'c62', name: 'Hand & Loom', handle: 'handandloom', hue: 26, bio: 'Embroidery, knit, paper, and handmade craft.' },
+  { id: 'c63', name: 'Make Table', handle: 'maketable', hue: 112, bio: 'DIY textures, wood, and slow making.' }
 ];
 
 const CREATOR_BY_TOPIC = {
@@ -369,7 +405,11 @@ const CREATOR_BY_TOPIC = {
   books: ['c48', 'c49'],
   winter: ['c50', 'c51'],
   drinks: ['c52', 'c53'],
-  jewelry: ['c54', 'c55']
+  jewelry: ['c54', 'c55'],
+  wallpapers: ['c56', 'c57'],
+  tattoos: ['c58', 'c59'],
+  weddings: ['c60', 'c61'],
+  crafts: ['c62', 'c63']
 };
 
 const EDITORIAL = new Set([10, 15, 29, 48, 63, 83, 88, 95, 104, 111, 116, 127, 141]);

@@ -24,14 +24,12 @@ const CREDITS = path.join(CORPUS, 'CREDITS.md');
 
 const PLAN = {
   makeup: {
-    target: 30,
+    target: 50,
     queries: [
+      'nail art manicure aesthetic',
+      'hairstyle braids hair editorial',
       'makeup cosmetics flat lay',
-      'lipstick beauty editorial',
-      'eyeshadow palette makeup brushes',
-      'makeup portrait close up',
-      'nail polish manicure aesthetic',
-      'perfume bottle skincare aesthetic'
+      'lipstick beauty editorial'
     ]
   },
   jewelry: {
@@ -39,10 +37,7 @@ const PLAN = {
     queries: [
       'gold jewelry minimal aesthetic',
       'necklace pendant close up',
-      'earrings jewelry editorial',
-      'rings hands jewelry aesthetic',
-      'pearl bracelet gemstone jewelry',
-      'silver jewelry still life'
+      'earrings jewelry editorial'
     ]
   },
   autos: {
@@ -50,8 +45,7 @@ const PLAN = {
     queries: [
       'classic car vintage automotive',
       'sports car detail chrome',
-      'vintage motorcycle cafe racer',
-      'porsche car aesthetic street'
+      'vintage motorcycle cafe racer'
     ]
   },
   sports: {
@@ -60,20 +54,86 @@ const PLAN = {
       'basketball court hoop aesthetic',
       'surfing ocean wave surfer',
       'tennis court racket player',
-      'road cycling cyclist',
-      'running track athlete sprint',
-      'skateboarding skater street',
-      'rock climbing climber outdoor',
-      'boxing gym training athlete',
-      'swimming pool swimmer',
       'football soccer pitch stadium'
+    ]
+  },
+  wallpapers: {
+    target: 30,
+    queries: [
+      'minimal aesthetic wallpaper sky clouds',
+      'abstract gradient texture wallpaper',
+      'dark aesthetic moody minimal background'
+    ]
+  },
+  tattoos: {
+    target: 28,
+    queries: [
+      'minimalist fine line tattoo arm',
+      'floral tattoo ink art skin',
+      'tattoo artist hand tattoo aesthetic'
+    ]
+  },
+  weddings: {
+    target: 30,
+    queries: [
+      'bride wedding dress aesthetic editorial',
+      'wedding bouquet floral ceremony',
+      'wedding table decor candles reception'
+    ]
+  },
+  crafts: {
+    target: 28,
+    queries: [
+      'crochet knitting yarn handmade aesthetic',
+      'embroidery sewing craft studio table',
+      'diy handmade paper craft woodworking'
+    ]
+  },
+  fashion: {
+    target: 36,
+    queries: [
+      'streetwear outfit aesthetic fashion',
+      'minimalist outfit style lookbook',
+      'vintage fashion coat dress editorial'
+    ]
+  },
+  interiors: {
+    target: 30,
+    queries: [
+      'cozy aesthetic bedroom decor minimal',
+      'modern living room home decor interior',
+      'aesthetic kitchen dining room design'
+    ]
+  },
+  food: {
+    target: 34,
+    queries: [
+      'artisan pastry cake dessert baking',
+      'homemade pasta dinner recipe aesthetic',
+      'aesthetic brunch breakfast food photography'
+    ]
+  },
+  art: {
+    target: 34,
+    queries: [
+      'sketchbook pencil drawing art aesthetic',
+      'watercolor painting studio canvas',
+      'oil painting palette art studio'
+    ]
+  },
+  travel: {
+    target: 45,
+    queries: [
+      'amalfi coast italy aesthetic travel',
+      'kyoto japan street travel aesthetic',
+      'santorini paris aesthetic destination'
     ]
   }
 };
 
 const RULES = {
   makeup: {
-    allow: /make ?-?up|cosmetic|lipstick|mascara|eyelin|eyeshadow|eye shadow|lip gloss|lipgloss|concealer|blush\b|bronzer|highlighter|makeup brush|brushes|palettes?\b|nail polish|manicure|pedicure|glitter|pigment|eyebrow|eyelash|lashes|perfume|fragrance|cosmetology|beauty|skincare|skin care|lip\b|lips\b|vanity|serum|cream|foundation/i,
+    allow: /make ?-?up|cosmetic|lipstick|mascara|eyelin|eyeshadow|eye shadow|lip gloss|lipgloss|concealer|blush\b|bronzer|highlighter|makeup brush|brushes|palettes?\b|nail|nails|manicure|pedicure|hair|hairstyle|braid|salon|glitter|pigment|eyebrow|eyelash|lashes|perfume|fragrance|cosmetology|beauty|skincare|skin care|lip\b|lips\b|vanity|serum|cream|foundation/i,
     deny: /cake|cupcake|cookie|breakfast|coffee|kitchen|restaurant|wall\b|building|street|landscape|mountain|snow|ski\b|car\b|dog\b|cat\b/i
   },
   jewelry: {
@@ -87,17 +147,62 @@ const RULES = {
   sports: {
     allow: /basket ?ball|soccer|football|tennis|surf|surfer|surfing|cycl|bicycle|bike|running|runner|track\b|sprint|marathon|skate ?board|skater|climb|climber|boxing|boxer|swim|swimmer|volleyball|baseball|golf|hockey|ski|snowboard|gym|workout|athlete|athletic|stadium|court\b|pitch\b|hoop\b|racket|ball\b|kayak|paddle|yoga|training|sport/i,
     deny: /basket weav|wicker|\bchair\b|\begg\b|dog\b|cat\b|puppy|kitten|wildlife|bird|deer|wedding|coffee|cake|food|makeup|lipstick/i
+  },
+  wallpapers: {
+    allow: /sky|cloud|gradient|abstract|minimal|pastel|moon|horizon|texture|wave|sunset|sunrise|mountain|ocean|forest|light|shadow|mist|fog|water|star|aurora|pattern|blue|pink|purple|dark|silhouette|reflection/i,
+    deny: /portrait|selfie|crowd|traffic|office|laptop|food|meal|burger|pizza|dog\b|cat\b|wedding/i
+  },
+  tattoos: {
+    allow: /tattoo|tattoos|tattooed|ink|inked|sleeve|arm\b|back\b|hand\b|shoulder|wrist|ankle|neck|skin/i,
+    deny: /cat\b|dog\b|food|cake|car\b|building|mountain|landscape|beach/i
+  },
+  weddings: {
+    allow: /wedding|bride|bridal|groom|bouquet|veil|gown|dress|ceremony|aisle|reception|floral|flowers|ring|rings|table|candle|champagne|couple/i,
+    deny: /funeral|grave|car\b|traffic|gym|sport|cat\b|dog\b|laptop|office/i
+  },
+  crafts: {
+    allow: /crochet|knit|knitting|yarn|wool|embroidery|stitch|sew|sewing|fabric|thread|needle|craft|diy|handmade|loom|weav|macrame|wood|carv|origami|paper|scissor|quilt|paint|brush|clay|bead|leather|studio/i,
+    deny: /car\b|traffic|skyscraper|stadium|wedding|sport|cat\b|dog\b/i
+  },
+  fashion: {
+    allow: /fashion|outfit|style|streetwear|coat|jacket|dress|denim|jeans|sweater|blazer|trench|skirt|suit|boots|sneakers|hat|sunglasses|wardrobe|wearing|model|look/i,
+    deny: /cat\b|dog\b|food|cake|car\b|building exterior|landscape/i
+  },
+  interiors: {
+    allow: /room|bedroom|living|kitchen|dining|interior|sofa|couch|bed\b|chair|lamp|shelf|rug|curtain|table|window|apartment|home|decor|wood|minimal|cozy|loft/i,
+    deny: /car\b|traffic|stadium|mountain|beach|dog\b|cat\b/i
+  },
+  food: {
+    allow: /food|cake|pastry|croissant|bread|pasta|pizza|dessert|cookie|tart|pie|salad|breakfast|brunch|dinner|lunch|meal|plate|bowl|fruit|berry|chocolate|pancake|waffle|sushi|ramen|soup|dish|baking|baked|cupcake|donut|muffin/i,
+    deny: /car\b|traffic|building|portrait|wedding|dog\b|cat\b/i
+  },
+  art: {
+    allow: /art|paint|painting|drawing|sketch|sketchbook|watercolor|acrylic|oil|canvas|brush|palette|pencil|charcoal|pastel|ink|sculpture|mural|gallery|studio|artist|easel|abstract/i,
+    deny: /car\b|traffic|food|cake|wedding|dog\b|cat\b/i
+  },
+  travel: {
+    allow: /italy|amalfi|japan|kyoto|tokyo|paris|france|greece|santorini|spain|portugal|lisbon|london|switzerland|alps|morocco|bali|coast|village|alley|canal|bridge|street|harbor|harbour|castle|architecture|town|city|travel|train|view/i,
+    deny: /laptop|office|gym|makeup|lipstick/i
   }
 };
 
 const BLOCKED_TITLE =
-  /\b(sign|signage|mural|graffiti|logo|poster|billboard|magazine|newspaper|screenshot|screen shot|map|diagram|chart|illustration|illustrated|drawing|cartoon|clip ?art|clipart|vector|sticker|postcard|stamp|coin|banknote|document|manuscript|tattoo|font|typography|icon|emblem|flag|banner|album cover|movie poster|film poster|nude|naked|topless|lingerie|underwear|selfie|meme|text message)\b/i;
+  /\b(sign|signage|logo|poster|billboard|magazine|newspaper|screenshot|screen shot|map|diagram|chart|cartoon|clip ?art|clipart|vector|sticker|postcard|stamp|coin|banknote|document|manuscript|font|typography|icon|emblem|flag|banner|album cover|movie poster|film poster|nude|naked|topless|lingerie|underwear|selfie|meme|text message)\b/i;
 
 const TOPIC_HINTS = {
-  makeup: /make ?-?up|cosmetic|lipstick|mascara|eye|lip|nail|brush|palette|glow|pigment|beauty|perfume|skincare/i,
+  makeup: /make ?-?up|cosmetic|lipstick|mascara|eye|lip|nail|manicure|hair|braid|brush|palette|glow|pigment|beauty|perfume|skincare/i,
   jewelry: /jewel|necklace|earring|bracelet|gemstone|pearl|gold|silver|pendant|ring|watch/i,
   autos: /\bcar\b|auto|motorcycle|roadster|coupe|porsche|classic|chrome|headlight|dashboard|wheel/i,
-  sports: /basketball|soccer|football|tennis|surf|cycl|run|track|skate|climb|box|swim|athlete|court|stadium|sport/i
+  sports: /basketball|soccer|football|tennis|surf|cycl|run|track|skate|climb|box|swim|athlete|court|stadium|sport/i,
+  wallpapers: /sky|cloud|gradient|abstract|minimal|pastel|moon|horizon|sunset|mist|aurora|dark/i,
+  tattoos: /tattoo|ink|fine line|floral|sleeve|blackwork/i,
+  weddings: /wedding|bride|bridal|bouquet|veil|gown|ceremony|reception|floral/i,
+  crafts: /crochet|knit|yarn|embroidery|sewing|craft|handmade|loom|weaving|macrame|paper|wood/i,
+  fashion: /fashion|outfit|streetwear|coat|jacket|dress|blazer|denim|style|look/i,
+  interiors: /bedroom|living room|kitchen|interior|sofa|lamp|decor|cozy|minimal|home/i,
+  food: /cake|pastry|croissant|pasta|dessert|baking|brunch|breakfast|bread|chocolate|food/i,
+  art: /sketch|drawing|watercolor|painting|canvas|palette|pencil|studio|art/i,
+  travel: /italy|amalfi|japan|kyoto|paris|greece|santorini|coast|village|travel|canal/i
 };
 
 const MIN_SHORT_SIDE = 560;
@@ -416,7 +521,7 @@ for (const [topic, config] of Object.entries(PLAN)) {
   const buckets = [];
   let found = 0;
   for (const query of config.queries) {
-    if (found >= needed * 3) break;
+    if (found >= needed * 2) break;
     const { results, remaining } = await unsplashSearch(accessKey, query, 1);
     lastRemaining = remaining ?? lastRemaining;
     const bucket = [];

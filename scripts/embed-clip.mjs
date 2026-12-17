@@ -25,6 +25,7 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const modelArg = process.argv.find((a) => a.startsWith('--model='))?.slice('--model='.length);
 const MODEL_ID = modelArg || 'Xenova/clip-vit-base-patch32';
 const DTYPE = process.argv.find((a) => a.startsWith('--dtype='))?.slice('--dtype='.length) || 'q8';
+const FORCE = process.argv.includes('--force');
 
 async function loadTransformers() {
   const customDir = process.env.CLIP_TRANSFORMERS_PATH?.trim();
@@ -74,25 +75,46 @@ const { AutoProcessor, CLIPVisionModelWithProjection, RawImage } = await loadTra
 
 const pinsFile = JSON.parse(await readFile(PINS_PATH, 'utf8'));
 const pins = pinsFile.pins ?? [];
-console.log(`Loading ${MODEL_ID} (${DTYPE}) for ${pins.length} pins...`);
 
-const processor = await AutoProcessor.from_pretrained(MODEL_ID);
-const visionModel = await CLIPVisionModelWithProjection.from_pretrained(MODEL_ID, { dtype: DTYPE });
+// Reuse existing vectors when model + dtype match (pass --force to recompute all).
+const vectors = {};
+let dim = 0;
+if (!FORCE) {
+  try {
+    const prev = JSON.parse(await readFile(OUT_PATH, 'utf8'));
+    if (prev?.model === MODEL_ID && prev?.dtype === DTYPE && prev?.vectors) {
+      dim = prev.dim ?? 0;
+      for (const pin of pins) {
+        if (prev.vectors[pin.id]) vectors[pin.id] = prev.vectors[pin.id];
+      }
+    }
+  } catch {
+    // no existing clip.json
+  }
+}
 
-// Deduplicate by image base path so intentional visual duplicates share one inference pass.
+// Deduplicate remaining pins by image base path so visual duplicates share one inference pass.
 const byBase = new Map();
 for (const pin of pins) {
+  if (vectors[pin.id]) continue;
   const list = byBase.get(pin.image.base) ?? [];
   list.push(pin);
   byBase.set(pin.image.base, list);
 }
 
 const uniqueBases = [...byBase.keys()];
-console.log(`Encoding ${uniqueBases.length} unique images...`);
+const reused = Object.keys(vectors).length;
+if (uniqueBases.length === 0) {
+  console.log(`All ${reused} pins already have ${MODEL_ID} embeddings in ${path.relative(ROOT, OUT_PATH)}.`);
+  process.exit(0);
+}
+
+console.log(`Loading ${MODEL_ID} (${DTYPE}): reusing ${reused}, encoding ${uniqueBases.length} new images...`);
+
+const processor = await AutoProcessor.from_pretrained(MODEL_ID);
+const visionModel = await CLIPVisionModelWithProjection.from_pretrained(MODEL_ID, { dtype: DTYPE });
 
 const started = Date.now();
-const vectors = {};
-let dim = 0;
 let done = 0;
 
 for (const base of uniqueBases) {
