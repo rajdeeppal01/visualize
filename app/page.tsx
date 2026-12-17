@@ -711,7 +711,10 @@ export default function Home() {
 
       <Header
         query={query}
-        onQuery={setQuery}
+        onQuery={(next) => {
+          setQuery(next);
+          if (next.trim() && topic) setTopic(null);
+        }}
         onTune={() => setTuneOpen(true)}
         onProfile={() => {
           setProfileOpen(true);
