@@ -39,12 +39,13 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 - **Visual cold start**: an 18-image calibration grid. Pick at least three; Visualize builds your initial taste vector without auto-following creators behind your back.
 - **Tunable feed**: four sliders (taste match, freshness, surprise, visual variety) plus an include-seen switch, debounced and reflected in the page without violating invariants.
 - **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, impressions, opens, and dwell, persisted to the local JSON store in development and Neon Postgres in production; the append-only event log stays a local development artifact. Hiding a pin also suppresses its visual family; hides expire after 30 days; "less like this" demotes the surrounding cluster.
+- **Quiet accounts and member galleries**: handle + password accounts (scrypt hashes, HMAC-signed `HttpOnly` session cookies) sit beside anonymous browsing. Uploads are indexed into the live feed (capped at 20 per account), and `/u/[handle]` shows a member's uploads and taste summary; saved pins stay private to their owner.
 - **Scoped views**: search and topic filters. You narrowed the page on purpose, so the creator and topic caps and the floors lift there and the page fills; dedupe and reasons never lift.
 - **A real ending**: seen pins rest for two hours, each page reports its contract, and an end card closes the visit instead of manufacturing another loop.
 - **A wordmark, then the work**: the first screen is just the Visualize wordmark, centered and quiet. Scrolling or swiping brings the visual feed into view — no hero card, no marketing copy, no call to action.
 - **Visuals first**: one scroll below the wordmark is the grid, with the header and topic chips as the only chrome above the images. The page copy and live contract ledger wait behind a quiet info button, so nothing stands between you and the art until you ask for it.
 - **Light and dark, remembered**: a header toggle flips the whole interface in place. The first visit follows your system preference, the choice is kept locally, and the theme is applied before first paint so reloads do not flash.
-- **Dot, on-device**: a small period with opinions rides the right edge of every pin. Expand it and it becomes a chat sheet that answers "why this?", "how was it shot?", "where is this?", "what works?", "who made it?" — or anything you type. In the feed it waits in the corner, quipping about hovered pins while pages load. Answers are composed locally from embedding-derived visual facts and the ranker's stated reason; locations are offered as hunches, and one tap sends Dot to sleep.
+- **Dot, on-device**: a small period with opinions rides the right edge of every pin. Expand it and it becomes a chat sheet that answers "why this?", "how was it shot?", "where is this?", "what works?", "who made it?" — or anything you type. In the feed it waits in the corner, quipping about hovered pins while pages load. Its panel names the pin it is talking about, and says so when that pin is only the last one your cursor touched rather than one you opened. Answers are composed locally from embedding-derived visual facts and the ranker's stated reason; locations are offered as hunches, and one tap sends Dot to sleep.
 
 ## How it works, in one breath
 
@@ -98,6 +99,8 @@ Account sessions are HMAC-SHA256 cookies signed with `AUTH_SECRET`. When it is u
 
 Sign-in and registration are rate-limited in memory per IP: 10 attempts per 15 minutes per handle from one IP, 50 per IP, and 10 registrations per hour per IP, answering `429` with `Retry-After`. The counter is process-local, so it throttles one attacker per instance rather than promising a global cap.
 
+Every response also carries baseline security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` with a CSP `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`, and HSTS.
+
 If the store refuses service (paused, unreachable, or a lost write after retries) the API answers `503` with `code: storage-suspended | storage-unreachable | storage-conflict` instead of a bare `500`, and `/api/me` reports the same status so the page shows an offline strip rather than treating a returning visitor as new. `GET /api/health` probes the store directly: `{"ok":false,"mode":"postgres","storage":"unreachable","read":"ok","write":"unreachable","detail":"write: …"}`. Both halves are measured on purpose. A store that answers reads but refuses writes is the failure a read-only probe reports as healthy while every save fails — the split is the only way `read: ok · write: unreachable` can be seen without account access. The host's own words are what makes it actionable, so every non-conflict storage failure is logged as `storage <failure>: <message>` and lands in `vercel logs`; a `503` whose text is deliberately polite to the visitor no longer has to be the only clue.
 
 ## Verify
@@ -126,6 +129,7 @@ The last table is a gate, not a dashboard. Every blend is judged against SPEC §
 The shift rail measures geometry rather than trusting the browser's CLS, because Chrome cannot see the failure this rail exists to catch. A layout shift is attributed only to a node carrying no CSS animation, and every card here carries `pin-rise` with `both` fill, which stays attached after it ends. Proved on the page: `--control unreserved` makes every frame a visible 140px box until its picture arrives, the grid then jumps up to 359px with the visitor looking at it, and the report prints `jump from image loading: 11 sample(s), worst 359px · Chrome CLS 0.0000` — the same observer on a page holding one `<p>` does report that paragraph. So the harness samples `offsetTop`/`offsetHeight` every 100ms and charges a jump to the pictures only when a frame that holds one changed height on screen; Chrome's own CLS stays in the report as a second witness and fails the run if Chrome itself blames a picture box. The promise being measured is worth one plain 260px box: the space is reserved twice, by the frame's `aspect-ratio` *and* by the `img`'s `width`/`height`, and the control has to strip both before anything moves — which is also the separate structural rail, and it catches that run at 110 cards served without a reserved box.
 
 The other direction is proved too. `--control textshift` inserts a 260px banner inside each column, a real and visible 282px jump, and the rail files it under *not from images* while the image count stays at zero and the run still passes. A gate about pictures cannot be closed by a font swap, a reflowed header, or a banner someone forgot to reserve space for.
+
 The contract suite asserts the page rules against the running app (`npm run contract`): 20 cards on the first page, every loaded card visually unique through infinite scroll, a fresh band and exploration budget met, 0 repeated families, and per-page contract pass on Discover, search, and topic views. The legacy `mode=following` API path is still covered for stored profiles, though the interface no longer offers a follow action.
 
 API checks:
@@ -142,6 +146,8 @@ curl 'http://localhost:3010/api/feed?uid=demo&sid=s1&q=ceramic' | jq '.meta.cont
 app/                 Next.js App Router pages, layout, icons, API routes
 components/          Header, masonry feed, pin card, modal, calibration, tune drawer
 lib/feed/            types, data loading, 96-d embeddings, store, ranker, contract
+lib/api/, lib/agent/ route helpers (storage settlement, rate limit) and Dot, the on-device companion
+.github/workflows/   CI: typecheck, build, and the contract suite against a started server
 data/                pins, creators, calibration set (runtime user state gitignored)
 public/pins/         responsive WebP derivatives + LQIP data
 scripts/             fetch-images, fetch-more-images, contact-sheet, seed, contract-check, replay, perf-check
