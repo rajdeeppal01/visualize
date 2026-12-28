@@ -155,45 +155,31 @@ export default function Home() {
     }, 3400);
   }, []);
 
-  const refreshMe = useCallback(async () => {
+  const refreshMe = useCallback(async (): Promise<MeResponse | null> => {
     const uid = uidRef.current;
-    if (!uid) return;
+    if (!uid) return null;
     try {
       const response = await fetch(`/api/me?uid=${encodeURIComponent(uid)}`, { cache: 'no-store' });
-      if (!response.ok) return;
+      if (!response.ok) return null;
       const data = (await response.json()) as MeResponse;
       markStorage(data.storage && data.storage !== 'ok' ? data.storage : null);
       setAccount(data.account ?? null);
       if (data.profile) setProfile(data.profile);
       if (data.savedPinIds) setSavedIds(new Set(data.savedPinIds));
       if (data.savedItems) setSavedItems(data.savedItems);
+      return data;
     } catch {
       // A failed hydration leaves the optimistic state in place.
+      return null;
     }
   }, [markStorage]);
 
-  // Boot: stable anonymous identity, then hydrate taste state.
+  // Boot: stable anonymous identity, then hydrate taste state in one request.
   useEffect(() => {
     uidRef.current = storageId(window.localStorage, 'visualize.uid', 'u', 'muse.uid');
     sidRef.current = storageId(window.sessionStorage, 'visualize.sid', 's', 'muse.sid');
     let cancelled = false;
     refreshMe()
-      .then(() => undefined)
-      .finally(() => {
-        if (!cancelled) setBooted(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshMe]);
-
-  // First-run calibration decision needs the raw flags, not just the profile.
-  useEffect(() => {
-    const uid = uidRef.current;
-    if (!uid) return;
-    let cancelled = false;
-    fetch(`/api/me?uid=${encodeURIComponent(uid)}`, { cache: 'no-store' })
-      .then((response) => (response.ok ? (response.json() as Promise<MeResponse>) : null))
       .then((data) => {
         if (cancelled || !data?.profile) return;
         // A paused store makes a returning visitor look brand new, and nothing
@@ -201,11 +187,13 @@ export default function Home() {
         if (data.storage && data.storage !== 'ok') return;
         if (!data.profile.calibrated && !data.calibrationSkipped) setCalibrationOpen(true);
       })
-      .catch(() => undefined);
+      .finally(() => {
+        if (!cancelled) setBooted(true);
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshMe]);
 
   // Search intent debounce.
   useEffect(() => {
