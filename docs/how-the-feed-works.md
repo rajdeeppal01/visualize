@@ -34,7 +34,7 @@ Older saves fade on a 21-day half-life: after three weeks, a save counts half as
 
 The result is one taste vector plus a small **topic affinity table** — how much of your signal has landed in Interiors, Ceramics, Architecture, and so on.
 
-**Cold start.** A new user has no vector. Visualize shows 12 calibration images, asks for at least three picks, and builds the vector from them. It does not follow makers behind your back: the initial signal is purely visual. Skip it and the page runs honestly unpersonalized: freshness, editor picks, and exploration, with the UI saying taste is still uncalibrated. It does not pretend a skipped calibration means anything.
+**Cold start.** A new user has no vector. Visualize shows 18 calibration images, asks for at least three picks (up to twelve), and builds the vector from them. It does not follow makers behind your back: the initial signal is purely visual. Skip it and the page runs honestly unpersonalized: freshness, editor picks, and exploration, with the UI saying taste is still uncalibrated. It does not pretend a skipped calibration means anything.
 
 ## 2. Finding candidates
 
@@ -144,4 +144,4 @@ Suppose you calibrated on quiet ceramics and saved two low-light interiors.
 
 - It is not a watch-time maximizer. There is no objective that rewards keeping you scrolling past the point of usefulness.
 - It is not a black box. The visual signal is inspectable, the scoring terms are named, and every pin can state its provenance.
-- It is not finished. Content breadth is limited to the curated corpus, the visual fingerprint is hand-built rather than CLIP-based, and cold start still depends on twelve deliberate choices. Those are known gaps, not hidden ones.
+- It is not finished. Content breadth is limited to the curated corpus, the visual signal blends a hand-built 96-d fingerprint with offline CLIP embeddings rather than a runtime model, and cold start still depends on at least three deliberate picks. Those are known gaps, not hidden ones.
