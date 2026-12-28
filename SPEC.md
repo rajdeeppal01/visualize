@@ -11,7 +11,7 @@ A visual discovery feed for a Pinterest-class product, defined as a set of invar
 3. **Taste is visual and explicit.** Personalization is driven by image-embedding similarity, not only by topic labels or click history. The user's taste vector must be inspectable.
 4. **Every item explains itself.** Each pin carries a reason code ("Because you saved *Quiet Corner*"). The grid stays image-first; the reason is shown on demand behind the pin menu, never printed over the art. No unexplained ranking.
 5. **Negative signals are first-class.** Hides, fast skips, and seen markers are logged and act as hard filters, not tie-breakers.
-6. **Freshness and fairness are quotas, not hopes.** Follow, fresh, creator, and topic floors are enforced at assembly time.
+6. **Freshness and fairness are quotas, not hopes.** Fresh, exploration, creator, and topic floors are enforced at assembly time.
 7. **Prototype fidelity over scale.** The demo runs on one machine with real visual embeddings and a real two-stage ranker; storage and transport are swappable for production infrastructure.
 
 ---
@@ -23,21 +23,21 @@ Evaluated per rendered page of **20 cards** in the prototype (scaled proportiona
 | # | Invariant | Default | Enforcement |
 |---|-----------|---------|-------------|
 | C1 | No visual duplicates | Two pins never co-occur on a page when they share an `imageFamily`, or when dHash Hamming distance ≤ 6 **and** embedding cosine ≥ 0.98; a pin never repeats within a scroll session, and pagination also excludes duplicates of already-rendered pins | Hard filter during selection |
-| C2 | Following floor | ≥ 15% (≥ 3/20) from followed creators, when the user follows ≥ 3 creators and the creator cap leaves room (three makers at two pins each cannot fill an eight-slot floor) | Quota repair |
+| C2 | Following floor | ≥ 15% (≥ 3/20) from followed creators, when the user follows ≥ 3 creators and the creator cap leaves room (three makers at two pins each cannot fill an eight-slot floor). Legacy: the v1 interface has no follow action, so this applies only to stored profiles | Quota repair |
 | C3 | Freshness floor | ≥ 10% (≥ 2/20) from the fresh band: the newest 72h of the library's own publishing timeline, widened to the newest tenth of the corpus span when the library publishes slower than that (§4.2) | Quota repair |
 | C4 | Creator cap | ≤ 2 pins per creator per Discover page; lifted on a scoped view (see below) | Hard cap during selection |
 | C5 | Topic cap | ≤ 30% (≤ 6/20) per topic per Discover page; lifted on a scoped view | Hard cap during selection |
 | C6 | Exploration floor | ≥ 8% (≥ 2/20) outside the user's top-3 interest clusters | Quota repair |
-| C7 | Seen suppression | Discover suppresses pins seen in the last 2h by default; pins seen in the last 24h score ×0.15; `includeSeen=true` lifts suppression. Explicitly scoped views (search, topic, Following) may resurface seen pins, still downranked | Score penalty + filter |
+| C7 | Seen suppression | Discover suppresses pins seen in the last 2h by default; pins seen in the last 24h score ×0.15; `includeSeen=true` lifts suppression. Explicitly scoped views (search, topic, legacy Following mode) may resurface seen pins, still downranked | Score penalty + filter |
 | C8 | Negative feedback | Hiding a pin suppresses the pin **and its visual family**; hiding a creator or topic suppresses every matching pin. Suppression lasts 30 days from the action | Hard filter |
-| C9 | Reason codes | 100% of items carry a reason code; ≥ 60% of a page carries a semantic reason (save/follow/topic), not just "popular". Reasons are exposed on demand behind the pin menu; the grid stays image-first | Assembly gate |
+| C9 | Reason codes | 100% of items carry a reason code; ≥ 60% of a page carries a semantic reason (save/topic/visual), not just "popular". Reasons are exposed on demand behind the pin menu; the grid stays image-first | Assembly gate |
 | C10 | Ad density (future) | ≤ 1 promotional card per 12 cards, clearly labeled, excluded from quotas | Assembly gate |
 
 C1–C8 are non-negotiable. C9 may degrade to fallback reasons only if the page would otherwise be under-filled. C10 applies when ads exist.
 
 These invariants are executable, not aspirational: `npm run contract` (`scripts/contract-check.mjs`) drives a running app and asserts every rule above, seeding back-dated visitor records so the time-based ones — hide expiry, seen resting, the twenty-one day half-life — never have to wait for a clock.
 
-**Measurable page-level outputs** returned by the API: `contract.followPct`, `freshPct`, `maxPerCreator`, `maxTopicPct`, `explorationPct`, `semanticPct`, `duplicatesOnPage`, plus `pass`, `scoped`, and explanatory `notes`. The UI renders a compact "feed notes" strip and a full contract card from this object so the contract is visible, not implied. On a scoped view (`scoped=true` — a search, a topic chip, the Following tab) the visitor narrowed the page on purpose, so both variety caps and every floor lift there; dedupe (C1) and reason coverage (C9) never do. A floor the candidate pool cannot fill is waived out loud — `notes` names it and gives the ceiling it hit — because a silent waiver is how a dead rule survives a release.
+**Measurable page-level outputs** returned by the API: `contract.followPct`, `freshPct`, `maxPerCreator`, `maxTopicPct`, `explorationPct`, `semanticPct`, `duplicatesOnPage`, plus `pass`, `scoped`, and explanatory `notes`. The UI renders a compact "feed notes" strip and a full contract card from this object so the contract is visible, not implied. On a scoped view (`scoped=true` — a search, a topic chip) the visitor narrowed the page on purpose, so both variety caps and every floor lift there; dedupe (C1) and reason coverage (C9) never do. A floor the candidate pool cannot fill is waived out loud — `notes` names it and gives the ceiling it hit — because a silent waiver is how a dead rule survives a release.
 
 ---
 
@@ -107,13 +107,13 @@ Impression and dwell events are mandatory. They produce the negative samples (sh
 
 ### 4.1 Retrieval — candidate sources with explicit budgets
 
-The prototype scores the full in-scope pool (631 pins, brute-force cosine) and assigns provenance for reasons and quota repair. The budget table below is the production target once the pool outgrows one machine:
+The prototype scores the full in-scope pool (1,124 pins, brute-force cosine) and assigns provenance for reasons and quota repair. The budget table below is the production target once the pool outgrows one machine:
 
 | Source | Share of pool (target) | Candidates |
 |--------|------------------------|------------|
 | Interest | ~35% | Top cosine similarity to taste vector, topic-affinity weighted |
 | Visual neighbors | ~12% | Nearest neighbors of the 2 most recent saves |
-| Following | ~15% | Recent pins from followed creators |
+| Following | ~15% | Recent pins from followed creators (legacy profiles only; no follow action in v1) |
 | Fresh | ~12% | Inside the fresh band (§4.2), excluding hidden topics |
 | Trending | ~10% | High save velocity per 1k views |
 | Editorial | ~6% | Human-curated picks |
@@ -139,7 +139,7 @@ score = clamp(score, 0, 1)
 ```
 
 - `interestSim`: cosine(tasteVector, pin.embedding), clamped to `[0,1]`.
-- `follow`: 1 for followed creators.
+- `follow`: 1 for followed creators (legacy profiles only; zero for new visitors, who cannot follow).
 - `freshness`: linear decay across the fresh band. The band is `max(72h, 0.1 × corpusSpan)` measured backwards from the newest pin in the library (`freshClock = min(now, newestPublished)`), so a library that pauses publishing keeps a live fresh band instead of a permanently empty one. The weight is a nudge on purpose: the band holds a fifth of the prototype corpus and the score spread at the top of a page is narrow, so at 0.07 a calibrated page took 17 of 20 slots from the band. At 0.02 it takes 9, and the freshness floor still guarantees the rest.
 - `trendVelocity`: saves/views normalized against the best save rate on the page.
 - `qualityPrior`: editorial flag or save-rate heuristic.
@@ -165,7 +165,7 @@ Cursor is an opaque offset into the ranked list for the current query parameters
 | Source | Rendered reason |
 |--------|-----------------|
 | search | Matches “{query}” |
-| following | New from {creator} |
+| following | New from {creator} (legacy profiles only) |
 | fresh | Recently added |
 | trending | Saving fast in {topic} |
 | visual | Visually close to “{seed title}” |
@@ -178,7 +178,7 @@ Cursor is an opaque offset into the ranked list for the current query parameters
 
 - Pin embedding: 96-d signature — LAB color means over a 4×4 grid (48), saturation-weighted hue histogram (16), luminance histogram (16), gradient-energy grid (16), normalized per block then globally. Swappable for CLIP/DINOv2 (768-d) in production without changing the contract.
 - Taste vector: recency-decayed weighted mean of saved (1.0), dwelled ≥1.2s (up to 1.6), and calibration (1.3) pin embeddings. Half-life 21 days. L2-normalized; zero vector means "no taste yet."
-- Cold start: visual calibration — 18 images, pick ≥3. Calibration choices enter the taste vector at weight 1.3 and auto-follow the creators of the chosen pins (so C2 is meaningful from the first page). Skipping leaves the user uncalibrated: there is no taste vector, so the page leans on editorial, fresh, trending, and exploration sources while readiness stays low.
+- Cold start: visual calibration — 18 images, pick ≥3. Calibration choices enter the taste vector at weight 1.3; they do not follow creators behind the visitor's back, so the initial signal is purely visual. Skipping leaves the user uncalibrated: there is no taste vector, so the page leans on editorial, fresh, trending, and exploration sources while readiness stays low.
 - Every response returns `profile.readiness` (0–1) and `profile.topTopics` so the UI can show what the feed believes.
 
 ---
@@ -188,7 +188,7 @@ Cursor is an opaque offset into the ranked list for the current query parameters
 All endpoints are JSON. Anonymous identity is a client-generated `uid` (`guest_…`) passed as a query param or in the body.
 
 ### `GET /api/feed`
-Query: `uid`, `sid`, `cursor=0`, `limit=24`, `mode=discover|following`, `topic` (optional), `exclude` (comma-separated pin ids already on screen), `includeSeen=false`, `q` (optional text filter), `interest`, `following`, `fresh`, `surprise`, `diversity` (0–2, default 1).
+Query: `uid`, `sid`, `cursor=0`, `limit=24`, `mode=discover` (legacy clients may still send `mode=following`), `topic` (optional), `exclude` (comma-separated pin ids already on screen), `includeSeen=false`, `q` (optional text filter), `interest`, `following`, `fresh`, `surprise`, `diversity` (0–2, default 1).
 
 ```json
 {
@@ -221,8 +221,8 @@ The visible label for search matches is ``Matches “{q}”``; other labels foll
 - `GET /api/similar?pinId=…&limit=8` → nearest neighbors by embedding, contract-safe.
 - `GET /api/me?uid=…` → profile summary plus `calibrationSkipped`, `follows`, and `savedPinIds` for client state hydration.
 - `POST /api/event` → append an event; updates seen/dwell/save state.
-- `POST /api/feedback` → `{ uid, pinId, action: "save" | "unsave" | "hide" | "more" | "less" | "follow" | "unfollow", scope?, creatorId?, reason? }`.
-- `POST /api/calibrate` → `{ uid, pinIds[] }`; seeds the taste vector and follows.
+- `POST /api/feedback` → `{ uid, pinId, action: "save" | "unsave" | "hide" | "more" | "less" | "follow" | "unfollow", scope?, creatorId?, reason? }` (`follow`/`unfollow` are legacy; the v1 UI has no follow action).
+- `POST /api/calibrate` → `{ uid, pinIds[] }`; seeds the taste vector.
 - `POST /api/reset` → clears a prototype user's state.
 
 Errors: `400` invalid input, `404` unknown pin, `500` with `{ error }`. No silent fallbacks that hide contract failures.
@@ -282,7 +282,7 @@ npm run seed           # embeddings, hashes, LQIP, dataset + calibration
 
 ## 9. Open decisions
 
-- Whether the Following tab is a separate query mode or a contract floor on Discover (prototype: both).
+- Following is resolved: removed from the interface on purpose, so a visit stays short and finite rather than a subscription loop. The API keeps `mode=following`, the following floor, and follow/unfollow feedback for legacy profiles; new visitors cannot follow.
 - Whether creators can opt out of embedding-based similarity (attribution/consent question).
 - Exploration policy: epsilon-greedy per slot vs. budget per page (prototype: budget).
 - Satisfaction labeling cadence (prototype: no survey; instrument hooks only).

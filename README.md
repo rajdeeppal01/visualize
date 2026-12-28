@@ -16,17 +16,17 @@ Most discovery products measure success by session length, so they get very good
 - **It knows what you like, not what keeps you here.** Ranking is driven by the visual taste you actually expressed — calibration picks, saves, and deliberate dwell — not by what held your attention longest.
 - **Finite, not endless.** The corpus is finite, the feed ends with an explicit end card, and the interface tells you when you have seen the shape of your taste. A good visit ends.
 - **It shows its work, quietly.** Every pin can state why it is on the page, but the explanation stays behind a menu instead of sitting on the art.
-- **The rules are visible.** A live contract reports following, freshness, exploration, repeats, and caps. You can inspect the page, not just consume it.
+- **The rules are visible.** A live contract reports freshness, exploration, repeats, and caps. You can inspect the page, not just consume it.
 
 ## Why this exists
 
 Most recommendation feeds are optimized for time-on-app. Visualize optimizes for a good five minutes, then gets out of the way. That flips the design order:
 
-1. **Constraints before scores.** Dedupe, creator caps, topic caps, freshness and following floors decide what is allowed on a page. The ranker only decides order.
+1. **Constraints before scores.** Dedupe, creator caps, topic caps, freshness and exploration floors decide what is allowed on a page. The ranker only decides order.
 2. **Taste is visual and inspectable.** A 96-d signature of palette, luminance, and composition drives similarity. Saves, dwell, and an 18-image calibration build the taste vector.
 3. **Every item can explain itself.** Reason codes are a first-class output, surfaced behind the pin menu rather than printed over the art.
 4. **Negative signals are first-class.** Hides, "less like this," and seen markers act as filters, not tie-breakers.
-5. **The user sets the mix.** Taste match, following, freshness, surprise, and variety are sliders. The contract survives all of them.
+5. **The user sets the mix.** Taste match, freshness, surprise, and visual variety are sliders. The contract survives all of them.
 6. **The visit has an end.** Seen pins rest for two hours, pages finish, and the end card says so. There is no engagement objective asking the ranker to prevent closure.
 
 The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthrough is in [docs/how-the-feed-works.md](docs/how-the-feed-works.md).
@@ -35,11 +35,11 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 
 - **Masonry discovery feed** with shortest-column layout, cursor pagination, LQIP placeholders, responsive image sets, and a clean image-first grid. Reasons and actions live behind the pin menu (a bottom sheet on mobile), not on top of the art. A full-screen pin overlay adds nearest-neighbour suggestions.
 - **Two-stage ranker**: candidate scoring over the in-scope corpus, then quota-aware assembly, duplicate suppression, and MMR reordering with a creator-spread penalty.
-- **Feed contract v1**: creator cap (2), topic cap (30%), following/fresh/exploration floors, duplicate families, seen suppression, reason coverage, and per-page pass/adjusted reporting.
+- **Feed contract v1**: creator cap (2), topic cap (30%), fresh/exploration floors, duplicate families, seen suppression, reason coverage, and per-page pass/adjusted reporting. Following was removed from the interface on purpose — the visit is finite, not a subscription loop — so the following floor and `mode=following` remain in the API for legacy profiles only.
 - **Visual cold start**: an 18-image calibration grid. Pick at least three; Visualize builds your initial taste vector without auto-following creators behind your back.
-- **Tunable feed**: five score multipliers plus an include-seen switch, debounced and reflected in the page without violating invariants.
-- **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, follow/unfollow, impressions, opens, and dwell, persisted to the local JSON store in development and Neon Postgres in production; the append-only event log stays a local development artifact. Hiding a pin also suppresses its visual family; hides expire after 30 days; "less like this" demotes the surrounding cluster.
-- **Scoped views**: search, topic filters, and Following mode. You narrowed the page on purpose, so the creator and topic caps and the floors lift there and the page fills; dedupe and reasons never lift.
+- **Tunable feed**: four sliders (taste match, freshness, surprise, visual variety) plus an include-seen switch, debounced and reflected in the page without violating invariants.
+- **Feedback loop**: save/unsave, more/less like this, hide pin/creator/topic, impressions, opens, and dwell, persisted to the local JSON store in development and Neon Postgres in production; the append-only event log stays a local development artifact. Hiding a pin also suppresses its visual family; hides expire after 30 days; "less like this" demotes the surrounding cluster.
+- **Scoped views**: search and topic filters. You narrowed the page on purpose, so the creator and topic caps and the floors lift there and the page fills; dedupe and reasons never lift.
 - **A real ending**: seen pins rest for two hours, each page reports its contract, and an end card closes the visit instead of manufacturing another loop.
 - **A wordmark, then the work**: the first screen is just the Visualize wordmark, centered and quiet. Scrolling or swiping brings the visual feed into view — no hero card, no marketing copy, no call to action.
 - **Visuals first**: one scroll below the wordmark is the grid, with the header and topic chips as the only chrome above the images. The page copy and live contract ledger wait behind a quiet info button, so nothing stands between you and the art until you ask for it.
@@ -48,7 +48,7 @@ The full contract is in [SPEC.md](SPEC.md). The plain-language algorithm walkthr
 
 ## How it works, in one breath
 
-Every pin becomes a 96-number fingerprint of colour, light, and composition. Visualize averages the fingerprints you respond to, filters out what the contract forbids, scores the rest on taste, following, freshness, quality, and novelty, then assembles a page under fixed quotas and caps before spreading similar images apart. It is a curator with a written rulebook, not a slot machine. The long version is in [docs/how-the-feed-works.md](docs/how-the-feed-works.md).
+Every pin becomes a 96-number fingerprint of colour, light, and composition. Visualize averages the fingerprints you respond to, filters out what the contract forbids, scores the rest on taste, freshness, quality, and novelty, then assembles a page under fixed quotas and caps before spreading similar images apart. It is a curator with a written rulebook, not a slot machine. The long version is in [docs/how-the-feed-works.md](docs/how-the-feed-works.md).
 
 | About this page | Tuning |
 |---|---|
@@ -120,13 +120,13 @@ The last table is a gate, not a dashboard. Every blend is judged against SPEC §
 The shift rail measures geometry rather than trusting the browser's CLS, because Chrome cannot see the failure this rail exists to catch. A layout shift is attributed only to a node carrying no CSS animation, and every card here carries `pin-rise` with `both` fill, which stays attached after it ends. Proved on the page: `--control unreserved` makes every frame a visible 140px box until its picture arrives, the grid then jumps up to 359px with the visitor looking at it, and the report prints `jump from image loading: 11 sample(s), worst 359px · Chrome CLS 0.0000` — the same observer on a page holding one `<p>` does report that paragraph. So the harness samples `offsetTop`/`offsetHeight` every 100ms and charges a jump to the pictures only when a frame that holds one changed height on screen; Chrome's own CLS stays in the report as a second witness and fails the run if Chrome itself blames a picture box. The promise being measured is worth one plain 260px box: the space is reserved twice, by the frame's `aspect-ratio` *and* by the `img`'s `width`/`height`, and the control has to strip both before anything moves — which is also the separate structural rail, and it catches that run at 110 cards served without a reserved box.
 
 The other direction is proved too. `--control textshift` inserts a 260px banner inside each column, a real and visible 282px jump, and the rail files it under *not from images* while the image count stays at zero and the run still passes. A gate about pictures cannot be closed by a font swap, a reflowed header, or a banner someone forgot to reserve space for.
-The verified prototype currently returns, for a freshly calibrated demo user on Discover: **40% following · 45% in the fresh band · 10% exploration · 90% semantic reasons · 0 repeated families · contract passing**, with 20 cards on the first page and every loaded card visually unique through infinite scroll.
+The contract suite asserts the page rules against the running app (`npm run contract`): 20 cards on the first page, every loaded card visually unique through infinite scroll, a fresh band and exploration budget met, 0 repeated families, and per-page contract pass on Discover, search, and topic views. The legacy `mode=following` API path is still covered for stored profiles, though the interface no longer offers a follow action.
 
 API checks:
 
 ```bash
 curl 'http://localhost:3010/api/feed?uid=demo&sid=s1&limit=20' | jq '.meta.contract'
-curl 'http://localhost:3010/api/feed?uid=demo&sid=s1&mode=following' | jq '.items[].reason'
+curl 'http://localhost:3010/api/feed?uid=demo&sid=s1&topic=ceramics' | jq '.items[].reason'
 curl 'http://localhost:3010/api/feed?uid=demo&sid=s1&q=ceramic' | jq '.meta.contract'
 ```
 
