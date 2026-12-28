@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { clientIp, rateLimit } from '@/lib/api/rate-limit';
 import {
   createAccountUid,
   defaultHueForHandle,
@@ -30,6 +31,13 @@ export async function POST(request: NextRequest) {
   if (passErr) return NextResponse.json({ error: passErr }, { status: 400 });
 
   const displayName = String(body.displayName ?? '').trim().slice(0, 40) || handle;
+  const limit = rateLimit(`register:${clientIp(request)}`, 10, 60 * 60_000);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: 'Too many sign-up attempts. Try again later.' },
+      { status: 429, headers: { 'retry-after': String(limit.retryAfterSec) } }
+    );
+  }
   const uid = createAccountUid();
   const hue = defaultHueForHandle(handle);
   const { salt, passwordHash } = hashPassword(password);

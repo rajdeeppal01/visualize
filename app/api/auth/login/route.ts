@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { clientIp, rateLimit } from '@/lib/api/rate-limit';
 import { normalizeHandle, setSessionCookie, toPublicAccount, verifyPassword } from '@/lib/feed/auth';
 import { readAccount, StorageError, STORAGE_MESSAGES } from '@/lib/feed/store';
 
 export const dynamic = 'force-dynamic';
+
+const WINDOW_MS = 15 * 60_000;
 
 export async function POST(request: NextRequest) {
   let body: { handle?: string; password?: string };
@@ -16,6 +19,17 @@ export async function POST(request: NextRequest) {
   const password = String(body.password ?? '');
   if (!handle || !password) {
     return NextResponse.json({ error: 'Handle and password are required.' }, { status: 400 });
+  }
+
+  const ip = clientIp(request);
+  const perHandle = rateLimit(`login:${ip}:${handle}`, 10, WINDOW_MS);
+  const perIp = rateLimit(`login-ip:${ip}`, 50, WINDOW_MS);
+  if (!perHandle.ok || !perIp.ok) {
+    const retryAfterSec = Math.max(perHandle.ok ? 1 : perHandle.retryAfterSec, perIp.ok ? 1 : perIp.retryAfterSec);
+    return NextResponse.json(
+      { error: 'Too many sign-in attempts. Try again later.' },
+      { status: 429, headers: { 'retry-after': String(retryAfterSec) } }
+    );
   }
 
   try {
