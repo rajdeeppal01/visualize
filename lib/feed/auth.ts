@@ -44,8 +44,12 @@ interface SessionPayload extends PublicAccount {
 function signingSecret(): string {
   const explicit = process.env.AUTH_SECRET?.trim();
   if (explicit) return explicit;
-  const seed = process.env.DATABASE_URL?.trim() || process.env.BLOB_READ_WRITE_TOKEN?.trim() || 'visualize-local-dev-secret';
-  return crypto.createHash('sha256').update(`visualize-auth-v1:${seed}`).digest('hex');
+  const seed = process.env.DATABASE_URL?.trim() || process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  if (seed) return crypto.createHash('sha256').update(`visualize-auth-v1:${seed}`).digest('hex');
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('AUTH_SECRET is required in production: refusing to sign sessions with a public fallback');
+  }
+  return crypto.createHash('sha256').update('visualize-auth-v1:visualize-local-dev-secret').digest('hex');
 }
 
 export function normalizeHandle(raw: string): string {
