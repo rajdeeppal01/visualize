@@ -18,6 +18,7 @@ import { processUploadImage } from '@/lib/feed/visual';
 export const dynamic = 'force-dynamic';
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_UPLOADS_PER_ACCOUNT = 20;
 const VALID_TOPICS = new Set<string>(TOPICS.map((t) => t.id));
 
 function toFeedItem(record: UploadedPinRecord): FeedItem {
@@ -79,6 +80,16 @@ export async function POST(request: NextRequest) {
   const topic = rawTopic as TopicId;
   const description =
     String(form.get('description') ?? '').trim().slice(0, 200) || `Uploaded by @${session.handle}.`;
+
+  const existingUploads = await listUploadedPinsByHandle(session.handle);
+  if (existingUploads.length >= MAX_UPLOADS_PER_ACCOUNT) {
+    return NextResponse.json(
+      {
+        error: `Upload limit reached (${MAX_UPLOADS_PER_ACCOUNT} pins per account). Remove an upload to publish another.`
+      },
+      { status: 409 }
+    );
+  }
 
   let processed;
   try {
