@@ -61,6 +61,9 @@ export default function DotDock({
   if (hidden) return null;
 
   const target = peek ?? lastPeekRef.current;
+  // A retained target came from an earlier hover, not from a pin the visitor
+  // opened — say so, or Dot looks like it picked a subject on its own.
+  const retained = !peek && lastPeekRef.current !== null;
   const mood = muted ? 'asleep' : busy ? 'thinking' : open ? 'pleased' : 'idle';
 
   return (
@@ -71,7 +74,11 @@ export default function DotDock({
             <DotFace size={34} mood={mood === 'asleep' ? 'asleep' : 'idle'} delay="0.6s" />
             <div className="dot-panel-copy">
               <strong>dot</strong>
-              <span>{target ? `about “${target.pin.title}”` : 'the feed’s little critic'}</span>
+              <span>
+                {target
+                  ? `about “${target.pin.title}”${retained ? ' · last pin under your cursor' : ''}`
+                  : 'the feed’s little critic'}
+              </span>
             </div>
             <button type="button" className="icon-btn bordered" onClick={() => onOpenChange(false)} aria-label="Close Dot">
               <CloseIcon size={15} />
