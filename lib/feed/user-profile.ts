@@ -12,7 +12,10 @@ export interface UserProfilePageData {
   followingCreators: Creator[];
 }
 
-export async function getUserProfilePageData(rawHandle: string): Promise<UserProfilePageData | null> {
+export async function getUserProfilePageData(
+  rawHandle: string,
+  options: { includeSaved?: boolean } = {}
+): Promise<UserProfilePageData | null> {
   const handle = normalizeHandle(rawHandle);
   if (!handle) return null;
   const record = await readAccount(handle);
@@ -36,24 +39,27 @@ export async function getUserProfilePageData(rawHandle: string): Promise<UserPro
       score: 0
     }));
 
-  const savedItems: FeedItem[] = [...user.saves]
-    .sort((a, b) => b.ts - a.ts)
-    .flatMap((save) => {
-      const pin = pinsById.get(save.pinId);
-      const creator = pin ? creators.get(pin.creatorId) : null;
-      if (!pin || !creator) return [];
-      const feedCreator: FeedCreator = { ...creator, followed: followed.has(creator.id) };
-      return [
-        {
-          pin: toPublicPin(pin),
-          creator: feedCreator,
-          reason: { code: 'visual', label: `Saved by @${record.handle}`, semantic: false },
-          source: 'visual',
-          seen: false,
-          score: 0
-        }
-      ];
-    });
+  // Saved pins are private to the account holder; only the owner path asks for them.
+  const savedItems: FeedItem[] = options.includeSaved
+    ? [...user.saves]
+        .sort((a, b) => b.ts - a.ts)
+        .flatMap((save) => {
+          const pin = pinsById.get(save.pinId);
+          const creator = pin ? creators.get(pin.creatorId) : null;
+          if (!pin || !creator) return [];
+          const feedCreator: FeedCreator = { ...creator, followed: followed.has(creator.id) };
+          return [
+            {
+              pin: toPublicPin(pin),
+              creator: feedCreator,
+              reason: { code: 'visual', label: `Saved by @${record.handle}`, semantic: false },
+              source: 'visual',
+              seen: false,
+              score: 0
+            }
+          ];
+        })
+    : [];
 
   const followingCreators: Creator[] = [...creators.values()].filter((creator) => followed.has(creator.id));
   const pub = toPublicAccount(record);

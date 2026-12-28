@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { SESSION_COOKIE, verifySessionToken } from '@/lib/feed/auth';
+import { SESSION_COOKIE, normalizeHandle, verifySessionToken } from '@/lib/feed/auth';
 import { getUserProfilePageData } from '@/lib/feed/user-profile';
 import UserProfileView from '@/components/UserProfileView';
 
@@ -17,7 +17,7 @@ export async function generateMetadata(context: {
     title: `${data.account.displayName} (@${data.account.handle}) — Visualize`,
     description:
       data.account.bio ||
-      `${data.account.displayName}'s visual taste and saved pins on Visualize.`
+      `${data.account.displayName}'s visual taste and uploads on Visualize.`
   };
 }
 
@@ -25,12 +25,11 @@ export default async function UserProfilePage(context: {
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await context.params;
-  const data = await getUserProfilePageData(handle);
-  if (!data) notFound();
-
   const cookieStore = await cookies();
   const session = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
-  const isOwner = Boolean(session && session.handle.toLowerCase() === data.account.handle.toLowerCase());
+  const isOwner = Boolean(session && session.handle.toLowerCase() === normalizeHandle(handle));
+  const data = await getUserProfilePageData(handle, { includeSaved: isOwner });
+  if (!data) notFound();
 
   return (
     <UserProfileView

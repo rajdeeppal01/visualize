@@ -73,7 +73,7 @@ export default function UserProfileView({
 
   const [user, setUser] = useState<ProfileUser>(initialUser);
   const [activeTab, setActiveTab] = useState<'uploads' | 'saved'>(
-    initialUploadedItems.length > 0 ? 'uploads' : 'saved'
+    isOwner && initialUploadedItems.length === 0 ? 'saved' : 'uploads'
   );
   const [uploadedItems, setUploadedItems] = useState<FeedItem[]>(initialUploadedItems);
   const [savedItems, setSavedItems] = useState<FeedItem[]>(initialSavedItems);
@@ -366,7 +366,8 @@ export default function UserProfileView({
               <p className="eyebrow">{isOwner ? 'Your profile' : 'Member profile'}</p>
               <h1 className="maker-name">{user.displayName}</h1>
               <p className="maker-handle">
-                @{user.handle} · {uploadedItems.length} uploads · {savedItems.length} saved · {readiness}% taste signal
+                @{user.handle} · {uploadedItems.length} uploads
+                {isOwner ? ` · ${savedItems.length} saved` : ''} · {readiness}% taste signal
                 {joined ? ` · joined ${joined}` : ''}
               </p>
               {user.bio ? (
@@ -582,28 +583,30 @@ export default function UserProfileView({
           </form>
         )}
 
-        <div className="maker-topics" role="tablist" aria-label="Profile sections">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'uploads'}
-            className={`topic-chip${activeTab === 'uploads' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('uploads')}
-          >
-            Uploads ({uploadedItems.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'saved'}
-            className={`topic-chip${activeTab === 'saved' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('saved')}
-          >
-            Saved ({savedItems.length})
-          </button>
-        </div>
+        {isOwner && (
+          <div className="maker-topics" role="tablist" aria-label="Profile sections">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'uploads'}
+              className={`topic-chip${activeTab === 'uploads' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('uploads')}
+            >
+              Uploads ({uploadedItems.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'saved'}
+              className={`topic-chip${activeTab === 'saved' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('saved')}
+            >
+              Saved ({savedItems.length})
+            </button>
+          </div>
+        )}
 
-        {activeTab === 'uploads' ? (
+        {!isOwner || activeTab === 'uploads' ? (
           uploadedItems.length > 0 ? (
             <>
               <MasonryFeed
