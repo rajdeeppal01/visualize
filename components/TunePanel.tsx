@@ -128,7 +128,7 @@ export default function TunePanel({
               />
               <TuneSlider
                 label="Freshness"
-                note="Pins published in the last 72 hours carry a bonus."
+                note="Recently added pins carry a bonus; the band is the newest slice of the library."
                 low="Evergreen"
                 high="Just posted"
                 value={tune.fresh}
