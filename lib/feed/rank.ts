@@ -200,7 +200,7 @@ function reasonFor(args: {
     case 'editorial':
       return { code: source, label: 'Editors’ pick', semantic: true };
     case 'fresh':
-      return { code: source, label: 'Fresh this week', semantic: false };
+      return { code: source, label: 'Recently added', semantic: false };
     case 'search':
       return { code: source, label: q ? `Matches “${q}”` : 'Search result', semantic: true };
     default:

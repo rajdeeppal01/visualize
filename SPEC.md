@@ -166,7 +166,7 @@ Cursor is an opaque offset into the ranked list for the current query parameters
 |--------|-----------------|
 | search | Matches “{query}” |
 | following | New from {creator} |
-| fresh | Fresh this week |
+| fresh | Recently added |
 | trending | Saving fast in {topic} |
 | visual | Visually close to “{seed title}” |
 | interest | More {topic}, like your saves / In your warm palette |
