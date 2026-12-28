@@ -7,14 +7,6 @@ import type { FeedItem, ProfileSummary } from '@/lib/feed/types';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
 import { CloseIcon, RefreshIcon, SlidersIcon, UserIcon } from './icons';
 
-export interface ProfileCreator {
-  id: string;
-  name: string;
-  handle: string;
-  hue: number;
-  followers: number;
-}
-
 interface ProfilePanelProps {
   open: boolean;
   onClose: () => void;
