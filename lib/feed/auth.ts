@@ -144,7 +144,11 @@ export function resolveRequestIdentity(
 ): { uid: string; account: PublicAccount | null } {
   const session = getSessionFromRequest(request);
   if (session) return { uid: session.uid, account: session };
-  return { uid: (fallbackUid ?? '').trim(), account: null };
+  const fallback = (fallbackUid ?? '').trim();
+  // Account uids are only authoritative through a signed session cookie; a bare
+  // `acct-…` in a body or query would otherwise let anyone mutate that profile.
+  if (fallback.startsWith('acct-')) return { uid: '', account: null };
+  return { uid: fallback, account: null };
 }
 
 export function setSessionCookie(response: NextResponse, account: PublicAccount): void {
