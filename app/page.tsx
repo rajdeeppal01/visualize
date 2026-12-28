@@ -8,7 +8,7 @@ import MasonryFeed from '@/components/MasonryFeed';
 import PinModal from '@/components/PinModal';
 import TunePanel from '@/components/TunePanel';
 import AboutPanel from '@/components/AboutPanel';
-import ProfilePanel, { type ProfileCreator } from '@/components/ProfilePanel';
+import ProfilePanel from '@/components/ProfilePanel';
 import Calibration from '@/components/Calibration';
 import Landing from '@/components/Landing';
 import DotDock from '@/components/DotDock';
@@ -18,8 +18,6 @@ import { dotQuip } from '@/lib/agent/dot';
 import { DEFAULT_TUNE, type FeedItem, type FeedResponse, type ProfileSummary, type TuneState } from '@/lib/feed/types';
 import type { PublicAccount } from '@/lib/feed/auth';
 import { TOPIC_LABEL } from '@/lib/feed/topics';
-
-type Tab = 'discover' | 'following';
 
 const PAGE_SIZE = 20;
 const MORE_SIZE = 18;
@@ -38,10 +36,8 @@ interface MeResponse {
   account?: PublicAccount | null;
   profile?: ProfileSummary;
   calibrationSkipped?: boolean;
-  follows?: string[];
   savedPinIds?: string[];
   savedItems?: FeedItem[];
-  followingCreators?: ProfileCreator[];
 }
 
 function randomId(prefix: string): string {
@@ -73,7 +69,6 @@ function storageId(storage: Storage, key: string, prefix: string, legacyKey?: st
 function feedParams(args: {
   uid: string;
   sessionId: string;
-  tab: Tab;
   topic: string | null;
   q: string;
   tune: TuneState;
@@ -82,7 +77,7 @@ function feedParams(args: {
   const params = new URLSearchParams({
     uid: args.uid,
     sid: args.sessionId,
-    mode: args.tab,
+    mode: 'discover',
     limit: String(args.limit),
     interest: String(args.tune.interest),
     following: String(args.tune.following),
@@ -114,9 +109,7 @@ export default function Home() {
   const [account, setAccount] = useState<PublicAccount | null>(null);
   const [profile, setProfile] = useState<ProfileSummary | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
-  const [follows, setFollows] = useState<Set<string>>(new Set());
 
-  const [tab, setTab] = useState<Tab>('discover');
   const [topic, setTopic] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -127,7 +120,6 @@ export default function Home() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [savedItems, setSavedItems] = useState<FeedItem[]>([]);
-  const [followingCreators, setFollowingCreators] = useState<ProfileCreator[]>([]);
   const tuneLoggedRef = useRef(JSON.stringify(DEFAULT_TUNE));
 
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -173,10 +165,8 @@ export default function Home() {
       markStorage(data.storage && data.storage !== 'ok' ? data.storage : null);
       setAccount(data.account ?? null);
       if (data.profile) setProfile(data.profile);
-      if (data.follows) setFollows(new Set(data.follows));
       if (data.savedPinIds) setSavedIds(new Set(data.savedPinIds));
       if (data.savedItems) setSavedItems(data.savedItems);
-      if (data.followingCreators) setFollowingCreators(data.followingCreators);
     } catch {
       // A failed hydration leaves the optimistic state in place.
     }
@@ -257,23 +247,11 @@ export default function Home() {
     }).catch(() => undefined);
   }, [debouncedQuery]);
 
-  const followingCount = tab === 'following' ? follows.size : 0;
-
   // First page: every control change re-runs ranking, never the contract.
   useEffect(() => {
     if (!booted || calibrationOpen) return;
     const uid = uidRef.current;
     if (!uid) return;
-    if (tab === 'following' && follows.size === 0) {
-      requestRef.current++;
-      setItems([]);
-      setMeta(null);
-      setLoading(false);
-      setLoadingMore(false);
-      setExhausted(true);
-      setError(null);
-      return;
-    }
 
     const controller = new AbortController();
     const requestId = ++requestRef.current;
@@ -286,7 +264,6 @@ export default function Home() {
     const params = feedParams({
       uid,
       sessionId: sidRef.current,
-      tab,
       topic,
       q: debouncedQuery,
       tune: appliedTune,
@@ -313,7 +290,7 @@ export default function Home() {
       });
 
     return () => controller.abort();
-  }, [booted, calibrationOpen, tab, topic, debouncedQuery, appliedTune, reloadKey, follows.size, followingCount]);
+  }, [booted, calibrationOpen, topic, debouncedQuery, appliedTune, reloadKey]);
 
   const hasMore = Boolean(meta?.nextCursor) && !exhausted;
 
@@ -330,7 +307,6 @@ export default function Home() {
       const params = feedParams({
         uid,
         sessionId: sidRef.current,
-        tab,
         topic,
         q: debouncedQuery,
         tune: appliedTune,
@@ -341,7 +317,7 @@ export default function Home() {
       const response = await fetch(`/api/feed?${params.toString()}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('more');
       const data = (await response.json()) as FeedResponse;
-      // A tab, topic, query or tune change starts a new first page. Drop any
+      // A topic, query or tune change starts a new first page. Drop any
       // page that was already in flight so the old scope cannot leak in.
       if (requestId !== requestRef.current) return;
       const known = new Set(loadedIdsRef.current);
@@ -361,7 +337,7 @@ export default function Home() {
       loadingMoreRef.current = false;
       setLoadingMore(false);
     }
-  }, [meta?.nextCursor, tab, topic, debouncedQuery, appliedTune]);
+  }, [meta?.nextCursor, topic, debouncedQuery, appliedTune]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -512,34 +488,6 @@ export default function Home() {
     [feedback, pushToast]
   );
 
-  const toggleFollow = useCallback(
-    (item: FeedItem, next: boolean) => {
-      setFollows((current) => {
-        const set = new Set(current);
-        if (next) set.add(item.creator.id);
-        else set.delete(item.creator.id);
-        return set;
-      });
-      pushToast(next ? `Following ${item.creator.name}` : `Unfollowed ${item.creator.name}`);
-      void feedback({ action: next ? 'follow' : 'unfollow', creatorId: item.creator.id, pinId: item.pin.id }).then((profile) => {
-        if (profile) return;
-        setFollows((current) => {
-          const set = new Set(current);
-          if (next) set.delete(item.creator.id);
-          else set.add(item.creator.id);
-          return set;
-        });
-        setToasts([]);
-        pushToast(
-          storageDownRef.current
-            ? 'Storage is offline on the server — this change could not be saved'
-            : 'That change did not stick — try again'
-        );
-      });
-    },
-    [feedback, pushToast]
-  );
-
   const handleCalibrationComplete = useCallback(
     (nextProfile: ProfileSummary) => {
       setProfile(nextProfile);
@@ -566,11 +514,9 @@ export default function Home() {
     }).catch(() => undefined);
     setProfile(null);
     setSavedIds(new Set());
-    setFollows(new Set());
     setTune(DEFAULT_TUNE);
     setAppliedTune(DEFAULT_TUNE);
     tuneLoggedRef.current = JSON.stringify(DEFAULT_TUNE);
-    setTab('discover');
     setTopic(null);
     setQuery('');
     setDebouncedQuery('');
@@ -670,32 +616,25 @@ export default function Home() {
   const readinessPct = profile ? Math.round(profile.readiness * 100) : null;
   const scoped = contract?.scoped ?? false;
 
-  const followingEmpty = tab === 'following' && follows.size === 0;
-  const showLanding = !calibrationOpen && tab === 'discover' && !topic && !debouncedQuery;
-  const isEmpty = !loading && !error && items.length === 0 && !followingEmpty;
+  const showLanding = !calibrationOpen && !topic && !debouncedQuery;
+  const isEmpty = !loading && !error && items.length === 0;
   const emptyTitle = debouncedQuery
     ? `Nothing matches “${debouncedQuery}” yet.`
     : topic
       ? `${TOPIC_LABEL[topic as keyof typeof TOPIC_LABEL] ?? topic} is quiet on this page.`
-      : tab === 'following'
-        ? 'Nothing new from your people.'
-        : 'This page of the feed is spent.';
+      : 'This page of the feed is spent.';
   const emptyBody = debouncedQuery
     ? 'Search reads titles, materials, moods and makers. Try a broader mood or clear the search to return to your taste-ranked feed.'
     : topic
       ? 'The topic cap and dedupe rules can leave a narrow view thin. Clear the topic to let the full contract rebalance the page.'
-      : tab === 'following'
-        ? 'You follow makers, but the pins that remain are already seen, hidden, or filtered by the contract. Discover still has room.'
-        : 'Seen pins rest for the session, so a full refresh is how Visualize learns to show you something new. Reload for a new page.';
+      : 'Seen pins rest for the session, so a full refresh is how Visualize learns to show you something new. Reload for a new page.';
 
   const endTitle = scoped
     ? debouncedQuery
       ? `That’s everything for “${debouncedQuery}”.`
       : topic
         ? `That’s ${TOPIC_LABEL[topic as keyof typeof TOPIC_LABEL] ?? topic}, for now.`
-        : tab === 'following'
-          ? 'That’s your circle, for now.'
-          : 'That’s this page.'
+        : 'That’s this page.'
     : 'You’ve seen the shape of your taste.';
   const endBody = scoped
     ? 'That’s the end of this cut. Clear the filter to step back into your full mix.'
@@ -723,7 +662,6 @@ export default function Home() {
         account={account}
         profile={profile}
         onHome={() => {
-          setTab('discover');
           setTopic(null);
           setQuery('');
           setModal(null);
@@ -755,7 +693,7 @@ export default function Home() {
           <div className="feed-error is-storage" role="status">
             <span>
               {storageDown === 'suspended'
-                ? 'Storage is paused by the host, so saves, hides and follows cannot be written. The feed still ranks and reads.'
+                ? 'Storage is paused by the host, so saves and hides cannot be written. The feed still ranks and reads.'
                 : 'Storage cannot be reached right now, so changes are not being written. The feed still ranks and reads.'}
             </span>
             <button type="button" className="btn btn-secondary" onClick={() => void refreshMe()}>
@@ -764,26 +702,7 @@ export default function Home() {
           </div>
         )}
 
-        {followingEmpty ? (
-          <div className="empty-state">
-            <span className="empty-icon" aria-hidden="true">
-              <SparkIcon size={22} />
-            </span>
-            <h2>Your following feed is waiting.</h2>
-            <p>
-              Follow at least one maker and this tab becomes a quieter stream: everything recent from the makers you
-              follow, with duplicate visual families suppressed and pins you saw this session resting.
-            </p>
-            <div className="empty-actions">
-              <button type="button" className="btn btn-primary" onClick={() => setTab('discover')}>
-                Find makers in Discover
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={() => setTuneOpen(true)}>
-                See the contract
-              </button>
-            </div>
-          </div>
-        ) : isEmpty ? (
+        {isEmpty ? (
           <div className="empty-state">
             <span className="empty-icon" aria-hidden="true">
               <SparkIcon size={22} />
@@ -830,7 +749,7 @@ export default function Home() {
           </div>
         )}
 
-        {!loading && items.length > 0 && !hasMore && !followingEmpty && (
+        {!loading && items.length > 0 && !hasMore && (
           <div className="end-card">
             <p className="eyebrow">
               <SparkIcon size={13} /> {scoped ? 'End of scoped view' : 'End of this page'}
@@ -843,13 +762,9 @@ export default function Home() {
                   <button type="button" className="btn btn-secondary" onClick={() => setQuery('')}>
                     Clear search
                   </button>
-                ) : topic ? (
+                ) : (
                   <button type="button" className="btn btn-secondary" onClick={() => setTopic(null)}>
                     Back to your mix
-                  </button>
-                ) : (
-                  <button type="button" className="btn btn-secondary" onClick={() => setTab('discover')}>
-                    Find more makers
                   </button>
                 )
               ) : (
