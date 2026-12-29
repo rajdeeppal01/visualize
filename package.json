@@ -15,6 +15,7 @@
     "embed-clip": "node scripts/embed-clip.mjs",
     "contract": "node scripts/contract-check.mjs",
     "replay": "node scripts/replay.mjs",
+    "pull-events": "node scripts/pull-events.mjs",
     "perf": "node scripts/perf-check.mjs"
   },
   "dependencies": {
