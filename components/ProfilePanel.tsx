@@ -323,11 +323,11 @@ export default function ProfilePanel({
                     type="password"
                     name="password"
                     autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
-                    placeholder="At least 6 characters"
+                    placeholder="At least 8 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    minLength={6}
+                    minLength={8}
                     maxLength={128}
                   />
                 </label>
