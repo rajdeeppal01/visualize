@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const record = await readAccount(handle);
-    if (!record || !verifyPassword(password, record.salt, record.passwordHash)) {
+    if (!record || !(await verifyPassword(password, record.salt, record.passwordHash))) {
       return NextResponse.json({ error: 'Incorrect handle or password.' }, { status: 401 });
     }
 

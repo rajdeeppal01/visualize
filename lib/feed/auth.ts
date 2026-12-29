@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 import type { NextRequest, NextResponse } from 'next/server';
 
 export const SESSION_COOKIE = 'visualize_session';
@@ -70,16 +71,25 @@ export function validatePassword(password: string): string | null {
   return null;
 }
 
-export function hashPassword(password: string, salt = crypto.randomBytes(16).toString('hex')): {
-  salt: string;
-  passwordHash: string;
-} {
-  const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
+// scryptSync pins the single-threaded runtime for ~80ms per hash; concurrent
+// login attempts queue behind each other. The async variant runs on the
+// thread pool, and the promisified overload needs the Buffer return narrowed.
+const scryptAsync = promisify(crypto.scrypt) as (
+  password: crypto.BinaryLike,
+  salt: string,
+  keylen: number
+) => Promise<Buffer>;
+
+export async function hashPassword(
+  password: string,
+  salt = crypto.randomBytes(16).toString('hex')
+): Promise<{ salt: string; passwordHash: string }> {
+  const passwordHash = (await scryptAsync(password, salt, 64)).toString('hex');
   return { salt, passwordHash };
 }
 
-export function verifyPassword(password: string, salt: string, expectedHash: string): boolean {
-  const actual = crypto.scryptSync(password, salt, 64);
+export async function verifyPassword(password: string, salt: string, expectedHash: string): Promise<boolean> {
+  const actual = await scryptAsync(password, salt, 64);
   const expected = Buffer.from(expectedHash, 'hex');
   if (actual.length !== expected.length) return false;
   return crypto.timingSafeEqual(actual, expected);

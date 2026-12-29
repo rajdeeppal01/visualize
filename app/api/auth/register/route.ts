@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   }
   const uid = createAccountUid();
   const hue = defaultHueForHandle(handle);
-  const { salt, passwordHash } = hashPassword(password);
+  const { salt, passwordHash } = await hashPassword(password);
 
   try {
     const created = await createAccount({
