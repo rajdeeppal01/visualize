@@ -291,6 +291,26 @@ function ensurePostgresSchema(): Promise<void> {
   return postgresSchema;
 }
 
+let postgresEventsSchema: Promise<void> | null = null;
+
+function ensureEventsSchema(): Promise<void> {
+  const db = database;
+  if (!db) throw new Error('DATABASE_URL is not configured.');
+  if (!postgresEventsSchema) {
+    postgresEventsSchema = db`
+      CREATE TABLE IF NOT EXISTS feed_events (
+        id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        ts timestamptz NOT NULL DEFAULT now(),
+        event jsonb NOT NULL
+      )
+    `.then(() => undefined).catch((error: unknown) => {
+      postgresEventsSchema = null;
+      throw error;
+    });
+  }
+  return postgresEventsSchema;
+}
+
 /**
  * One file holds every visitor, so a local write keeps the lock across the
  * whole read-modify-write; otherwise a second writer commits over a record it
@@ -597,10 +617,26 @@ export async function probeStorage(): Promise<{
 }
 
 export async function appendEvent(event: IncomingEvent): Promise<void> {
-  // Hosted runs have no writable disk, and the event log has no reader — it is
-  // a local dev artefact for inspecting the funnel.
-  if (onBlob || onPostgres) return;
   const record = { ts: Date.now(), ...event };
+  if (onPostgres) {
+    // The log only feeds the offline replay harness, never a response: a
+    // dropped line costs one replay sample, a throw would cost the action.
+    try {
+      await ensureEventsSchema();
+      const db = database;
+      if (!db) return;
+      await db`
+        INSERT INTO feed_events (ts, event)
+        VALUES (${new Date(record.ts)}, ${JSON.stringify(record)}::jsonb)
+      `;
+    } catch {
+      // best-effort telemetry
+    }
+    return;
+  }
+  // Legacy Blob stores have no append primitive worth emulating; their event
+  // log stays off, as before.
+  if (onBlob) return;
   await fs.mkdir(path.dirname(EVENTS_FILE), { recursive: true });
   await fs.appendFile(EVENTS_FILE, JSON.stringify(record) + '\n');
 }
