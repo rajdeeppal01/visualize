@@ -45,7 +45,13 @@ const check = async (name, fn, needsSeed = false) => {
   try {
     // A check may return a sentence of its own measurements, so a health number
     // is reported on the run that passed, not only on the one that failed.
+    // A check that cannot run for an environmental reason (a rate limit, say)
+    // returns { skip } instead of passing vacuously or failing unfairly.
     const note = await fn();
+    if (note && typeof note === 'object' && note.skip) {
+      results.push('SKIP ' + name + ' — ' + note.skip);
+      return;
+    }
     results.push('PASS ' + name + (typeof note === 'string' ? ' — ' + note : ''));
   } catch (error) {
     results.push('FAIL ' + name + ' — ' + String(error).slice(0, 220));
@@ -890,6 +896,45 @@ async function main() {
   });
 
   if (FUZZ) await fuzzRound();
+
+  // The visitor swarm proves the feed path; this proves the account path. Two
+  // tabs editing one profile must both land: on Postgres the update is a
+  // compare-and-swap that retries from the newer record, on the file store it
+  // is the accounts lock. Without either, the second writer commits over a
+  // record it never read and one edit silently disappears. The run leaves one
+  // tiny throwaway account behind — there is no delete-account API.
+  await check('concurrent profile edits both land', async () => {
+    const handle = 'cas' + Math.random().toString(36).slice(2, 10);
+    const reg = await fetch(BASE + '/api/auth/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ handle, password: 'contract-cas-' + handle, displayName: 'CAS Check' })
+    });
+    if (reg.status === 429) return { skip: 'sign-up rate limit reached; reruns within the hour skip' };
+    assert(reg.status === 201, `register returned ${reg.status}`);
+    const cookie = (reg.headers.get('set-cookie') ?? '').split(';')[0];
+    assert(cookie, 'register did not set a session cookie');
+
+    const patch = (body) =>
+      fetch(BASE + '/api/account', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', cookie },
+        body: JSON.stringify(body)
+      });
+
+    // Different fields on purpose: a stale-base overwrite then shows up as a
+    // missing field, whichever of the two writes lost.
+    const [nameRes, bioRes] = await Promise.all([patch({ displayName: 'Editor A' }), patch({ bio: 'written by B' })]);
+    assert(nameRes.ok, `displayName edit returned ${nameRes.status}`);
+    assert(bioRes.ok, `bio edit returned ${bioRes.status}`);
+
+    const res = await fetch(`${BASE}/api/user/${encodeURIComponent(handle)}`);
+    assert(res.ok, `profile read returned ${res.status}`);
+    const account = (await res.json()).user;
+    assert(account.displayName === 'Editor A', `displayName edit was lost (found "${account.displayName}")`);
+    assert(account.bio === 'written by B', `bio edit was lost (found "${account.bio}")`);
+    return `@${handle}: both concurrent edits survived`;
+  });
 
   if (!LOCAL) {
     const latencyUid = 'contract_hosted_' + Math.random().toString(36).slice(2, 10);
