@@ -27,6 +27,12 @@ jobs:
         run: npm run build
 
       - name: Start server
+        env:
+          # next start is production mode, where auth refuses to sign session
+          # cookies without a secret rather than falling back to a public one.
+          # Real deployments derive theirs from DATABASE_URL; CI has no store
+          # configured, so it gets a throwaway literal — not a credential.
+          AUTH_SECRET: visualize-ci-contract-only
         run: |
           npm run start > /tmp/next.log 2>&1 &
           for i in $(seq 1 60); do
