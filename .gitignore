@@ -12,6 +12,7 @@ data/uploads.lock
 data/uploads
 data/*.tmp
 data/events.jsonl
+data/*.jsonl
 scripts/.tmp
 *.log
 .DS_Store
