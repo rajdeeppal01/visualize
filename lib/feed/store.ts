@@ -823,16 +823,25 @@ export async function updateAccount(
       await ensurePostgresSchema();
       const db = database;
       if (!db) throw new Error('DATABASE_URL is not configured.');
-      const [row] = await db`SELECT record, version FROM feed_state WHERE key = ${accountStateKey(normalized)}`;
-      if (!row) return null;
-      const next = applyPatch(row.record as AccountRecord);
-      await db`
-        UPDATE feed_state
-        SET record = ${JSON.stringify(next)}::jsonb, version = version + 1, updated_at = now()
-        WHERE key = ${accountStateKey(normalized)}
-      `;
-      return next;
+      const key = accountStateKey(normalized);
+      for (let attempt = 0; ; attempt++) {
+        const [row] = await db`SELECT record, version FROM feed_state WHERE key = ${key}`;
+        if (!row) return null;
+        const next = applyPatch(row.record as AccountRecord);
+        // The version check makes a concurrent edit a conflict instead of a
+        // silent overwrite: two tabs saving the same profile both land.
+        const rows = await db`
+          UPDATE feed_state
+          SET record = ${JSON.stringify(next)}::jsonb, version = version + 1, updated_at = now()
+          WHERE key = ${key} AND version = ${row.version}
+          RETURNING version
+        `;
+        if (rows.length) return next;
+        if (attempt >= CAS_RETRIES) throw new StorageError('conflict', STORAGE_MESSAGES.conflict);
+        await backoff(attempt);
+      }
     } catch (error) {
+      if (error instanceof StorageError) throw error;
       throw storageError(error, 'unreachable');
     }
   }
