@@ -53,6 +53,7 @@ Postgres + local persistence), **hosted Postgres concurrency verification** (24 
   - `npm run fetch-more` → `scripts/fetch-more-images.mjs` (CC0 from Wikimedia)
   - `npm run contract` → `scripts/contract-check.mjs` (needs a server on :3010)
   - `npm run pull-events` → fetch hosted `feed_events` (Postgres) into `data/events.jsonl` for `npm run replay`
+  - `npm run prune-events -- --days <N>` → delete hosted events older than the window (`--dry-run` to preview)
 
 ### Persistence (state store)
 - `lib/feed/store.ts` picks a backend by env var (read at boot):
